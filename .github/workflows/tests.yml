@@ -55,3 +55,8 @@ jobs:
         run: |
           node --check application-assistant.js
           node --test tests/test_application_assistant.cjs
+      
+      - name: Yerel AI kariyer servisi testleri
+        run: |
+          python -m pytest tests/test_ai_career.py -q
+          python -m pytest tests/test_ai_api.py -q
