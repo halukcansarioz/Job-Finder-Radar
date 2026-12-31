@@ -96,6 +96,7 @@ def test_local_app_routes_serve_only_expected_assets():
     assert ai_api.serve_application_assistant().path.as_posix().endswith("application-assistant.js")
     assert ai_api.serve_profile_transfer().path.as_posix().endswith("profile-transfer.js")
     assert ai_api.serve_application_backup().path.as_posix().endswith("application-backup.js")
+    assert ai_api.serve_automation_status().path.as_posix().endswith("automation-status.js")
     assert ai_api.serve_application_history().path.as_posix().endswith("application-history.js")
     assert ai_api.serve_follow_up_tracker().path.as_posix().endswith("follow-up-tracker.js")
 
