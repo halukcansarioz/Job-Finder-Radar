@@ -1198,7 +1198,7 @@
     function renderKPIs() {
       const total = jobs.length;
       const defense = jobs.filter(j => j.category === 'savunma').length;
-      const applied = jobs.filter(j => j.status === 'basvuruldu' || j.status === 'mulakat').length;
+      const applied = jobs.filter(j => ['basvuruldu', 'mulakat', 'teklif', 'kabul'].includes(j.status)).length;
       const highMatch = jobs.filter(j => computeScore(j) >= 60).length;
 
       const cards = [
