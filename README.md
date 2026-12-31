@@ -98,7 +98,7 @@ Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Baş
 
 - `.env`, `applicant_profile.json` ve `browser_profile/` yerel kalır; repoya eklenmemelidir.
 - GitHub Pages'e yayımlanan `data/jobs.json` yalnızca ilan bilgilerini içerir. Başvuru durumu, kişisel notlar ve e-posta gönderim işaretleri dışa aktarılmaz.
-- Otomatik tarama veritabanı Git commit'lerine tekrar tekrar yazılmak yerine GitHub Actions cache ile saklanır. Mevcut depodaki veritabanı kopyası, önbellek geçişinde önceki ilanları korumak için bu sürümde tutulmuştur; cache'in başarıyla oluştuğu doğrulandıktan sonra ayrı bir temizlik adımında depodan kaldırılmalıdır.
+- Otomatik tarama veritabanı GitHub Actions cache ile saklanır. Tarama iş akışı her çalışmada geri yüklenen cache anahtarını ve SQLite bütünlük sonucunu kişisel ilan ayrıntılarını yazmadan loglar; tarama sonrasında veritabanını tekrar doğrulayıp yeni cache kaydı oluşturur. İlk başarılı tarama cache'i oluşturur; daha sonraki bir taramada logda `Actions cache bulundu:` mesajı görülmeden takipli `data/jobs.db` dosyası depodan kaldırılmamalıdır. Cache geri yüklemesi doğrulandıktan sonra dosyayı Git takibinden çıkaran ayrı bir PR açılmalıdır.
 - Depo herkese açık olduğundan, daha önce commit edilmiş veritabanı dosyasının eski Git geçmişinde de bulunabileceğini unutmayın. Geçmişten tamamen kaldırma gerekiyorsa ayrıca geçmiş temizliği yapılmalıdır.
 
 ## Otomatik başvuru güvenliği
