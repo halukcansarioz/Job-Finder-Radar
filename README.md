@@ -122,6 +122,16 @@ python main.py recommend --profile applicant_profile.json --min-match 25 --limit
 
 Eşleştirici; başlıkta bulunan becerilere açıklamada bulunanlardan daha fazla ağırlık verir, Türkçe karakterleri normalize eder ve eşleşen becerileri ayrı ayrı gösterir. Bu yöntem açıklanabilir anahtar kelime eşleştirmesidir; semantik yapay zekâ değerlendirmesi veya işe alınma olasılığı tahmini değildir. Profil dosyası yerel kalır ve Git'e eklenmez.
 
+## CV'den beceri çıkarımı
+
+Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını tarayıcıda işler. PDF metin çıkarımı PDF.js, DOCX metin çıkarımı Mammoth.js kullanır. Tanınan teknik beceriler seçilebilir liste olarak gösterilir; kullanıcı seçtiklerini profil becerilerine ekleyip kaydeder. Bulunan e-posta adresi, profil e-posta alanı boşsa öneri olarak doldurulur.
+
+- CV dosyasının içeriği backend'e veya GitHub'a gönderilmez.
+- CV'nin ham metni ve dosyası uygulama tarafından `localStorage` içine kaydedilmez.
+- En fazla 10 MB dosya ve PDF için ilk 50 sayfa işlenir.
+- Görüntü tabanlı/taranmış PDF'ler için OCR bu sürümde yoktur; metin katmanı bulunmayan belgeler manuel doldurulmalıdır.
+- Beceri çıkarımı bilinen beceri adları üzerinde anahtar kelime taramasıdır; CV'nin tamamını semantik olarak değerlendiren bir AI modeli değildir.
+
 ## Testler
 
 Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
