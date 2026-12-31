@@ -37,7 +37,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Birim Testlerini Çalıştır
-        run: pytest -q
+        run: python -m pytest -q
 
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
