@@ -80,11 +80,26 @@ def _allow_request(client_ip: str, now: float | None = None) -> bool:
 
 
 @app.middleware("http")
-async def prevent_api_caching(request: Request, call_next):
+async def protect_local_service(request: Request, call_next):
+    # Loopback binding is primary; validate Host/Origin as defense in depth.
+    if request.url.hostname not in ALLOWED_HOSTS:
+        return JSONResponse({"detail": "Yalnızca localhost üzerinden erişilebilir."}, status_code=400)
+    origin = request.headers.get("origin")
+    if origin and origin not in ALLOWED_ORIGINS:
+        return JSONResponse({"detail": "Bu kaynaktan gelen istek kabul edilmiyor."}, status_code=403)
+    if request.method == "POST":
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > MAX_REQUEST_BYTES:
+                    return JSONResponse({"detail": "İstek boyutu sınırı aşıldı."}, status_code=413)
+            except ValueError:
+                return JSONResponse({"detail": "Geçersiz Content-Length başlığı."}, status_code=400)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
     return response
 
 
