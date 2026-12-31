@@ -114,7 +114,7 @@ def check_job_url(url: str, timeout: float = 8.0) -> Dict:
             return {"availability": "unknown", "http_status": status, "reason": "http_status"}
     except UnsafeJobUrl as exc:
         return {"availability": "unknown", "http_status": None, "reason": str(exc)}
-    except (requests.Timeout, requests.ConnectionError, ConnectionError, socket.gaierror):
+    except (requests.Timeout, requests.ConnectionError, TimeoutError, ConnectionError, socket.gaierror):
         return {"availability": "unreachable", "http_status": None, "reason": "network_error"}
     except requests.RequestException:
         return {"availability": "unknown", "http_status": None, "reason": "request_error"}
