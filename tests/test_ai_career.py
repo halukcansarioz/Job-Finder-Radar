@@ -149,3 +149,31 @@ class TestCareerAI(unittest.TestCase):
             )
         self.assertEqual(context.exception.status_code, 422)
 
+    def test_refused_model_output_returns_safe_message(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {
+            "status": "completed",
+            "output": [{"type": "message", "content": [{"type": "refusal", "refusal": "I cannot help."}]}],
+        }
+        with self.assertRaises(AIProviderError) as context:
+            analyse_with_openai(
+                {"title": "Python Developer"},
+                {"skills": ["Python"]},
+                api_key="test-key",
+                post=Mock(return_value=response),
+            )
+        self.assertEqual(context.exception.status_code, 422)
+
+    def test_incomplete_model_output_returns_retry_message(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {"status": "incomplete", "output": []}
+        with self.assertRaises(AIProviderError) as context:
+            analyse_with_openai(
+                {"title": "Python Developer"},
+                {"skills": ["Python"]},
+                api_key="test-key",
+                post=Mock(return_value=response),
+            )
+        self.assertEqual(context.exception.status_code, 502)
