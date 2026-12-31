@@ -27,7 +27,75 @@ ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 ALLOWED_ORIGINS = {f"http://127.0.0.1:{AI_PORT}", f"http://localhost:{AI_PORT}"}
 MAX_REQUEST_BYTES = 16_384
 
+class RequestBodyLimitMiddleware:
+    """Enforce a real request-body cap, including chunked requests."""
+    def __init__(self, app, max_body_bytes: int):
+        self.app = app
+        self.max_body_bytes = max_body_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope.get('type') != 'http' or scope.get('method') != 'POST':
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get('headers', []))
+        raw_length = headers.get(b'content-length')
+        if raw_length:
+            try:
+                if int(raw_length) > self.max_body_bytes:
+                    await self._reject(send, 413, 'İstek boyutu sınırı aşıldı.')
+                    return
+            except ValueError:
+                await self._reject(send, 400, 'Geçersiz Content-Length başlığı.')
+                return
+
+        chunks = []
+        total = 0
+        while True:
+            message = await receive()
+            if message['type'] == 'http.disconnect':
+                return
+            if message['type'] != 'http.request':
+                continue
+            chunk = message.get('body', b'')
+            total += len(chunk)
+            if total > self.max_body_bytes:
+                await self._reject(send, 413, 'İstek boyutu sınırı aşıldı.')
+                return
+            chunks.append(chunk)
+            if not message.get('more_body', False):
+                break
+
+        body = b''.join(chunks)
+        replayed = False
+
+        async def replay_receive():
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {'type': 'http.request', 'body': body, 'more_body': False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+    @staticmethod
+    async def _reject(send, status_code: int, message: str):
+        body = ('{"detail":"' + message + '"}').encode('utf-8')
+        await send({
+            'type': 'http.response.start',
+            'status': status_code,
+            'headers': [
+                (b'content-type', b'application/json; charset=utf-8'),
+                (b'content-length', str(len(body)).encode('ascii')),
+                (b'cache-control', b'no-store'),
+                (b'x-content-type-options', b'nosniff'),
+            ],
+        })
+        await send({'type': 'http.response.body', 'body': body})
+
+
 app = FastAPI(title="İş Bulucu AI", version="1.0.0")
+app.add_middleware(RequestBodyLimitMiddleware, max_body_bytes=MAX_REQUEST_BYTES)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(ALLOWED_ORIGINS),
@@ -87,14 +155,7 @@ async def protect_local_service(request: Request, call_next):
     origin = request.headers.get("origin")
     if origin and origin not in ALLOWED_ORIGINS:
         return JSONResponse({"detail": "Bu kaynaktan gelen istek kabul edilmiyor."}, status_code=403)
-    if request.method == "POST":
-        content_length = request.headers.get("content-length")
-        if content_length:
-            try:
-                if int(content_length) > MAX_REQUEST_BYTES:
-                    return JSONResponse({"detail": "İstek boyutu sınırı aşıldı."}, status_code=413)
-            except ValueError:
-                return JSONResponse({"detail": "Geçersiz Content-Length başlığı."}, status_code=400)
+
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
