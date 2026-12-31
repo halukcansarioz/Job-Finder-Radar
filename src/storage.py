@@ -7,6 +7,21 @@ from .models import JobPosting
 
 VALID_STATUSES = ("yeni", "incelendi", "basvuruldu", "mulakat", "red", "kaydedildi")
 
+# Bu alanlar GitHub Pages tarafından herkese açık iş ilanı akışında kullanılır.
+# Kullanıcıya ait başvuru durumu, notlar ve bildirim bilgileri dışarı aktarılmaz.
+PUBLIC_JOB_FIELDS = (
+    "job_id",
+    "title",
+    "company",
+    "source",
+    "url",
+    "location",
+    "category",
+    "summary",
+    "score",
+    "discovered_at",
+)
+
 
 class JobStorage:
     def __init__(self, db_path: Path) -> None:
@@ -110,6 +125,21 @@ class JobStorage:
                 [(jid,) for jid in job_ids],
             )
 
+    def list_unnotified_jobs(self, limit: int = 40) -> List[Dict]:
+        """E-postası henüz başarıyla gönderilmemiş ilanları öncelik sırasıyla döndürür."""
+        safe_limit = max(0, min(int(limit), 5000))
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM jobs
+                WHERE notified = 0
+                ORDER BY score DESC, discovered_at DESC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def list_jobs(
         self,
         status: str = "",
@@ -136,13 +166,19 @@ class JobStorage:
             return [dict(r) for r in conn.execute(query, params).fetchall()]
 
     def export_json(self, output_path: Path, limit: int = 500) -> Path:
-        """GitHub Pages (index.html) ve dış araçlar için JSON çıktısı üretir."""
+        """GitHub Pages için kişisel başvuru takibi alanları içermeyen JSON üretir."""
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
+        public_jobs = [
+            {field: job.get(field) for field in PUBLIC_JOB_FIELDS}
+            for job in self.list_jobs(limit=limit)
+        ]
         payload = {
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "stats": self.stats(),
-            "jobs": self.list_jobs(limit=limit),
+            "stats": {
+                "total": len(public_jobs),
+            },
+            "jobs": public_jobs,
         }
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         return out
