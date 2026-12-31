@@ -1,4 +1,8 @@
 from types import SimpleNamespace
+import asyncio
+
+from starlette.requests import Request
+from starlette.responses import Response
 
 import pytest
 from fastapi import HTTPException
@@ -90,3 +94,53 @@ def test_local_app_routes_serve_only_expected_assets():
     assert ai_api.serve_app().path.as_posix().endswith("index.html")
     assert ai_api.serve_cv_parser().path.as_posix().endswith("cv-parser.js")
     assert ai_api.serve_application_assistant().path.as_posix().endswith("application-assistant.js")
+
+
+def invoke_local_middleware(headers, method='POST', path='/api/ai/analyze'):
+    header_bytes = [(key.lower().encode(), value.encode()) for key, value in headers.items()]
+    host = headers.get('host', '127.0.0.1:8765')
+    scope = {
+        'type': 'http',
+        'http_version': '1.1',
+        'method': method,
+        'scheme': 'http',
+        'path': path,
+        'raw_path': path.encode(),
+        'query_string': b'',
+        'headers': header_bytes,
+        'server': (host.split(':')[0], 8765),
+        'client': ('127.0.0.1', 12345),
+    }
+    request = Request(scope)
+    async def next_response(_request):
+        return Response('ok')
+    return asyncio.run(ai_api.protect_local_service(request, next_response))
+
+
+def test_local_middleware_rejects_untrusted_host_and_origin():
+    host_response = invoke_local_middleware({'host': 'attacker.example:8765'})
+    assert host_response.status_code == 400
+    origin_response = invoke_local_middleware({
+        'host': '127.0.0.1:8765',
+        'origin': 'https://attacker.example',
+    })
+    assert origin_response.status_code == 403
+
+
+def test_local_middleware_limits_post_payload_size():
+    response = invoke_local_middleware({
+        'host': '127.0.0.1:8765',
+        'content-length': str(ai_api.MAX_REQUEST_BYTES + 1),
+    })
+    assert response.status_code == 413
+
+
+def test_local_middleware_allows_same_origin_api_request_without_cache():
+    response = invoke_local_middleware({
+        'host': '127.0.0.1:8765',
+        'origin': 'http://127.0.0.1:8765',
+        'content-length': '2',
+    })
+    assert response.status_code == 200
+    assert response.headers['cache-control'] == 'no-store'
+    assert response.headers['referrer-policy'] == 'no-referrer'
