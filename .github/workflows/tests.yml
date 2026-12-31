@@ -45,3 +45,8 @@ jobs:
           Path("/tmp/is-bulucu-inline.js").write_text("\n".join(inline_scripts), encoding="utf-8")
           PY
           node --check /tmp/is-bulucu-inline.js
+      
+      - name: CV metin çıkarımı yardımcılarını test et
+        run: |
+          node --check cv-parser.js
+          node --test tests/test_cv_parser.cjs
