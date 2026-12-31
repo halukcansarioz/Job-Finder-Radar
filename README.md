@@ -77,6 +77,16 @@ LIVE_SCAN=1
 
 GitHub Actions için aynı değerleri **Settings → Secrets and variables → Actions** bölümünden repository secret olarak ekleyin: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` ve `EMAIL_TO`.
 
+## CV'ye uyan ilanları e-postayla alma
+
+Aynı yerden iki secret daha ekleyin:
+
+- `CV_SKILLS`: virgülle ayrılmış beceriler, örn. `Python, C++, gömülü, Docker`
+- `CV_NAME` (isteğe bağlı): ön yazı imzasındaki adınız
+
+`CV_SKILLS` tanımlıysa e-postaya yalnızca uyan ilanlar, hazır ön yazı ve başvuru bağlantısıyla gelir.
+Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Başvuruyu siz gönderirsiniz.
+
 ## Ayarlar ve yeni kaynak ekleme
 
 - Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
