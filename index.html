@@ -14,6 +14,7 @@
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
   <script src="./application-backup.js"></script>
+  <script src="./automation-status.js"></script>
   <script src="./company-directory.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -335,11 +336,28 @@
                 Repoyu Aç
               </a>
             </div>
-            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-              <p><strong>Son Actions durumu:</strong> GitHub hesabınızda faturalandırma / harcama limiti uyarısı nedeniyle Private repo iş akışı başlatılamadı.</p>
-              <p>Private repoda devam etmek için <em>Settings → Billing &amp; plans</em> kontrol edilmeli; aksi halde yerel tarama veya Public repo seçeneği kullanılabilir.</p>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-3" aria-live="polite">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-semibold text-slate-900">Canlı GitHub Actions durumu</p>
+                <button id="btnRefreshActions" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Durumu Yenile</button>
+              </div>
+              <div class="space-y-2">
+                <div>
+                  <p class="font-semibold text-slate-800">İlan tarama otomasyonu</p>
+                  <p id="scannerWorkflowStatus" class="font-semibold text-slate-600" role="status">Kontrol ediliyor…</p>
+                  <p id="scannerWorkflowMeta" class="text-[11px] text-slate-500">Son çalıştırma bilgisi GitHub'dan alınıyor.</p>
+                  <a id="scannerWorkflowLink" href="#" target="_blank" rel="noopener noreferrer" hidden class="inline-block mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Son tarama çalışmasını aç</a>
+                </div>
+                <div class="border-t border-slate-200 pt-2">
+                  <p class="font-semibold text-slate-800">Test otomasyonu</p>
+                  <p id="testsWorkflowStatus" class="font-semibold text-slate-600" role="status">Kontrol ediliyor…</p>
+                  <p id="testsWorkflowMeta" class="text-[11px] text-slate-500">Son test çalıştırması GitHub'dan alınıyor.</p>
+                  <a id="testsWorkflowLink" href="#" target="_blank" rel="noopener noreferrer" hidden class="inline-block mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Son test çalışmasını aç</a>
+                </div>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-500 mt-2">Not: Bu web önizlemesi doğrudan özel sunucunuza/yerel makinenize bağlanamaz; kayıtlarınızı JSON olarak dışa aktarıp GitHub deponuzla senkronize edebilirsiniz.</p>
+            <p class="text-[11px] text-slate-500 mt-2">Zamanlanmış tarama hedefi Türkiye saatiyle 09:00, 15:00 ve 21:00'dır. Durum bilgisi herkese açık GitHub Actions API'sinden okunur; API erişilemezse son çalıştırma bilgisi gösterilemeyebilir. Manuel çalıştırma ve geçmiş için Actions sayfasını açın.</p>
+            <a href="https://github.com/halukcansarioz/is-bulucu/actions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Tüm Actions çalıştırmalarını görüntüle</a>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
@@ -2766,6 +2784,7 @@
     async function syncFromScannedJson() { try { const res = await fetch('./data/jobs.json', { cache: 'no-store' }); if (!res.ok) return; const payload = await res.json(); if (!payload || !Array.isArray(payload.jobs) || !payload.jobs.length) return; const existingById = new Map(jobs.map(j => [j.id, j])); const existingUrls = new Set(jobs.map(j => j.url)); let added = 0; for (const row of payload.jobs) { const id = row.job_id || row.id; if (!id || existingById.has(id) || existingUrls.has(row.url)) continue; jobs.push({ id, title: row.title || 'Pozisyon', company: row.company || '', source: row.source || '', category: row.category || 'genel', location: row.location || 'Belirtilmemiş', url: row.url || '#', date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10), summary: row.summary || '', status: row.status || 'yeni', notes: row.notes || '' }); existingById.set(id, true); existingUrls.add(row.url); added++; } if (added > 0) { saveState(); renderAll(); showToast(`Otomatik taramadan ${added} yeni ilan senkronize edildi.`, 'success'); } } catch (_) {} }
     // İlk yükleme
     renderAll(); syncFromScannedJson();
+    if (window.AutomationStatus) window.AutomationStatus.init();
   </script>
 </body>
 </html>
