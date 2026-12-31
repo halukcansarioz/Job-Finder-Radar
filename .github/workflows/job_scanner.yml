@@ -36,12 +36,24 @@ jobs:
         run: python -m pytest -q
 
       - name: Önceki tarama veritabanını önbellekten geri yükle
+        id: restore-db
         uses: actions/cache/restore@v4
         with:
           path: data/jobs.db
           key: job-db-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             job-db-${{ runner.os }}-${{ github.ref_name }}-
+
+      - name: Cache geri yükleme sonucunu ve SQLite bütünlüğünü doğrula
+        env:
+          CACHE_MATCHED_KEY: ${{ steps.restore-db.outputs.cache-matched-key }}
+        run: |
+          if [ -n "$CACHE_MATCHED_KEY" ]; then
+            echo "Actions cache bulundu: $CACHE_MATCHED_KEY"
+          else
+            echo "::notice::Henüz Actions cache yok; takipli başlangıç veritabanı geçici kaynak olarak kullanılacak."
+          fi
+          python -m src.cache_health data/jobs.db
 
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
@@ -56,6 +68,9 @@ jobs:
           EMAIL_FROM_NAME: "İş Bulucu Radarı"
           LIVE_SCAN: "1"
         run: python main.py scan --notify
+
+      - name: Tarama sonrası veritabanı bütünlüğünü doğrula
+        run: python -m src.cache_health data/jobs.db
 
       - name: Tarama veritabanını Actions önbelleğine kaydet
         uses: actions/cache/save@v4
