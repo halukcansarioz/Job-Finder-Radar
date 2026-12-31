@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from src.dashboard import DASHBOARD_HTML
 from src.matcher import score_job, tr_lower
 from src.models import JobPosting
 from src.notifier import build_html_report
@@ -264,6 +265,32 @@ class TestProfileMatcher(unittest.TestCase):
         result = score_profile_match({"title": "Developer"}, {"skills": " ; , "})
         self.assertEqual(result["score"], 0)
         self.assertEqual(result["skills_count"], 0)
+
+
+
+class TestApplicationStatuses(unittest.TestCase):
+    def test_offer_and_accepted_statuses_are_persisted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "statuses.db")
+            job = JobPosting(
+                title="Software Engineer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/status-test",
+            )
+            storage.upsert_jobs([job])
+
+            for status in ("teklif", "kabul"):
+                ok, message = storage.update_status(job.job_id, status)
+                self.assertTrue(ok, message)
+                saved = storage.list_jobs()[0]
+                self.assertEqual(saved["status"], status)
+
+    def test_local_dashboard_lists_and_labels_offer_and_accepted_statuses(self):
+        self.assertIn('<option value="teklif">Teklif</option>', DASHBOARD_HTML)
+        self.assertIn('<option value="kabul">Kabul</option>', DASHBOARD_HTML)
+        self.assertIn("'teklif','kabul','red'", DASHBOARD_HTML)
+        self.assertIn("teklif:'Teklif',kabul:'Kabul'", DASHBOARD_HTML)
 
 
 if __name__ == "__main__":
