@@ -137,13 +137,13 @@ pip install -r requirements.txt
 python ai_server.py
 ```
 
-6. Tarayıcıda `http://127.0.0.1:8765` adresini açın. İlan kartında **Ön Yazı → AI Kariyer Asistanı** alanına gelin; paylaşım onay kutusunu işaretleyip analizi başlatın.
+6. Tarayıcıda `http://127.0.0.1:8765` adresini açın. GitHub Pages'te kullandığınız profil bilgileri bu adresin tarayıcı depolamasında ayrı tutulur; ad, e-posta ve telefon alanlarını yeniden doldurmanız gerekebilir. İlan kartında **Ön Yazı → AI Kariyer Asistanı** alanına gelin; paylaşım onay kutusunu işaretleyip analizi başlatın.
 
 ### AI'ya hangi bilgiler gönderilir?
 
 Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi isteğe dahil edilmez. Deneyim özetindeki e-posta, telefon ve URL biçimindeki bilgiler gönderimden önce otomatik maskelenir; yine de bu alana kimlik bilgisi yazmayın.
 
-API anahtarı `.env` içinde kalır; sunucu sadece `127.0.0.1` adresine bağlanır. API isteği `store: false` kullanır, fakat bu ayar OpenAI'nin geçerli servis/veri politikalarını veya olası güvenlik/abuse kayıtlarını ortadan kaldırdığı anlamına gelmez. OpenAI'nin güncel [API veri politikalarını](https://platform.openai.com/docs/guides/your-data) inceleyin. AI'ya veri gönderimi için her analizde ayrıca onay istenir. Servis, aynı cihaz/IP için 10 dakikada en fazla 5 istek kabul eder. Sonuçlar uygulama veritabanına veya localStorage'a kaydedilmez.
+API anahtarı `.env` içinde kalır; sunucu sadece `127.0.0.1` adresine bağlanır. Servis beklenen localhost Host/Origin değerlerini doğrular ve POST gövdelerini 16 KB ile sınırlar. API isteği `store: false` kullanır, fakat bu ayar OpenAI'nin geçerli servis/veri politikalarını veya olası güvenlik/abuse kayıtlarını ortadan kaldırdığı anlamına gelmez. OpenAI'nin güncel [API veri politikalarını](https://platform.openai.com/docs/guides/your-data) inceleyin. AI'ya veri gönderimi için her analizde ayrıca onay istenir. Servis, aynı cihaz/IP için 10 dakikada en fazla 5 istek kabul eder. Sonuçlar uygulama veritabanına veya localStorage'a kaydedilmez.
 
 Bu entegrasyon bir API kullanım ücreti doğurabilir; ChatGPT aboneliği API kredisi yerine geçmez. AI değerlendirmesi işe alım kararı ya da başarı garantisi değildir. Ön yazıyı göndermeden önce mutlaka doğrulayın.
 
