@@ -69,7 +69,7 @@ def descriptions_match(left: Any, right: Any) -> bool:
     if not first or not second:
         return False
     if first == second:
-        return True
+        return len(first) >= 80 and len(set(first.split())) >= 8
     if min(len(first), len(second)) < 80:
         return False
 
