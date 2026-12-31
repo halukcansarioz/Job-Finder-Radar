@@ -159,6 +159,14 @@ Bu entegrasyon bir API kullanım ücreti doğurabilir; ChatGPT aboneliği API kr
 
 Bu özellik şu an harici bir LLM/AI servisi kullanmaz. Katalog tabanlı, deterministik bir karşılaştırmadır; ilan metninde olmayan gereksinimleri tahmin etmez ve adayın deneyimi hakkında profilinde bulunmayan iddialar üretmemek üzere tasarlanmıştır. Beceri kapsam yüzdesi işe alınma olasılığı değildir. Taslak gönderilmeden önce aday tarafından kontrol edilmelidir.
 
+## Başvuru geçmişi ve mülakat takibi
+
+İlan kartındaki **Geçmiş** düğmesi her başvuru için tarihli bir zaman çizelgesi açar. Genel not, başvuru gönderimi, mülakat, teknik görüşme, İK görüşmesi, iş teklifi, teklif kabulü ve olumsuz sonuç ayrı kayıtlar olarak eklenebilir. Kayıtlara görüşme ve geri bildirim notları yazılabilir.
+
+Başvuru, mülakat ve teklif tarihleri ilan kartında gösterilir; teklif ve kabul Kanban'da ayrı aşamalardır. Durum açılır menüsünden yapılan başvuru/mülakat/teklif/kabul/red değişiklikleri de otomatik olarak zaman çizelgesine kaydedilir. Kanban özeti süreç aşamalarını sayar; CSV dışa aktarımı başvuru, mülakat, teklif tarihleri ile sonuç notunu ve geçmiş kaydını içerir.
+
+Zaman çizelgesi kayıtları ilanlarla aynı şekilde yalnızca mevcut tarayıcının `localStorage` alanında tutulur. Bir ilan için en fazla son 100 geçmiş kaydı saklanır. Eski kaydı olmayan ilanlar geriye dönük sahte kayıtla doldurulmaz.
+
 ## Başvuru takip tarihleri ve takvim
 
 İlan kartında veya Kanban sütununda **Takip tarihi** düğmesiyle her ilan için ayrı bir geri dönüş kontrolü, mülakat hazırlığı ya da yeniden iletişim tarihi belirlenebilir. Başvuru takibi ekranı gecikenleri, bugün yapılacakları, önümüzdeki 7 günü ve daha ileri tarihleri ayrı sayar; ilk 8 yakın takip kaydını gösterir. İlan Radarı'nda geciken, bugün yapılacak ve 7 gün içindeki takipleri tek tıkla filtreleyebilirsiniz. Tarihler CSV dışa aktarımına da eklenir.
