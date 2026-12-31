@@ -144,6 +144,7 @@
             <option value="score">Skora Göre (Yüksek)</option>
             <option value="date">Tarihe Göre (Yeni)</option>
             <option value="company">Şirkete Göre (A-Z)</option>
+            <option value="profile">Profil Uyumuna Göre</option>
           </select>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-1.5" id="quickChips">
@@ -152,6 +153,7 @@
           <button type="button" data-chip="savunma" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Savunma Sanayi</button>
           <button type="button" data-chip="staj" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Staj</button>
           <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
+          <button type="button" data-chip="profile" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Profilimle Eşleşen</button>
           <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -938,6 +940,49 @@
       }[m]));
     }
 
+    function safeHttpUrl(raw) {
+      try {
+        const url = new URL(String(raw || ''));
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '#';
+      } catch (_) {
+        return '#';
+      }
+    }
+
+    function normaliseProfileText(value) {
+      return String(value ?? '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ı/g, 'i')
+        .normalize('NFKD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[^a-z0-9+#./-]+/g, ' ')
+        .replace(/\\s+/g, ' ')
+        .trim();
+    }
+
+    function containsProfilePhrase(text, phrase) {
+      return Boolean(phrase) && (` ${text} `).includes(` ${phrase} `);
+    }
+
+    function computeProfileMatch(job) {
+      const skills = [...new Set(String(profile.skills || '')
+        .split(/[,;|\\n]+/)
+        .map(skill => skill.trim())
+        .filter(Boolean))];
+      if (!skills.length) return { score: null, matchedSkills: [] };
+
+      const title = normaliseProfileText(job.title);
+      const summary = normaliseProfileText(job.summary);
+      const matchedSkills = skills.filter(skill => {
+        const phrase = normaliseProfileText(skill);
+        return containsProfilePhrase(title, phrase) || containsProfilePhrase(summary, phrase);
+      });
+      return {
+        score: Math.round((matchedSkills.length / skills.length) * 100),
+        matchedSkills
+      };
+    }
+
     function computeScore(job) {
       const titleLow = (job.title || '').toLowerCase();
       const text = `${job.title} ${job.company} ${job.summary} ${job.location}`.toLowerCase();
@@ -1005,7 +1050,7 @@
       const st = document.getElementById('filterStatus').value;
       const sort = document.getElementById('filterSort').value;
 
-      let list = jobs.map(j => ({ ...j, _score: computeScore(j) }));
+      let list = jobs.map(j => ({ ...j, _score: computeScore(j), _profileMatch: computeProfileMatch(j) }));
       if (q) {
         list = list.filter(j => `${j.title} ${j.company} ${j.location} ${j.summary}`.toLowerCase().includes(q));
       }
@@ -1016,10 +1061,12 @@
       else if (activeChip === 'staj') list = list.filter(j => `${j.title} ${j.summary}`.toLowerCase().includes('staj'));
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
       else if (activeChip === 'unapplied') list = list.filter(j => j.status !== 'basvuruldu' && j.status !== 'mulakat' && j.status !== 'red');
+      else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
 
       if (sort === 'score') list.sort((a, b) => b._score - a._score);
       else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
+      else if (sort === 'profile') list.sort((a, b) => (b._profileMatch.score ?? -1) - (a._profileMatch.score ?? -1) || b._score - a._score);
       return list;
     }
 
@@ -1053,6 +1100,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${j._score} Puan</span>
+                ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
                 ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
@@ -1060,6 +1108,7 @@
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
+              ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1080,7 +1129,7 @@
               <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
-              <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
                 <span>Başvur</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </a>
@@ -1115,7 +1164,7 @@
                     <select data-status-id="${escapeHtml(j.id)}" class="status-select text-[11px] px-2 py-1 border border-slate-200 rounded-md bg-white cursor-pointer">
                       ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                     </select>
-                    <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
+                    <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
                   </div>
                 </div>
               `).join('') : `<p class="text-xs text-slate-400 text-center py-8">Bu aşamada ilan yok</p>`}
@@ -1188,7 +1237,7 @@
                   <p class="text-xs font-bold text-slate-900">${escapeHtml(j.title)}</p>
                   <p class="text-[11px] text-slate-500">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · Skor: ${j._score}</p>
                 </div>
-                <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold shrink-0">Başvur</a>
+                <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold shrink-0">Başvur</a>
               </div>
             `).join('')}
           </div>
@@ -1545,6 +1594,7 @@
         skills: document.getElementById('profSkills').value.trim()
       };
       saveState();
+      renderAll();
       showToast('Aday profili kaydedildi.', 'success');
     });
 
