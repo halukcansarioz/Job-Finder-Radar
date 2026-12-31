@@ -2264,8 +2264,10 @@
           config = state.config;
           profile = state.profile;
           prepItems = state.prepItems;
-          savedSearches = state.savedSearches;
-          savedSearchNotifications = state.searchNotifications;
+          if (imported.includesSearchData) {
+            savedSearches = state.savedSearches;
+            savedSearchNotifications = state.searchNotifications;
+          }
           if (window.CompanyDirectory && window.CompanyDirectory.setApplied) {
             window.CompanyDirectory.setApplied(state.companyApplications);
           }
