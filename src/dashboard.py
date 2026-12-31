@@ -45,6 +45,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <option value="kaydedildi">Kaydedildi</option>
       <option value="basvuruldu">Başvuruldu</option>
       <option value="mulakat">Mülakat</option>
+      <option value="teklif">Teklif</option>
+      <option value="kabul">Kabul</option>
       <option value="red">Red</option>
     </select>
     <button id="filterBtn" type="button">Filtrele</button>
@@ -52,7 +54,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   <div id="list"></div>
 </main>
 <script>
-const STATUSES = ['yeni','incelendi','kaydedildi','basvuruldu','mulakat','red'];
+const STATUSES = ['yeni','incelendi','kaydedildi','basvuruldu','mulakat','teklif','kabul','red'];
+const STATUS_LABELS = {yeni:'Yeni',incelendi:'İncelendi',kaydedildi:'Kaydedildi',basvuruldu:'Başvuruldu',mulakat:'Mülakat',teklif:'Teklif',kabul:'Kabul',red:'Red'};
 
 function escapeHtml(str){
   return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -86,7 +89,7 @@ async function loadJobs(){
       </div>
       <div class="actions">
         <select class="status-select" data-job-id="${escapeHtml(j.job_id)}">
-          ${STATUSES.map(s => `<option value="${s}" ${j.status===s?'selected':''}>${s}</option>`).join('')}
+          ${STATUSES.map(s => `<option value="${s}" ${j.status===s?'selected':''}>${STATUS_LABELS[s] || s}</option>`).join('')}
         </select>
         <a class="apply" href="${escapeHtml(safeUrl(j.url))}" target="_blank" rel="noopener noreferrer">Başvur</a>
       </div>
