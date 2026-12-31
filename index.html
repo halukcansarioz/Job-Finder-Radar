@@ -170,6 +170,7 @@
           <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
           <button type="button" data-chip="availability-review" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Kapanmış Olabilir / Kapalı</button>
           <button type="button" data-chip="availability-unreachable" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Erişim Sorunu</button>
+          <button type="button" data-chip="availability-unknown" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Kontrol Edilemedi</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1259,6 +1260,7 @@
       else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
        else if (activeChip === 'availability-review') list = list.filter(j => ['suspected_closed', 'closed'].includes(j.availability));
        else if (activeChip === 'availability-unreachable') list = list.filter(j => j.availability === 'unreachable');
+       else if (activeChip === 'availability-unknown') list = list.filter(j => j.availability === 'unknown' && j.availabilityCheckedAt);
 
       if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
         const followUpFilter = activeChip.slice('followup-'.length);
@@ -1283,9 +1285,10 @@
         active: { label: 'Bağlantı açık', css: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
         suspected_closed: { label: 'Kapanmış olabilir', css: 'bg-amber-50 text-amber-800 border-amber-200' },
         closed: { label: 'Kapalı (2 kontrol)', css: 'bg-rose-50 text-rose-700 border-rose-200' },
-        unreachable: { label: 'Erişim sorunu', css: 'bg-slate-100 text-slate-700 border-slate-300' }
+        unreachable: { label: 'Erişim sorunu', css: 'bg-slate-100 text-slate-700 border-slate-300' },
+        unknown: { label: 'Kontrol edilemedi', css: 'bg-slate-100 text-slate-600 border-slate-300' }
       }[job.availability];
-      if (!meta) return '';
+      if (!meta || (job.availability === 'unknown' && !job.availabilityCheckedAt)) return '';
       const checkedAt = job.availabilityCheckedAt ? new Date(job.availabilityCheckedAt) : null;
       const checkedText = checkedAt && !Number.isNaN(checkedAt.getTime())
         ? checkedAt.toLocaleString('tr-TR')
