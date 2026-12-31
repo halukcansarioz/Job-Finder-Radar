@@ -227,5 +227,5 @@ test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => 
     jobId: 'job-' + i, jobTitle: 'Developer', company: 'Example',
     url: 'https://example.com/jobs/' + i, createdAt: '2026-12-31T10:00:00.000Z', read: false
   }));
-  assert.throws(() => Backup.createExport(tooManyNotifications), /en fazla 100 arama bildirimi/);
+  assert.throws(() => Backup.createExport(tooManyNotifications), /En fazla 100 arama bildirimi/);
 });
