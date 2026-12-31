@@ -66,6 +66,11 @@ jobs:
           node --check follow-up-tracker.js
           node --test tests/test_follow_up_tracker.cjs
 
+      - name: Kayıtlı arama ve bildirim yardımcılarını test et
+        run: |
+          node --check saved-searches.js
+          node --test tests/test_saved_searches.cjs
+
       - name: Başvuru geçmişi yardımcılarını test et
         run: |
           node --check application-history.js
