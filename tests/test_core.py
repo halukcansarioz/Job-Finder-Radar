@@ -6,6 +6,7 @@ import unittest
 from src.matcher import score_job, tr_lower
 from src.models import JobPosting
 from src.notifier import build_html_report
+from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.scrapers.defense import DefenseCompanyScraper
 from src.storage import JobStorage
 
@@ -216,6 +217,53 @@ class TestNotifier(unittest.TestCase):
         )
         self.assertNotIn("javascript:", html)
         self.assertIn('href="#"', html)
+
+
+
+class TestProfileMatcher(unittest.TestCase):
+    def test_title_match_has_more_weight_than_summary_match(self):
+        profile = {"skills": "Python, Docker"}
+        title_match = score_profile_match(
+            {"title": "Python Backend Developer", "summary": ""},
+            profile,
+        )
+        summary_match = score_profile_match(
+            {"title": "Backend Developer", "summary": "Python and Docker"},
+            profile,
+        )
+        self.assertEqual(title_match["score"], 50)
+        self.assertEqual(summary_match["score"], 67)
+        self.assertEqual(title_match["matched_skills"], ["Python"])
+
+    def test_turkish_accents_and_case_are_normalised(self):
+        result = score_profile_match(
+            {"title": "GÖMÜLÜ YAZILIM MÜHENDİSİ", "summary": ""},
+            {"skills": "gomulu yazilim"},
+        )
+        self.assertEqual(result["score"], 100)
+
+    def test_word_boundaries_prevent_false_positive_short_skills(self):
+        result = score_profile_match(
+            {"title": "Main Detail Analyst", "summary": ""},
+            {"skills": "AI"},
+        )
+        self.assertEqual(result["score"], 0)
+        self.assertEqual(result["matched_skills"], [])
+
+    def test_skill_lists_are_supported_and_deduplicated(self):
+        profile = {"skills": ["Python", "Python", "C++", ""]}
+        self.assertEqual(extract_profile_skills(profile), ["Python", "C++"])
+        result = score_profile_match(
+            {"title": "C++ Developer", "summary": ""},
+            profile,
+        )
+        self.assertEqual(result["matched_skills"], ["C++"])
+        self.assertEqual(result["score"], 50)
+
+    def test_empty_profile_returns_zero_score_without_division_error(self):
+        result = score_profile_match({"title": "Developer"}, {"skills": " ; , "})
+        self.assertEqual(result["score"], 0)
+        self.assertEqual(result["skills_count"], 0)
 
 
 if __name__ == "__main__":
