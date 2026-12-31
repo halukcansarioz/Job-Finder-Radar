@@ -22,6 +22,9 @@ function sampleState() {
       followUpDate: '2027-01-05',
       resultNote: '',
       result: '',
+      availability: 'active',
+      availabilityCheckedAt: '2026-12-31T09:00:00.000Z',
+      availabilityHttpStatus: 200,
       history: [{
         id: 'event-1',
         type: 'interview',
@@ -228,4 +231,40 @@ test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => 
     url: 'https://example.com/jobs/' + i, createdAt: '2026-12-31T10:00:00.000Z', read: false
   }));
   assert.throws(() => Backup.createExport(tooManyNotifications), /En fazla 100 arama bildirimi/);
+});
+
+test('bağlantı durumları, son kontrol zamanı ve HTTP yanıt kodu tam yedekte korunur', () => {
+  const state = sampleState();
+  state.jobs[0].availability = 'suspected_closed';
+  state.jobs[0].availabilityCheckedAt = '2026-12-31T12:00:00+00:00';
+  state.jobs[0].availabilityHttpStatus = 404;
+  const imported = Backup.parseImport(JSON.stringify(Backup.createExport(state)));
+  assert.equal(imported.state.jobs[0].availability, 'suspected_closed');
+  assert.equal(imported.state.jobs[0].availabilityCheckedAt, '2026-12-31T12:00:00+00:00');
+  assert.equal(imported.state.jobs[0].availabilityHttpStatus, 404);
+});
+
+test('eski ilan yedeklerinde bağlantı doğrulama alanları güvenli varsayılanlara alınır', () => {
+  const state = sampleState();
+  delete state.jobs[0].availability;
+  delete state.jobs[0].availabilityCheckedAt;
+  delete state.jobs[0].availabilityHttpStatus;
+  const imported = Backup.parseImport(JSON.stringify(Backup.createExport(state)));
+  assert.equal(imported.state.jobs[0].availability, 'unknown');
+  assert.equal(imported.state.jobs[0].availabilityCheckedAt, '');
+  assert.equal(imported.state.jobs[0].availabilityHttpStatus, null);
+});
+
+test('geçersiz bağlantı durumu, kontrol zamanı veya HTTP kodu reddedilir', () => {
+  const invalidStatus = sampleState();
+  invalidStatus.jobs[0].availability = 'probably_closed';
+  assert.throws(() => Backup.createExport(invalidStatus), /bağlantı durumu desteklenmiyor/);
+
+  const invalidTime = sampleState();
+  invalidTime.jobs[0].availabilityCheckedAt = 'not-a-timestamp';
+  assert.throws(() => Backup.createExport(invalidTime), /kontrol zamanı geçerli değil/);
+
+  const invalidCode = sampleState();
+  invalidCode.jobs[0].availabilityHttpStatus = 99;
+  assert.throws(() => Backup.createExport(invalidCode), /HTTP durumu 100 ile 599/);
 });
