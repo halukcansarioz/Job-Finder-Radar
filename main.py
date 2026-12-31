@@ -1,7 +1,9 @@
 import argparse
 import json
+import os
 from pathlib import Path
 from datetime import datetime
+from src import cv_mail
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
 from src.matcher import score_job
@@ -73,13 +75,29 @@ def cmd_scan(notify: bool = False) -> None:
     save_html_report(html_report, report_path)
     print(f"HTML rapor kaydedildi: {report_path}")
 
-    if notify and cfg["notifications"].get("email_enabled", True) and report_items:
-        prefix = cfg["notifications"].get("subject_prefix", "[İş Radarı]")
-        subject = f"{prefix} {len(report_items)} Yeni İş İlanı ({datetime.now().strftime('%d.%m.%Y %H:%M')})"
-        ok, msg = send_email_digest(subject, html_report, env)
-        print(msg)
-        if ok:
-            storage.mark_notified([j["job_id"] for j in report_items if "job_id" in j])
+    if not (notify and cfg["notifications"].get("email_enabled", True)):
+        return
+
+    # CV_SKILLS tanımlıysa yalnızca uyan ilanlar gönderilir. Bu içerik kişiseldir:
+    # dosyaya kaydedilmez ve loga yazılmaz.
+    skills = extract_profile_skills({"skills": os.getenv("CV_SKILLS", "")})
+    mail_items, mail_html, label = report_items, html_report, "Yeni İş İlanı"
+    if skills:
+        mail_items = cv_mail.select(storage.list_unnotified_jobs(limit=5000), skills, max_email_items)
+        mail_html = cv_mail.build_email(mail_items, skills, os.getenv("CV_NAME", ""))
+        label = "CV'ne Uyan İlan"
+
+    if not mail_items:
+        print("E-postayla gönderilecek yeni ilan yok.")
+        return
+    prefix = cfg["notifications"].get("subject_prefix", "[İş Radarı]")
+    subject = f"{prefix} {len(mail_items)} {label} ({datetime.now().strftime('%d.%m.%Y %H:%M')})"
+    ok, msg = send_email_digest(subject, mail_html, env)
+    if ok:
+        print("E-posta gönderildi.")
+        storage.mark_notified([j["job_id"] for j in mail_items if "job_id" in j])
+    else:
+        print(f"::warning::{msg}")
 
 
 def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> None:
