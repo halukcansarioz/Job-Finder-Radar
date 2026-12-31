@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from .models import JobPosting
 from .deduplication import are_duplicate_postings, build_duplicate_key
 
-VALID_STATUSES = ("yeni", "incelendi", "basvuruldu", "mulakat", "red", "kaydedildi")
+VALID_STATUSES = ("yeni", "incelendi", "kaydedildi", "basvuruldu", "mulakat", "teklif", "kabul", "red")
 
 # Bu alanlar GitHub Pages tarafından herkese açık iş ilanı akışında kullanılır.
 # Kullanıcıya ait başvuru durumu, notlar ve bildirim bilgileri dışarı aktarılmaz.
