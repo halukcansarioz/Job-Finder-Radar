@@ -57,6 +57,11 @@ jobs:
           LIVE_SCAN: "1"
         run: python main.py scan --notify
 
+      - name: İş ilanı bağlantılarını doğrula
+        # Her çalıştırmada en fazla 15 eski kontrol edilmiş ilan doğrulanır.
+        # Tek 404/410 yanıtı kapatma kararı vermez; tekrar kontrol gerekir.
+        run: python main.py verify --limit 15 --timeout 8
+
       - name: Tarama veritabanını Actions önbelleğine kaydet
         uses: actions/cache/save@v4
         with:
