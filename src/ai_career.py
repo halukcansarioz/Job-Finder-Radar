@@ -62,46 +62,45 @@ class AIProviderError(Exception):
         self.message = message
 
 
-def redact_personal_data(value: str) -> str:
-    """Remove obvious contact details before a user-supplied CV summary is sent."""
+def redact_personal_data(value: str, max_length: int = 1800) -> str:
+    """Remove obvious contact details from every free-text value sent to the model."""
     value = EMAIL_RE.sub("[e-posta kaldırıldı]", str(value or ""))
     value = PHONE_RE.sub("[telefon kaldırıldı]", value)
     value = URL_RE.sub("[bağlantı kaldırıldı]", value)
-    return value[:1800]
+    return value[:max(0, max_length)]
 
 
 def build_candidate_payload(job: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
-    raw_skills = profile.get("skills", [])
+    raw_skills = profile.get('skills', [])
     if isinstance(raw_skills, str):
-        raw_skills = re.split(r"[,;|\n]+", raw_skills)
+        raw_skills = re.split(r'[,;|\\n]+', raw_skills)
     if not isinstance(raw_skills, list):
         raw_skills = []
 
     skills: list[str] = []
     seen: set[str] = set()
     for item in raw_skills[:40]:
-        skill = str(item or "").strip()[:80]
+        skill = redact_personal_data(str(item or '').strip(), max_length=80)
         key = skill.casefold()
         if skill and key not in seen:
             seen.add(key)
             skills.append(skill)
 
     return {
-        "job": {
-            "title": str(job.get("title", "")).strip()[:180],
-            "company": str(job.get("company", "")).strip()[:160],
-            "location": str(job.get("location", "")).strip()[:120],
-            "summary": str(job.get("summary", "")).strip()[:6000],
+        'job': {
+            'title': redact_personal_data(job.get('title', ''), max_length=180),
+            'company': redact_personal_data(job.get('company', ''), max_length=160),
+            'location': redact_personal_data(job.get('location', ''), max_length=120),
+            'summary': redact_personal_data(job.get('summary', ''), max_length=6000),
         },
-        "candidate": {
-            "skills": skills,
-            "education": str(profile.get("education", "")).strip()[:200],
-            "experience_project_summary": redact_personal_data(
-                str(profile.get("experience_summary", ""))
+        'candidate': {
+            'skills': skills,
+            'education': redact_personal_data(profile.get('education', ''), max_length=200),
+            'experience_project_summary': redact_personal_data(
+                profile.get('experience_summary', ''), max_length=1800
             ),
         },
     }
-
 
 def extract_output_text(response_body: dict[str, Any]) -> str:
     """Read output text from a Responses API JSON response."""
