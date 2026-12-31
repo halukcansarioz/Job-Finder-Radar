@@ -2,9 +2,22 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 from pathlib import Path
+from urllib.parse import urlsplit
 import html
 import smtplib
 from typing import Dict, List, Tuple
+
+
+def _safe_http_url(value: object) -> str:
+    """E-posta bağlantısında yalnızca mutlak HTTP(S) URL'lerine izin verir."""
+    candidate = str(value or "").strip()
+    try:
+        parsed = urlsplit(candidate)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+            return "#"
+    except ValueError:
+        return "#"
+    return html.escape(candidate, quote=True)
 
 
 def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu") -> str:
@@ -18,6 +31,7 @@ def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu
         for j in items:
             score = j.get("score", 0)
             badge_bg = "#166534" if score >= 60 else ("#1d4ed8" if score >= 35 else "#475569")
+            safe_url = _safe_http_url(j.get("url"))
             rows.append(
                 f"""
                 <tr>
@@ -30,7 +44,7 @@ def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu
                         <span style="background:{badge_bg};color:#fff;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:bold;">{score}</span>
                     </td>
                     <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;">
-                        <a href="{html.escape(str(j.get('url','#')))}" target="_blank" style="background:#0f172a;color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px;">Başvur</a>
+                        <a href="{safe_url}" target="_blank" rel="noopener noreferrer" style="background:#0f172a;color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:12px;">Başvur</a>
                     </td>
                 </tr>
                 """

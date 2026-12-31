@@ -6,6 +6,7 @@ import unittest
 from src.matcher import score_job, tr_lower
 from src.models import JobPosting
 from src.notifier import build_html_report
+from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.scrapers.defense import DefenseCompanyScraper
 from src.storage import JobStorage
 
@@ -82,7 +83,7 @@ class TestStorage(unittest.TestCase):
                 title="Python Geliştirici",
                 company="HAVELSAN",
                 source="HAVELSAN",
-                url="havelsan-alim",
+                url="https://example.com/job",
                 score=80,
                 category="savunma",
             )
@@ -91,17 +92,52 @@ class TestStorage(unittest.TestCase):
             self.assertEqual(len(first), 1)
             self.assertEqual(len(second), 0)
 
-            ok, _ = storage.update_status(j.job_id, "basvuruldu", "Kariyer sayfasından başvuruldu")
+            ok, _ = storage.update_status(j.job_id, "basvuruldu", "Kişisel başvuru notu")
             self.assertTrue(ok)
             listed = storage.list_jobs(status="basvuruldu")
             self.assertEqual(len(listed), 1)
-            self.assertEqual(listed[0]["notes"], "Kariyer sayfasından başvuruldu")
+            self.assertEqual(listed[0]["notes"], "Kişisel başvuru notu")
 
             out_json = storage.export_json(tmp_path / "jobs.json")
             data = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(data["stats"]["total"], 1)
             self.assertEqual(len(data["jobs"]), 1)
             self.assertEqual(data["jobs"][0]["title"], "Python Geliştirici")
+            self.assertNotIn("status", data["jobs"][0])
+            self.assertNotIn("notes", data["jobs"][0])
+            self.assertNotIn("notified", data["jobs"][0])
+
+    def test_unnotified_jobs_are_retried_until_marked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "test.db")
+            job = JobPosting(
+                title="Backend Developer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/1",
+                score=70,
+            )
+            storage.upsert_jobs([job])
+
+            self.assertEqual(len(storage.list_unnotified_jobs()), 1)
+            storage.mark_notified([job.job_id])
+            self.assertEqual(storage.list_unnotified_jobs(), [])
+
+    def test_unnotified_jobs_respect_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "test.db")
+            jobs = [
+                JobPosting(
+                    title=f"Developer {i}",
+                    company="Example",
+                    source="Example",
+                    url=f"https://example.com/jobs/{i}",
+                    score=i,
+                )
+                for i in range(3)
+            ]
+            storage.upsert_jobs(jobs)
+            self.assertEqual(len(storage.list_unnotified_jobs(limit=2)), 2)
 
 
 class TestDefenseScraper(unittest.TestCase):
@@ -155,13 +191,79 @@ class TestNotifier(unittest.TestCase):
                     "location": "Ankara",
                     "score": 50,
                     "category": "savunma",
-                    "url": "test-url?a=1&b=2",
+                    "url": "https://example.com/jobs?a=1&b=2",
                 }
             ]
         )
         self.assertNotIn("<script>alert(1)</script>", html)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
         self.assertIn("Test &amp; Co", html)
+        self.assertIn("href=\"https://example.com/jobs?a=1&amp;b=2\"", html)
+        self.assertIn('rel="noopener noreferrer"', html)
+
+    def test_build_html_report_rejects_unsafe_link_schemes(self):
+        html = build_html_report(
+            [
+                {
+                    "title": "Unsafe",
+                    "company": "Example",
+                    "source": "X",
+                    "location": "Remote",
+                    "score": 10,
+                    "category": "remote",
+                    "url": "javascript:alert(1)",
+                }
+            ]
+        )
+        self.assertNotIn("javascript:", html)
+        self.assertIn('href="#"', html)
+
+
+
+class TestProfileMatcher(unittest.TestCase):
+    def test_title_match_has_more_weight_than_summary_match(self):
+        profile = {"skills": "Python, Docker"}
+        title_match = score_profile_match(
+            {"title": "Python Backend Developer", "summary": ""},
+            profile,
+        )
+        summary_match = score_profile_match(
+            {"title": "Backend Developer", "summary": "Python and Docker"},
+            profile,
+        )
+        self.assertEqual(title_match["score"], 50)
+        self.assertEqual(summary_match["score"], 67)
+        self.assertEqual(title_match["matched_skills"], ["Python"])
+
+    def test_turkish_accents_and_case_are_normalised(self):
+        result = score_profile_match(
+            {"title": "GÖMÜLÜ YAZILIM MÜHENDİSİ", "summary": ""},
+            {"skills": "gomulu yazilim"},
+        )
+        self.assertEqual(result["score"], 100)
+
+    def test_word_boundaries_prevent_false_positive_short_skills(self):
+        result = score_profile_match(
+            {"title": "Main Detail Analyst", "summary": ""},
+            {"skills": "AI"},
+        )
+        self.assertEqual(result["score"], 0)
+        self.assertEqual(result["matched_skills"], [])
+
+    def test_skill_lists_are_supported_and_deduplicated(self):
+        profile = {"skills": ["Python", "Python", "C++", ""]}
+        self.assertEqual(extract_profile_skills(profile), ["Python", "C++"])
+        result = score_profile_match(
+            {"title": "C++ Developer", "summary": ""},
+            profile,
+        )
+        self.assertEqual(result["matched_skills"], ["C++"])
+        self.assertEqual(result["score"], 50)
+
+    def test_empty_profile_returns_zero_score_without_division_error(self):
+        result = score_profile_match({"title": "Developer"}, {"skills": " ; , "})
+        self.assertEqual(result["score"], 0)
+        self.assertEqual(result["skills_count"], 0)
 
 
 if __name__ == "__main__":

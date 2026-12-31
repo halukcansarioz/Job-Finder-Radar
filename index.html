@@ -7,6 +7,13 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js" referrerpolicy="no-referrer"></script>
+  <script src="./cv-parser.js"></script>
+  <script src="./application-assistant.js"></script>
+  <script src="./application-history.js"></script>
+  <script src="./follow-up-tracker.js"></script>
+  <script src="./profile-transfer.js"></script>
+  <script src="./company-directory.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -48,6 +55,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
+  <link rel="stylesheet" href="./theme.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -138,12 +146,15 @@
             <option value="kaydedildi">Kaydedildi</option>
             <option value="basvuruldu">Başvuruldu</option>
             <option value="mulakat">Mülakat</option>
+            <option value="teklif">Teklif</option>
+            <option value="kabul">Kabul</option>
             <option value="red">Red</option>
           </select>
           <select id="filterSort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
             <option value="score">Skora Göre (Yüksek)</option>
             <option value="date">Tarihe Göre (Yeni)</option>
             <option value="company">Şirkete Göre (A-Z)</option>
+            <option value="profile">Profil Uyumuna Göre</option>
           </select>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-1.5" id="quickChips">
@@ -152,6 +163,10 @@
           <button type="button" data-chip="savunma" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Savunma Sanayi</button>
           <button type="button" data-chip="staj" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Staj</button>
           <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
+          <button type="button" data-chip="profile" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Profilimle Eşleşen</button>
+          <button type="button" data-chip="followup-overdue" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Takibi Gecikenler</button>
+          <button type="button" data-chip="followup-today" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Bugün Takip</button>
+          <button type="button" data-chip="followup-upcoming" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">7 Gün İçinde Takip</button>
           <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -188,6 +203,8 @@
           <div class="relative h-60"><canvas id="chartCompany"></canvas></div>
         </div>
       </div>
+      <div id="applicationHistoryOverview" class="mb-4"></div>
+      <div id="followUpOverview" class="mb-4"></div>
       <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
     </section>
 
@@ -202,6 +219,20 @@
         </div>
       </div>
       <div id="platformGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 mt-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">CV Becerilerine Göre Tüm Şirketlerde Ara</h2>
+        <p class="text-sm text-slate-600">Aşağıdaki listede olmayan şirketlerin ilanları için profilindeki becerilerle ara.</p>
+        <div id="skillSearches"></div>
+      </div>
+
+      <h2 class="text-base font-bold text-slate-900 mt-5 mb-3">Şirket Dizini</h2>
+      <div class="flex flex-col sm:flex-row gap-3 mb-2">
+        <select id="companySector" aria-label="Sektör" class="sm:w-56 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm sektörler</option></select>
+        <input id="companySearch" type="search" placeholder="Şirket veya şehir ara" class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+      </div>
+      <p id="companyCount" class="text-xs text-slate-500 mb-3"></p>
+      <div id="companyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- SEKME 4: MÜLAKAT HAZIRLIK & KARŞILAŞTIRMA -->
@@ -312,6 +343,14 @@
           <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 mb-1">Aday Profili (Ön Yazı Şablonu İçin)</h3>
             <p class="text-[11px] text-slate-500 mb-3">İlan kartındaki "Ön Yazı" butonuna bastığınızda bu bilgiler otomatik doldurulur.</p>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button id="btnExportProfile" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">Profili JSON İndir</button>
+              <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">
+                Profil Yedeği Yükle
+                <input id="inputImportProfile" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <p class="text-[10px] text-amber-700 mb-3">Yedek dosyası ad, e-posta ve telefon içerebilir. Dosyayı özel saklayın; GitHub'a veya herkese açık alanlara yüklemeyin. Dışa/içe aktarma yalnızca bu tarayıcıda yapılır.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input id="profName" type="text" placeholder="Ad Soyad" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
               <input id="profEmail" type="email" placeholder="E-posta" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -319,6 +358,23 @@
               <input id="profPhone" type="text" placeholder="Telefon" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
             </div>
             <textarea id="profSkills" rows="2" placeholder="Öne çıkan yetenekler (Örn: Python, C++, REST API, Docker, gömülü sistemler)" class="w-full mt-2.5 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"></textarea>
+
+            <div class="mt-3 p-3 rounded-lg border border-dashed border-violet-300 bg-violet-50/60 space-y-2">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">CV'den Beceri Çıkar</h4>
+                <p class="text-[11px] text-slate-600 mt-0.5">PDF veya DOCX yükleyin. Dosya tarayıcıda işlenir; CV metni sunucuya gönderilmez ve kaydedilmez.</p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="inputCvFile" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="min-w-0 flex-1 text-xs file:mr-2 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-white file:text-slate-700 file:font-semibold border border-violet-200 rounded-lg bg-white p-1.5" />
+                <button id="btnParseCv" type="button" disabled class="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer">CV'yi Analiz Et</button>
+              </div>
+              <p id="cvParseStatus" role="status" aria-live="polite" class="text-[11px] text-slate-600">En fazla 10 MB. Taranmış/görüntü tabanlı PDF'lerde OCR bu sürümde desteklenmez.</p>
+              <div id="cvSkillResults" class="hidden space-y-2">
+                <p class="text-[11px] font-semibold text-slate-700">Bulunan beceriler (eklemek istediklerinizi seçin):</p>
+                <div id="cvSkillList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+                <button id="btnApplyCvSkills" type="button" class="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold cursor-pointer">Seçilen Becerileri Profile Ekle</button>
+              </div>
+            </div>
             <div class="mt-2.5 flex items-center justify-between gap-2">
               <button id="btnSaveProfile" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Profili Kaydet</button>
               <button id="btnResetDemo" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Varsayılan Listeye Dön</button>
@@ -378,6 +434,10 @@
               <option value="yeni">Yeni</option>
               <option value="kaydedildi">Kaydedildi</option>
               <option value="basvuruldu">Başvuruldu</option>
+              <option value="mulakat">Mülakat</option>
+              <option value="teklif">Teklif</option>
+              <option value="kabul">Kabul</option>
+              <option value="red">Red</option>
             </select>
           </div>
         </div>
@@ -414,6 +474,85 @@
     </div>
   </div>
 
+  <!-- MODAL: Başvuru Geçmişi -->
+  <div id="modalHistory" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-sm">Başvuru Geçmişi</h3>
+          <p id="historyJobLabel" class="text-[11px] text-slate-300 mt-1"></p>
+        </div>
+        <button data-close="modalHistory" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-xs font-bold text-slate-900">Zaman çizelgesi</h4>
+            <span id="historyEventCount" class="text-[10px] text-slate-500"></span>
+          </div>
+          <div id="historyTimeline" class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-64 overflow-y-auto">
+            <p class="p-4 text-xs text-slate-500">Henüz geçmiş kaydı yok.</p>
+          </div>
+        </div>
+        <form id="formAddHistory" class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-bold text-slate-900">Yeni geçmiş kaydı ekle</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="historyType" class="block text-[11px] font-semibold text-slate-700 mb-1">Aşama / Kayıt türü</label>
+              <select id="historyType" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="note">Genel not</option>
+                <option value="applied">Başvuru gönderildi</option>
+                <option value="interview">Mülakat</option>
+                <option value="technical_interview">Teknik görüşme</option>
+                <option value="hr_interview">İK görüşmesi</option>
+                <option value="offer">İş teklifi</option>
+                <option value="accepted">Teklif kabul edildi</option>
+                <option value="rejected">Olumsuz sonuç</option>
+              </select>
+            </div>
+            <div>
+              <label for="historyDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Tarih</label>
+              <input id="historyDate" type="date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label for="historyNote" class="block text-[11px] font-semibold text-slate-700 mb-1">Görüşme / sonuç notu</label>
+            <textarea id="historyNote" rows="3" maxlength="2000" placeholder="Görüşülen konular, geri bildirim, teklif koşulları veya sonraki adımlar..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Geçmişe Ekle</button>
+          </div>
+        </form>
+        <p class="text-[10px] text-slate-500">Geçmiş kayıtları yalnızca bu tarayıcıda saklanır. Kişisel veya hassas mülakat bilgilerini paylaşmadan önce dikkatli olun.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Takip Tarihi -->
+  <div id="modalFollowUp" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Başvuru Takip Tarihi</h3>
+          <p id="followUpJobLabel" class="text-[11px] text-slate-300 mt-1"></p>
+        </div>
+        <button data-close="modalFollowUp" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <label for="followUpDateInput" class="block text-xs font-semibold text-slate-700">Ne zaman tekrar takip edilecek?</label>
+        <input id="followUpDateInput" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+        <p class="text-[11px] text-slate-500">Örneğin başvuru sonrası geri dönüş kontrolü veya mülakat öncesi hazırlık. Tarih bu tarayıcıdaki başvuru kaydınızda saklanır.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button id="btnClearFollowUp" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 cursor-pointer">Takip tarihini kaldır</button>
+          <div class="flex gap-2">
+            <button type="button" data-close="modalFollowUp" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">İptal</button>
+            <button id="btnSaveFollowUp" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Tarihi Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: E-posta Önizleme -->
   <div id="modalEmail" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -430,7 +569,7 @@
 
   <!-- MODAL: Ön Yazı Oluşturucu -->
   <div id="modalCover" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 class="font-bold text-sm" id="coverTitle">Ön Yazı Oluşturucu</h3>
@@ -438,12 +577,60 @@
         </div>
         <button data-close="modalCover" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 space-y-3">
+      <div class="p-5 space-y-3 overflow-y-auto">
         <div class="flex items-center gap-2">
           <button id="btnCoverTr" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer">Türkçe</button>
           <button id="btnCoverEn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">English</button>
         </div>
-        <textarea id="coverText" rows="11" class="w-full px-3 py-2.5 text-xs leading-relaxed border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+        <div id="coverAnalysis" class="rounded-xl border border-violet-200 bg-violet-50/60 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-900">İlan – Profil Gereksinim Analizi</h4>
+            <span id="coverCoverage" class="text-xs font-bold text-violet-800">Analiz ediliyor</span>
+          </div>
+          <p id="coverAnalysisNote" class="text-[11px] text-slate-600"></p>
+          <div>
+            <p class="text-[11px] font-semibold text-emerald-800 mb-1">Profilde bulunan beceriler</p>
+            <div id="coverMatchedSkills" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-amber-800 mb-1">Profilden doğrulanamayan gereksinimler</p>
+            <div id="coverMissingSkills" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="flex justify-end">
+            <button id="btnAddGapsToPrep" type="button" class="px-3 py-1.5 rounded-lg border border-violet-200 bg-white hover:bg-violet-100 text-violet-800 text-[11px] font-semibold cursor-pointer">Eksikleri hazırlık listesine ekle</button>
+          </div>
+        </div>
+        <section class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-900">AI Kariyer Asistanı</h4>
+            <span class="text-[10px] font-semibold text-indigo-700">OpenAI Responses API</span>
+          </div>
+          <p class="text-[11px] text-slate-600">İlanı, profilindeki becerileri ve aşağıya yazacağın kısa proje/deneyim özetini birlikte analiz eder. CV dosyan, adın, e-postan ve telefonun gönderilmez. Özet alanına kimlik bilgisi yazma.</p>
+          <label for="aiCareerContext" class="block text-[11px] font-semibold text-slate-700">CV'nden seçtiğin kimliksiz proje / deneyim özeti (isteğe bağlı)</label>
+          <textarea id="aiCareerContext" rows="3" maxlength="1800" placeholder="Örn. Python ile REST API geliştirdiğim kişisel proje; Docker ile yerel ortam kurulumu..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-900/20"></textarea>
+          <p class="text-[10px] text-amber-800">OpenAI API kullanımı ayrıca ücretlendirilebilir. ChatGPT aboneliği API kredisi değildir. Ücret ve kullanım limitlerini OpenAI Platform hesabınızdan kontrol edin.</p>
+          <label class="flex items-start gap-2 text-[11px] text-slate-700">
+            <input id="aiPrivacyConsent" type="checkbox" class="mt-0.5 rounded border-slate-300">
+            <span>Bu analiz için yukarıdaki ilan bilgilerinin, profil becerilerimin/eğitimimin ve yazdığım kimliksiz özetin OpenAI API'ye gönderilmesini onaylıyorum. API sağlayıcısının veri politikaları geçerlidir.</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnAiAnalyze" type="button" disabled class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer">AI ile Analiz Et</button>
+            <span id="aiAssistantStatus" role="status" aria-live="polite" class="text-[11px] text-slate-600">Yerel AI servisi kontrol edilecek.</span>
+          </div>
+          <div id="aiResults" class="hidden border-t border-indigo-200 pt-3 space-y-3">
+            <div><p class="text-[11px] font-bold text-slate-800 mb-1">AI değerlendirmesi</p><p id="aiFitSummary" class="text-[11px] leading-relaxed text-slate-700"></p></div>
+            <div><p class="text-[11px] font-bold text-emerald-800 mb-1">Öne çıkan eşleşmeler</p><ul id="aiMatchedStrengths" class="list-disc pl-5 text-[11px] text-slate-700 space-y-1"></ul></div>
+            <div><p class="text-[11px] font-bold text-amber-800 mb-1">Geliştirilebilecek alanlar</p><ul id="aiGaps" class="list-disc pl-5 text-[11px] text-slate-700 space-y-1"></ul></div>
+            <div><p class="text-[11px] font-bold text-slate-800 mb-1">Önerilen çalışma planı</p><ul id="aiLearningPlan" class="list-disc pl-5 text-[11px] text-slate-700 space-y-1"></ul></div>
+            <div><p class="text-[11px] font-bold text-slate-800 mb-1">Olası mülakat soruları</p><ul id="aiInterviewQuestions" class="list-disc pl-5 text-[11px] text-slate-700 space-y-1"></ul></div>
+            <p id="aiEvidenceNotes" class="text-[10px] text-slate-500"></p>
+            <div class="flex justify-end"><button id="btnUseAiCover" type="button" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-semibold cursor-pointer">AI ön yazısını taslağa aktar</button></div>
+          </div>
+        </section>
+        <div>
+          <label for="coverText" class="block text-xs font-semibold text-slate-700 mb-1.5">Düzenlenebilir ön yazı</label>
+          <textarea id="coverText" rows="11" class="w-full px-3 py-2.5 text-xs leading-relaxed border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+        </div>
         <div class="flex justify-end gap-2">
           <button type="button" data-close="modalCover" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Kapat</button>
           <button id="btnCopyCover" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Ön Yazıyı Kopyala</button>
@@ -895,6 +1082,8 @@
       kaydedildi: { label: 'Kaydedildi', bg: 'bg-amber-50 text-amber-800 border-amber-200' },
       basvuruldu: { label: 'Başvuruldu', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
       mulakat: { label: 'Mülakat', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
+      teklif: { label: 'Teklif', bg: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+      kabul: { label: 'Kabul', bg: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
       red: { label: 'Red', bg: 'bg-rose-50 text-rose-700 border-rose-200' }
     };
 
@@ -904,11 +1093,17 @@
     let prepItems = loadState(STORAGE_KEY_PREP, DEFAULT_PREP);
     let activeChip = 'all';
     let editingNoteJobId = null;
+    let editingFollowUpJobId = null;
+    let editingHistoryJobId = null;
     let deletingJobId = null;
     let coverJobId = null;
     let coverLang = 'tr';
+    let currentApplicationAnalysis = null;
+    let currentAiResult = null;
+    let localAiReady = false;
     let statusChart = null;
     let companyChart = null;
+    let pendingCvSkills = [];
 
     function loadState(key, fallback) {
       try {
@@ -936,6 +1131,49 @@
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    function safeHttpUrl(raw) {
+      try {
+        const url = new URL(String(raw || ''));
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '#';
+      } catch (_) {
+        return '#';
+      }
+    }
+
+    function normaliseProfileText(value) {
+      return String(value ?? '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ı/g, 'i')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9+#./-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function containsProfilePhrase(text, phrase) {
+      return Boolean(phrase) && (` ${text} `).includes(` ${phrase} `);
+    }
+
+    function computeProfileMatch(job) {
+      const skills = [...new Set(String(profile.skills || '')
+        .split(/[,;|\n]+/)
+        .map(skill => skill.trim())
+        .filter(Boolean))];
+      if (!skills.length) return { score: null, matchedSkills: [] };
+
+      const title = normaliseProfileText(job.title);
+      const summary = normaliseProfileText(job.summary);
+      const matchedSkills = skills.filter(skill => {
+        const phrase = normaliseProfileText(skill);
+        return containsProfilePhrase(title, phrase) || containsProfilePhrase(summary, phrase);
+      });
+      return {
+        score: Math.round((matchedSkills.length / skills.length) * 100),
+        matchedSkills
+      };
     }
 
     function computeScore(job) {
@@ -976,14 +1214,14 @@
     function renderKPIs() {
       const total = jobs.length;
       const defense = jobs.filter(j => j.category === 'savunma').length;
-      const applied = jobs.filter(j => j.status === 'basvuruldu' || j.status === 'mulakat').length;
+      const applied = jobs.filter(j => ['basvuruldu', 'mulakat', 'teklif', 'kabul'].includes(j.status)).length;
       const highMatch = jobs.filter(j => computeScore(j) >= 60).length;
 
       const cards = [
         { label: 'Toplam İlan', value: total, icon: 'briefcase', tone: 'text-slate-900 bg-slate-100' },
         { label: 'Savunma & Büyük Şirket', value: defense, icon: 'shield-check', tone: 'text-emerald-700 bg-emerald-50' },
         { label: 'Yüksek Eşleşme (60+)', value: highMatch, icon: 'sparkles', tone: 'text-indigo-700 bg-indigo-50' },
-        { label: 'Başvuruldu / Mülakat', value: applied, icon: 'send', tone: 'text-sky-700 bg-sky-50' }
+        { label: 'Başvuru Süreci', value: applied, icon: 'send', tone: 'text-sky-700 bg-sky-50' }
       ];
 
       document.getElementById('kpiBar').innerHTML = cards.map(c => `
@@ -1005,7 +1243,7 @@
       const st = document.getElementById('filterStatus').value;
       const sort = document.getElementById('filterSort').value;
 
-      let list = jobs.map(j => ({ ...j, _score: computeScore(j) }));
+      let list = jobs.map(j => ({ ...j, _score: computeScore(j), _profileMatch: computeProfileMatch(j) }));
       if (q) {
         list = list.filter(j => `${j.title} ${j.company} ${j.location} ${j.summary}`.toLowerCase().includes(q));
       }
@@ -1015,11 +1253,17 @@
       else if (activeChip === 'savunma') list = list.filter(j => j.category === 'savunma');
       else if (activeChip === 'staj') list = list.filter(j => `${j.title} ${j.summary}`.toLowerCase().includes('staj'));
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
-      else if (activeChip === 'unapplied') list = list.filter(j => j.status !== 'basvuruldu' && j.status !== 'mulakat' && j.status !== 'red');
+      else if (activeChip === 'unapplied') list = list.filter(j => !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
+      else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
 
-      if (sort === 'score') list.sort((a, b) => b._score - a._score);
+      if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
+        const followUpFilter = activeChip.slice('followup-'.length);
+        list = window.FollowUpTracker.filterJobsByFollowUp(list, followUpFilter, getLocalDateOnly(), 7);
+        list.sort((a, b) => String(a.followUpDate || '').localeCompare(String(b.followUpDate || '')));
+      } else if (sort === 'score') list.sort((a, b) => b._score - a._score);
       else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
+      else if (sort === 'profile') list.sort((a, b) => (b._profileMatch.score ?? -1) - (a._profileMatch.score ?? -1) || b._score - a._score);
       return list;
     }
 
@@ -1048,11 +1292,15 @@
       container.innerHTML = filtered.map(j => {
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
         const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
+        const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
+        const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
+        const historyCount = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).length : 0;
         return `
           <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${j._score} Puan</span>
+                ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
                 ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
@@ -1060,7 +1308,11 @@
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
+              ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
+              ${followUpDateText ? `<p class="text-[11px] text-sky-700 mt-1.5"><strong>Takip tarihi:</strong> ${escapeHtml(followUpDateText)}</p>` : ''}
+              ${milestones.applicationDate || milestones.interviewDate || milestones.offerDate ? `<p class="text-[11px] text-slate-500 mt-1.5">${milestones.applicationDate ? 'Başvuru: ' + escapeHtml(formatHistoryDate(milestones.applicationDate)) : ''}${milestones.interviewDate ? (milestones.applicationDate ? ' · ' : '') + 'Mülakat: ' + escapeHtml(formatHistoryDate(milestones.interviewDate)) : ''}${milestones.offerDate ? ((milestones.applicationDate || milestones.interviewDate) ? ' · ' : '') + 'Teklif: ' + escapeHtml(formatHistoryDate(milestones.offerDate)) : ''}</p>` : ''}
+              ${milestones.resultNote ? `<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Sonuç:</strong> ${escapeHtml(milestones.resultNote)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <select data-status-id="${escapeHtml(j.id)}" class="status-select px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white cursor-pointer">
@@ -1074,13 +1326,18 @@
                 <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
                 Not
               </button>
-              <button data-ics-id="${escapeHtml(j.id)}" class="btn-ics px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 text-xs text-slate-500 inline-flex items-center cursor-pointer" title="Takvim Hatırlatıcısı (.ics) İndir">
+              <button data-history-id="${escapeHtml(j.id)}" class="btn-history px-2.5 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-50 text-xs font-medium text-indigo-800 inline-flex items-center gap-1 cursor-pointer" title="Başvuru geçmişini görüntüle">${historyCount ? 'Geçmiş (' + historyCount + ')' : 'Geçmiş'}</button>
+              <button data-followup-id="${escapeHtml(j.id)}" class="btn-followup px-2.5 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-50 text-xs font-medium text-sky-800 inline-flex items-center gap-1 cursor-pointer" title="Takip tarihini düzenle">
+                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                ${followUpDateText ? escapeHtml(followUpDateText) : 'Takip tarihi'}
+              </button>
+              <button data-ics-id="${escapeHtml(j.id)}" class="btn-ics px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 text-xs text-slate-500 inline-flex items-center cursor-pointer" title="Seçili takip tarihini takvime indir (.ics)">
                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
               </button>
               <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
-              <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
                 <span>Başvur</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </a>
@@ -1095,7 +1352,7 @@
         { key: 'yeni', title: 'Yeni', statuses: ['yeni'], accent: 'border-t-sky-500' },
         { key: 'kayit', title: 'İncelendi / Kaydedildi', statuses: ['incelendi', 'kaydedildi'], accent: 'border-t-amber-500' },
         { key: 'basvuru', title: 'Başvuruldu', statuses: ['basvuruldu'], accent: 'border-t-emerald-500' },
-        { key: 'sonuc', title: 'Mülakat / Red', statuses: ['mulakat', 'red'], accent: 'border-t-purple-500' }
+        { key: 'sonuc', title: 'Mülakat / Teklif / Sonuç', statuses: ['mulakat', 'teklif', 'kabul', 'red'], accent: 'border-t-purple-500' }
       ];
 
       document.getElementById('kanbanBoard').innerHTML = cols.map(col => {
@@ -1111,11 +1368,15 @@
                 <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
                   <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(j.company)} · ${escapeHtml(j.location)}</p>
+                  ${(() => { const m = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : {}; return m.applicationDate || m.interviewDate || m.offerDate ? '<p class="text-[10px] text-slate-500 mt-1">' + [m.applicationDate ? 'Başvuru ' + formatHistoryDate(m.applicationDate) : '', m.interviewDate ? 'Mülakat ' + formatHistoryDate(m.interviewDate) : '', m.offerDate ? 'Teklif ' + formatHistoryDate(m.offerDate) : ''].filter(Boolean).map(escapeHtml).join(' · ') + '</p>' : ''; })()}
+                  <div class="mt-2 flex justify-end"><button type="button" data-history-id="${escapeHtml(j.id)}" class="btn-history text-[10px] font-semibold text-indigo-700 hover:underline">Geçmişi aç</button></div>
+                   ${j.followUpDate && window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? `<p class="text-[10px] text-sky-700 mt-1">Takip: ${escapeHtml(formatFollowUpDate(j.followUpDate))}</p>` : ''}
                   <div class="mt-2.5 flex items-center justify-between gap-2">
                     <select data-status-id="${escapeHtml(j.id)}" class="status-select text-[11px] px-2 py-1 border border-slate-200 rounded-md bg-white cursor-pointer">
                       ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                     </select>
-                    <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
+                    <button type="button" data-followup-id="${escapeHtml(j.id)}" class="btn-followup text-[10px] font-semibold text-sky-700 hover:underline">Takip tarihi</button>
+                     <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
                   </div>
                 </div>
               `).join('') : `<p class="text-xs text-slate-400 text-center py-8">Bu aşamada ilan yok</p>`}
@@ -1123,6 +1384,129 @@
           </div>
         `;
       }).join('');
+    }
+
+
+    function getLocalDateOnly(date = new Date()) {
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    }
+
+    function formatFollowUpDate(value) {
+      if (!window.FollowUpTracker || !window.FollowUpTracker.isValidDateOnly(value)) return '';
+      const [year, month, day] = value.split('-');
+      return `${day}.${month}.${year}`;
+    }
+
+
+    function formatHistoryDate(value) {
+      if (!window.ApplicationHistory || !window.ApplicationHistory.isValidDateOnly(value)) return '';
+      const [year, month, day] = value.split('-');
+      return day + '.' + month + '.' + year;
+    }
+
+    function createHistoryEventId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return 'history-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function renderHistoryTimeline(job) {
+      const container = document.getElementById('historyTimeline');
+      const events = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(job.history) : [];
+      document.getElementById('historyEventCount').textContent = events.length + ' kayıt';
+      container.innerHTML = events.length ? events.map(event => {
+        const note = event.note ? '<p class="text-[11px] text-slate-600 mt-1 whitespace-pre-wrap">' + escapeHtml(event.note) + '</p>' : '';
+        return '<div class="p-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-900">' +
+          escapeHtml(event.label) + '</span><time class="text-[10px] text-slate-500">' +
+          escapeHtml(formatHistoryDate(event.date)) + '</time></div>' + note + '</div>';
+      }).join('') : '<p class="p-4 text-xs text-slate-500">Henüz geçmiş kaydı yok. İlk başvuru veya görüşme adımını buradan ekleyebilirsiniz.</p>';
+    }
+
+    function renderApplicationHistorySummary() {
+      const container = document.getElementById('applicationHistoryOverview');
+      if (!container || !window.ApplicationHistory) return;
+      const summary = window.ApplicationHistory.summarizeJobs(jobs);
+      const cards = [
+        { label: 'Başvurulan', value: summary.applied, tone: 'bg-sky-50 text-sky-800 border-sky-100' },
+        { label: 'Mülakat', value: summary.interviewed, tone: 'bg-violet-50 text-violet-800 border-violet-100' },
+        { label: 'Teklif', value: summary.offers, tone: 'bg-cyan-50 text-cyan-800 border-cyan-100' },
+        { label: 'Kabul', value: summary.accepted, tone: 'bg-emerald-50 text-emerald-800 border-emerald-100' },
+        { label: 'Olumsuz', value: summary.rejected, tone: 'bg-rose-50 text-rose-800 border-rose-100' }
+      ];
+      container.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-bold text-slate-900">Başvuru süreci özeti</h3>' +
+        '<span class="text-[10px] text-slate-500">' + summary.events + ' geçmiş kaydı</span></div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">' +
+        cards.map(card => '<div class="rounded-lg border px-3 py-2 ' + card.tone + '"><p class="text-[10px] font-medium">' +
+          card.label + '</p><p class="text-lg font-extrabold tabular-nums">' + card.value + '</p></div>').join('') +
+        '</div></div>';
+    }
+
+    function openHistoryModal(job) {
+      if (!job || !window.ApplicationHistory) return;
+      editingHistoryJobId = job.id;
+      document.getElementById('historyJobLabel').textContent = job.company + ' · ' + job.title;
+      document.getElementById('historyDate').value = getLocalDateOnly();
+      document.getElementById('historyType').value = 'note';
+      document.getElementById('historyNote').value = '';
+      renderHistoryTimeline(job);
+      openModal('modalHistory');
+    }
+
+    function renderFollowUps() {
+      const container = document.getElementById('followUpOverview');
+      if (!container || !window.FollowUpTracker) return;
+
+      const today = getLocalDateOnly();
+      const summary = window.FollowUpTracker.getSummary(jobs, today);
+      const dueJobs = window.FollowUpTracker.getDueJobs(jobs, today, 7).slice(0, 8);
+      const metricCards = [
+        { label: 'Geciken', count: summary.overdue, tone: 'bg-rose-50 text-rose-700 border-rose-200' },
+        { label: 'Bugün', count: summary.today, tone: 'bg-amber-50 text-amber-800 border-amber-200' },
+        { label: '7 gün içinde', count: summary.upcoming, tone: 'bg-sky-50 text-sky-700 border-sky-200' },
+        { label: 'İleri tarihli', count: summary.later, tone: 'bg-slate-50 text-slate-700 border-slate-200' },
+        { label: 'Tarih atanmamış', count: summary.unscheduled, tone: 'bg-white text-slate-500 border-slate-200' }
+      ];
+
+      const list = dueJobs.length ? dueJobs.map(job => {
+        const days = job._daysUntilFollowUp;
+        const statusText = days < 0 ? `${Math.abs(days)} gün gecikti` : days === 0 ? 'Bugün takip et' : `${days} gün kaldı`;
+        const statusTone = days < 0 ? 'text-rose-700 bg-rose-50' : days === 0 ? 'text-amber-800 bg-amber-50' : 'text-sky-700 bg-sky-50';
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 border-b border-slate-100 last:border-b-0">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900">${escapeHtml(job.company)} · ${escapeHtml(job.title)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatFollowUpDate(job.followUpDate))} · ${escapeHtml(job.location || '')}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-1 rounded-full text-[10px] font-semibold ${statusTone}">${statusText}</span>
+              <button type="button" data-followup-id="${escapeHtml(job.id)}" class="btn-followup px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Düzenle</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="p-4 text-xs text-slate-500">Önümüzdeki 7 gün içinde veya gecikmiş bir takip yok. Bir ilana takip tarihi eklediğinizde burada görünecek.</p>';
+
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Başvuru takip takvimi</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Geciken ve önümüzdeki 7 gün içindeki takipler. İlk 8 kayıt gösterilir.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500">${summary.total} planlı takip</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 mb-3">
+            ${metricCards.map(card => `
+              <div class="rounded-lg border px-3 py-2 ${card.tone}">
+                <p class="text-[10px] font-medium">${card.label}</p>
+                <p class="text-lg font-extrabold tabular-nums">${card.count}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border border-slate-100 rounded-lg overflow-hidden">
+            ${list}
+          </div>
+        </div>
+      `;
     }
 
     function renderPlatforms() {
@@ -1188,7 +1572,7 @@
                   <p class="text-xs font-bold text-slate-900">${escapeHtml(j.title)}</p>
                   <p class="text-[11px] text-slate-500">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · Skor: ${j._score}</p>
                 </div>
-                <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold shrink-0">Başvur</a>
+                <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold shrink-0">Başvur</a>
               </div>
             `).join('')}
           </div>
@@ -1200,7 +1584,10 @@
       renderKPIs();
       renderJobList();
       renderKanban();
+      renderApplicationHistorySummary();
+      renderFollowUps();
       renderPlatforms();
+      window.CompanyDirectory?.render(profile);
       renderPrep();
       renderSettings();
       renderCharts();
@@ -1282,10 +1669,33 @@
         const id = e.target.dataset.statusId;
         const job = jobs.find(j => j.id === id);
         if (job) {
-          job.status = e.target.value;
-          saveState();
-          renderAll();
-          showToast(`Durum "${STATUS_META[job.status].label}" olarak güncellendi.`, 'success');
+          const previousStatus = job.status;
+          const nextStatus = e.target.value;
+          if (previousStatus !== nextStatus) {
+            if (window.ApplicationHistory) {
+              const eventType = {
+                basvuruldu: 'applied',
+                mulakat: 'interview',
+                teklif: 'offer',
+                kabul: 'accepted',
+                red: 'rejected'
+              }[nextStatus] || 'status';
+              const eventNote = eventType === 'status'
+                ? 'Durum ' + (STATUS_META[previousStatus] || STATUS_META.yeni).label + ' → ' + (STATUS_META[nextStatus] || STATUS_META.yeni).label + ' olarak değiştirildi.'
+                : 'Durum "' + (STATUS_META[nextStatus] || STATUS_META.yeni).label + '" olarak güncellendi.';
+              const updated = window.ApplicationHistory.applyEvent(job, {
+                id: createHistoryEventId(),
+                type: eventType,
+                date: getLocalDateOnly(),
+                note: eventNote
+              });
+              Object.assign(job, updated);
+            }
+            job.status = nextStatus;
+            saveState();
+            renderAll();
+            showToast('Durum "' + (STATUS_META[job.status] || STATUS_META.yeni).label + '" olarak güncellendi ve geçmişe kaydedildi.', 'success');
+          }
         }
       }
     });
@@ -1300,6 +1710,23 @@
           document.getElementById('noteModalTitle').textContent = `Not: ${job.company}`;
           document.getElementById('noteInput').value = job.notes || '';
           openModal('modalNote');
+        }
+      }
+      const historyBtn = e.target.closest('.btn-history');
+      if (historyBtn) {
+        const job = jobs.find(item => item.id === historyBtn.dataset.historyId);
+        if (job) openHistoryModal(job);
+      }
+      const followUpBtn = e.target.closest('.btn-followup');
+      if (followUpBtn) {
+        const id = followUpBtn.dataset.followupId;
+        const job = jobs.find(item => item.id === id);
+        if (job) {
+          editingFollowUpJobId = id;
+          document.getElementById('followUpJobLabel').textContent = `${job.company} · ${job.title}`;
+          document.getElementById('followUpDateInput').value =
+            window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(job.followUpDate) ? job.followUpDate : '';
+          openModal('modalFollowUp');
         }
       }
       const closeBtn = e.target.closest('[data-close]');
@@ -1357,6 +1784,59 @@
         showToast('Not kaydedildi.', 'success');
       }
       closeModal('modalNote');
+    });
+
+    document.getElementById('btnSaveFollowUp').addEventListener('click', () => {
+      const job = jobs.find(item => item.id === editingFollowUpJobId);
+      if (!job) return;
+      const value = document.getElementById('followUpDateInput').value;
+      if (value && (!window.FollowUpTracker || !window.FollowUpTracker.isValidDateOnly(value))) {
+        showToast('Geçerli bir takip tarihi seçin.', 'error');
+        return;
+      }
+      job.followUpDate = value;
+      saveState();
+      renderAll();
+      closeModal('modalFollowUp');
+      showToast(value ? 'Başvuru takip tarihi kaydedildi.' : 'Takip tarihi temizlendi.', 'success');
+    });
+
+    document.getElementById('btnClearFollowUp').addEventListener('click', () => {
+      const job = jobs.find(item => item.id === editingFollowUpJobId);
+      if (!job) return;
+      job.followUpDate = '';
+      saveState();
+      renderAll();
+      closeModal('modalFollowUp');
+      showToast('Takip tarihi kaldırıldı.', 'success');
+    });
+
+    document.getElementById('formAddHistory').addEventListener('submit', event => {
+      event.preventDefault();
+      const index = jobs.findIndex(item => item.id === editingHistoryJobId);
+      if (index < 0 || !window.ApplicationHistory) return;
+      const entry = {
+        id: createHistoryEventId(),
+        type: document.getElementById('historyType').value,
+        date: document.getElementById('historyDate').value,
+        note: document.getElementById('historyNote').value.trim()
+      };
+      if (!window.ApplicationHistory.isValidDateOnly(entry.date)) {
+        showToast('Geçerli bir geçmiş tarihi seçin.', 'error');
+        return;
+      }
+      try {
+        jobs[index] = window.ApplicationHistory.applyEvent(jobs[index], entry);
+        saveState();
+        renderAll();
+        renderHistoryTimeline(jobs[index]);
+        document.getElementById('historyDate').value = getLocalDateOnly();
+        document.getElementById('historyType').value = 'note';
+        document.getElementById('historyNote').value = '';
+        showToast('Başvuru geçmişine yeni kayıt eklendi.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Geçmiş kaydı eklenemedi.', 'error');
+      }
     });
 
     document.getElementById('btnSaveConfig').addEventListener('click', () => {
@@ -1429,12 +1909,14 @@
       const compEl = document.getElementById('chartCompany');
       if (!statusEl || !compEl) return;
 
-      const sLabels = ['Yeni', 'İncelendi / Kaydedildi', 'Başvuruldu', 'Mülakat', 'Red'];
+      const sLabels = ['Yeni', 'İncelendi / Kaydedildi', 'Başvuruldu', 'Mülakat', 'Teklif', 'Kabul', 'Red'];
       const sData = [
         jobs.filter(j => j.status === 'yeni').length,
         jobs.filter(j => j.status === 'incelendi' || j.status === 'kaydedildi').length,
         jobs.filter(j => j.status === 'basvuruldu').length,
         jobs.filter(j => j.status === 'mulakat').length,
+        jobs.filter(j => j.status === 'teklif').length,
+        jobs.filter(j => j.status === 'kabul').length,
         jobs.filter(j => j.status === 'red').length
       ];
       if (statusChart) statusChart.destroy();
@@ -1442,7 +1924,7 @@
         type: 'doughnut',
         data: {
           labels: sLabels,
-          datasets: [{ data: sData, backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#f43f5e'], borderWidth: 0 }]
+          datasets: [{ data: sData, backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#059669', '#f43f5e'], borderWidth: 0 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
@@ -1461,26 +1943,184 @@
       });
     }
 
-    function buildCoverLetter(job, lang) {
-      const name = profile.name || '[Ad Soyad]';
-      const edu = profile.edu || '[Üniversite / Bölüm]';
-      const email = profile.email || '[E-posta]';
-      const phone = profile.phone || '[Telefon]';
-      const skills = profile.skills || 'yazılım geliştirme, analitik problem çözme ve takım çalışması';
-      if (lang === 'en') {
-        return `Dear ${job.company} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position (${job.location}). With a background in ${edu} and hands-on experience in ${skills}, I am excited about the opportunity to contribute to ${job.company}'s projects.\n\nI would welcome the chance to discuss how my skills align with your team's goals. Thank you for your time and consideration.\n\nBest regards,\n${name}\n${email} | ${phone}`;
+    function renderApplicationAnalysis(analysis) {
+      const coverage = document.getElementById('coverCoverage');
+      const note = document.getElementById('coverAnalysisNote');
+      const matched = document.getElementById('coverMatchedSkills');
+      const missing = document.getElementById('coverMissingSkills');
+      const addButton = document.getElementById('btnAddGapsToPrep');
+
+      if (!analysis.hasRequirements) {
+        coverage.textContent = 'Yeterli teknik gereksinim bulunamadı';
+        note.textContent = 'İlanın başlık ve açıklamasında beceri kataloğuyla eşleşen teknik terim bulunmadı. İlan metnini manuel inceleyin; bu durum adayın uygun olmadığı anlamına gelmez.';
+      } else {
+        coverage.textContent = 'Beceri kapsamı: %' + analysis.coverage;
+        note.textContent = analysis.matchedSkills.length + ' / ' + analysis.requirements.length +
+          ' tanınan teknik gereksinim profilinizde bulundu. Bu oran işe alınma olasılığı değildir; yalnızca ilan metnindeki katalog becerilerinin profil alanınızla örtüşmesini gösterir.';
       }
-      return `Sayın ${job.company} İnsan Kaynakları Ekibi,\n\n${job.location} lokasyonunda yayımlanan "${job.title}" pozisyonuna başvurmak istiyorum. ${edu} alanındaki eğitimim ve ${skills} konularındaki yetkinliklerimle ${job.company} bünyesindeki projelere değer katabileceğime inanıyorum.\n\nUygun görmeniz halinde deneyimlerimi ve motivasyonumu görüşme sırasında paylaşmaktan memnuniyet duyarım. Değerlendirmeniz için teşekkür ederim.\n\nSaygılarımla,\n${name}\n${email} | ${phone}`;
+
+      matched.innerHTML = analysis.matchedSkills.length
+        ? analysis.matchedSkills.map(skill => '<span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">' + escapeHtml(skill) + '</span>').join('')
+        : '<span class="text-[10px] text-slate-500">Eşleşen beceri yok</span>';
+
+      missing.innerHTML = analysis.missingSkills.length
+        ? analysis.missingSkills.map(skill => '<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">' + escapeHtml(skill) + '</span>').join('')
+        : '<span class="text-[10px] text-slate-500">' + (analysis.hasRequirements ? 'Tanınan gereksinimlerin tamamı profilde mevcut' : 'Gereksinim tespit edilmedi') + '</span>';
+
+      addButton.disabled = analysis.missingSkills.length === 0;
+      addButton.classList.toggle('opacity-50', addButton.disabled);
+      addButton.classList.toggle('cursor-not-allowed', addButton.disabled);
+    }
+
+    function buildCoverLetter(job, lang) {
+      if (!window.ApplicationAssistant) {
+        return 'Başvuru asistanı yüklenemedi. Sayfayı yenileyip tekrar deneyin.';
+      }
+      return window.ApplicationAssistant.buildCoverLetter(
+        job,
+        profile,
+        lang,
+        currentApplicationAnalysis || window.ApplicationAssistant.analyseApplication(job, profile)
+      );
     }
 
     function refreshCoverModal() {
       const job = jobs.find(j => j.id === coverJobId);
       if (!job) return;
-      document.getElementById('coverTitle').textContent = `Ön Yazı: ${job.company} — ${job.title}`;
-      document.getElementById('coverText').value = buildCoverLetter(job, coverLang);
+      document.getElementById('coverTitle').textContent = 'Ön Yazı: ' + job.company + ' — ' + job.title;
+      currentApplicationAnalysis = window.ApplicationAssistant.analyseApplication(job, profile);
+      renderApplicationAnalysis(currentApplicationAnalysis);
+      const aiDraft = currentAiResult ? (coverLang === 'en' ? currentAiResult.cover_letter_en : currentAiResult.cover_letter_tr) : '';
+      document.getElementById('coverText').value = aiDraft || buildCoverLetter(job, coverLang);
+      updateAiCoverButtonLabel();
+      checkLocalAiService();
       document.getElementById('btnCoverTr').className = coverLang === 'tr' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
       document.getElementById('btnCoverEn').className = coverLang === 'en' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
     }
+
+    function getLocalAiApiBase() {
+      if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        return window.location.origin;
+      }
+      throw new Error('Güvenli AI bağlantısı için uygulamayı yerel sunucudan açın: python ai_server.py');
+    }
+
+    async function checkLocalAiService() {
+      const status = document.getElementById('aiAssistantStatus');
+      const button = document.getElementById('btnAiAnalyze');
+      localAiReady = false;
+      if (!(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+        status.textContent = 'AI için terminalde python ai_server.py çalıştırıp http://127.0.0.1:8765 adresini açın.';
+        button.disabled = true;
+        return;
+      }
+      try {
+        const response = await fetch(getLocalAiApiBase() + '/api/health', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Servis yanıt vermedi.');
+        const health = await response.json();
+        localAiReady = Boolean(health.configured);
+        status.textContent = localAiReady
+          ? 'AI servisi hazır · ' + health.model
+          : 'Servis açık; .env dosyasında OPENAI_API_KEY eksik.';
+      } catch (_) {
+        status.textContent = 'AI servisi kapalı. Terminalde python ai_server.py komutunu çalıştırın.';
+      }
+      button.disabled = !document.getElementById('aiPrivacyConsent').checked || !localAiReady;
+    }
+
+    function renderAiList(id, items, emptyText) {
+      const list = document.getElementById(id);
+      const values = Array.isArray(items) ? items : [];
+      list.innerHTML = values.length
+        ? values.map(item => '<li>' + escapeHtml(item) + '</li>').join('')
+        : '<li class="list-none text-slate-500">' + escapeHtml(emptyText) + '</li>';
+    }
+
+    function updateAiCoverButtonLabel() {
+      document.getElementById('btnUseAiCover').textContent =
+        coverLang === 'en' ? 'AI İngilizce ön yazısını taslağa aktar' : 'AI Türkçe ön yazısını taslağa aktar';
+    }
+
+    function renderAiAnalysis(result) {
+      document.getElementById('aiFitSummary').textContent = result.fit_summary || '';
+      renderAiList('aiMatchedStrengths', result.matched_strengths, 'Profil verisinde doğrulanmış eşleşme belirtilmedi.');
+      renderAiList('aiGaps', result.gaps, 'Belirgin bir eksik gereksinim belirtilmedi.');
+      renderAiList('aiLearningPlan', result.learning_plan, 'Ek çalışma önerisi yok.');
+      renderAiList('aiInterviewQuestions', result.interview_questions, 'Mülakat sorusu oluşturulmadı.');
+      document.getElementById('aiEvidenceNotes').textContent = (result.evidence_notes || []).join(' · ');
+      document.getElementById('aiResults').classList.remove('hidden');
+      updateAiCoverButtonLabel();
+    }
+
+    document.getElementById('aiPrivacyConsent').addEventListener('change', (event) => {
+      document.getElementById('btnAiAnalyze').disabled = !event.target.checked || !localAiReady;
+    });
+
+    document.getElementById('btnAiAnalyze').addEventListener('click', async () => {
+      const status = document.getElementById('aiAssistantStatus');
+      const button = document.getElementById('btnAiAnalyze');
+      if (!document.getElementById('aiPrivacyConsent').checked) {
+        status.textContent = 'Devam etmek için veri paylaşımı onayı gerekli.';
+        return;
+      }
+      const job = jobs.find(item => item.id === coverJobId);
+      if (!job) return;
+
+      button.disabled = true;
+      button.textContent = 'Analiz ediliyor...';
+      status.textContent = 'İlan ve aday profilinin AI analizi yapılıyor.';
+      try {
+        const apiBase = getLocalAiApiBase();
+        const candidateSkills = window.ApplicationAssistant
+          ? window.ApplicationAssistant.splitProfileSkills(profile)
+          : String(profile.skills || '').split(/[,;|\n]+/).map(value => value.trim()).filter(Boolean);
+
+        const response = await fetch(apiBase + '/api/ai/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({
+            job: {
+              title: job.title || '',
+              company: job.company || '',
+              location: job.location || '',
+              summary: job.summary || ''
+            },
+            profile: {
+              skills: candidateSkills,
+              education: profile.edu || '',
+              experience_summary: document.getElementById('aiCareerContext').value || ''
+            }
+          })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = typeof payload.detail === 'string' ? payload.detail : 'AI analizi tamamlanamadı.';
+          throw new Error(detail);
+        }
+        currentAiResult = payload.analysis;
+        renderAiAnalysis(currentAiResult);
+        status.textContent = 'Analiz tamamlandı. Sonucu kontrol edip ön yazıya aktarabilirsin.';
+        showToast('AI kariyer analizi tamamlandı.', 'success');
+      } catch (error) {
+        status.textContent = error.message || 'AI servisine bağlanılamadı.';
+        showToast(status.textContent, 'error');
+      } finally {
+        button.textContent = 'AI ile Analiz Et';
+        button.disabled = !document.getElementById('aiPrivacyConsent').checked || !localAiReady;
+      }
+    });
+
+    document.getElementById('btnUseAiCover').addEventListener('click', () => {
+      if (!currentAiResult) return;
+      const text = coverLang === 'en' ? currentAiResult.cover_letter_en : currentAiResult.cover_letter_tr;
+      if (!text) {
+        showToast('Seçilen dilde AI ön yazısı bulunamadı.', 'error');
+        return;
+      }
+      document.getElementById('coverText').value = text;
+      showToast('AI ön yazısı taslağa aktarıldı. Göndermeden önce düzenleyip kontrol et.', 'success');
+    });
 
     document.getElementById('quickChips').addEventListener('click', (e) => {
       const btn = e.target.closest('.chip-btn');
@@ -1500,6 +2140,11 @@
       if (coverBtn) {
         coverJobId = coverBtn.dataset.coverId;
         coverLang = 'tr';
+        currentAiResult = null;
+        document.getElementById('aiCareerContext').value = '';
+        document.getElementById('aiPrivacyConsent').checked = false;
+        document.getElementById('btnAiAnalyze').disabled = true;
+        document.getElementById('aiResults').classList.add('hidden');
         refreshCoverModal();
         openModal('modalCover');
       }
@@ -1525,6 +2170,30 @@
       }
     });
 
+    document.getElementById('btnAddGapsToPrep').addEventListener('click', () => {
+      const gaps = currentApplicationAnalysis?.missingSkills || [];
+      if (!gaps.length) return;
+
+      const existing = new Set(prepItems.map(item => normaliseProfileText(item.text)));
+      let added = 0;
+      for (const skill of gaps) {
+        const taskText = skill + ' konusunu çalış ve küçük bir uygulamayla pekiştir';
+        const key = normaliseProfileText(taskText);
+        if (existing.has(key)) continue;
+        prepItems.push({
+          id: 'gap-' + normaliseProfileText(skill).replace(/[^a-z0-9]+/g, '-'),
+          text: taskText,
+          cat: 'Teknik',
+          done: false
+        });
+        existing.add(key);
+        added++;
+      }
+      saveState();
+      renderPrep();
+      showToast(added ? added + ' eksik beceri hazırlık listesine eklendi.' : 'Bu beceriler hazırlık listenizde zaten var.', added ? 'success' : 'info');
+    });
+
     document.getElementById('btnConfirmDelete').addEventListener('click', () => {
       if (deletingJobId) {
         jobs = jobs.filter(j => j.id !== deletingJobId);
@@ -1536,6 +2205,211 @@
       closeModal('modalDelete');
     });
 
+
+    function setCvParseStatus(message, tone = 'info') {
+      const status = document.getElementById('cvParseStatus');
+      status.textContent = message;
+      status.className = tone === 'error'
+        ? 'text-[11px] text-rose-700'
+        : tone === 'success'
+          ? 'text-[11px] text-emerald-700'
+          : 'text-[11px] text-slate-600';
+    }
+
+    async function extractCvDocumentText(file) {
+      if (!file) throw new Error('Önce bir CV dosyası seçin.');
+      if (file.size > 10 * 1024 * 1024) throw new Error('Dosya boyutu 10 MB sınırını aşıyor.');
+
+      const extension = file.name.split('.').pop().toLowerCase();
+      const buffer = await file.arrayBuffer();
+
+      if (extension === 'pdf') {
+        const bytes = new Uint8Array(buffer);
+        const signature = new TextDecoder().decode(bytes.slice(0, 5));
+        if (signature !== '%PDF-') throw new Error('Dosya geçerli bir PDF gibi görünmüyor.');
+
+        const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs';
+        const loadingTask = pdfjsLib.getDocument({ data: bytes, isEvalSupported: false });
+        const pdf = await loadingTask.promise;
+        const pagesToRead = Math.min(pdf.numPages, 50);
+        const chunks = [];
+
+        try {
+          for (let pageNumber = 1; pageNumber <= pagesToRead; pageNumber++) {
+            const page = await pdf.getPage(pageNumber);
+            const content = await page.getTextContent();
+            chunks.push(content.items
+              .filter(item => typeof item.str === 'string' && item.str.trim())
+              .map(item => item.str)
+              .join(' '));
+            page.cleanup();
+          }
+        } finally {
+          await pdf.destroy();
+        }
+
+        return {
+          text: chunks.join('\n'),
+          pages: pdf.numPages,
+          truncated: pdf.numPages > pagesToRead
+        };
+      }
+
+      if (extension === 'docx') {
+        if (!window.mammoth || typeof window.mammoth.extractRawText !== 'function') {
+          throw new Error('DOCX okuma kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
+        }
+        const signature = new Uint8Array(buffer.slice(0, 4));
+        if (signature[0] !== 0x50 || signature[1] !== 0x4b) {
+          throw new Error('Dosya geçerli bir DOCX gibi görünmüyor.');
+        }
+        const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
+        return { text: result.value || '', pages: null, truncated: false };
+      }
+
+      throw new Error('Yalnızca PDF ve DOCX dosyaları destekleniyor.');
+    }
+
+    function renderCvSkillOptions(skills) {
+      const list = document.getElementById('cvSkillList');
+      list.innerHTML = skills.map(skill =>
+        '<label class="flex items-center gap-2 p-2 rounded-md bg-white border border-violet-100 text-xs text-slate-700">' +
+        '<input type="checkbox" data-cv-skill="' + escapeHtml(skill) + '" checked class="accent-violet-700" />' +
+        '<span>' + escapeHtml(skill) + '</span></label>'
+      ).join('');
+      document.getElementById('cvSkillResults').classList.remove('hidden');
+      document.getElementById('btnApplyCvSkills').disabled = skills.length === 0;
+    }
+
+    document.getElementById('inputCvFile').addEventListener('change', event => {
+      pendingCvSkills = [];
+      document.getElementById('cvSkillResults').classList.add('hidden');
+      const file = event.target.files?.[0];
+      const parseButton = document.getElementById('btnParseCv');
+      parseButton.disabled = !file;
+      if (file) {
+        setCvParseStatus(file.name + " seçildi. Analiz için \"CV'yi Analiz Et\" düğmesine basın.");
+      } else {
+        setCvParseStatus("En fazla 10 MB. Taranmış/görüntü tabanlı PDF'lerde OCR bu sürümde desteklenmez.");
+      }
+    });
+
+    document.getElementById('btnParseCv').addEventListener('click', async () => {
+      const input = document.getElementById('inputCvFile');
+      const file = input.files?.[0];
+      if (!file) return;
+
+      const button = document.getElementById('btnParseCv');
+      button.disabled = true;
+      button.textContent = 'Analiz ediliyor...';
+      setCvParseStatus('CV tarayıcıda okunuyor. Dosya herhangi bir sunucuya yüklenmiyor.');
+      document.getElementById('cvSkillResults').classList.add('hidden');
+
+      try {
+        if (!window.CvParser) throw new Error('CV beceri kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
+        const result = await extractCvDocumentText(file);
+        if (!result.text.trim()) {
+          throw new Error('Belgede okunabilir metin bulunamadı. PDF taranmış/görüntü tabanlı olabilir.');
+        }
+
+        pendingCvSkills = window.CvParser.extractSkills(result.text);
+        const detectedEmail = window.CvParser.extractEmail(result.text);
+        const emailInput = document.getElementById('profEmail');
+        if (detectedEmail && !emailInput.value.trim()) emailInput.value = detectedEmail;
+
+        renderCvSkillOptions(pendingCvSkills);
+        const pageNote = result.truncated ? ' İlk 50 sayfa tarandı.' : '';
+        const emailNote = detectedEmail ? ' E-posta alanı boş olduğu için bulunan adres öneri olarak dolduruldu.' : '';
+        setCvParseStatus(
+          file.name + ': ' + pendingCvSkills.length + ' beceri bulundu.' + pageNote + emailNote + ' CV metni ve dosyası kaydedilmedi.',
+          'success'
+        );
+        input.value = '';
+      } catch (error) {
+        pendingCvSkills = [];
+        document.getElementById('cvSkillResults').classList.add('hidden');
+        setCvParseStatus(error.message || 'CV okunurken beklenmeyen bir hata oluştu.', 'error');
+      } finally {
+        button.disabled = !input.files?.[0];
+        button.textContent = "CV'yi Analiz Et";
+      }
+    });
+
+    document.getElementById('btnApplyCvSkills').addEventListener('click', () => {
+      const selected = [...document.querySelectorAll('#cvSkillList input[data-cv-skill]:checked')]
+        .map(input => input.dataset.cvSkill);
+      if (!selected.length) {
+        setCvParseStatus('Profile eklenecek bir beceri seçmediniz.', 'error');
+        return;
+      }
+
+      const existing = String(document.getElementById('profSkills').value || '')
+        .split(/[,;|\\n]+/)
+        .map(skill => skill.trim())
+        .filter(Boolean);
+      const combined = [...existing];
+      const seen = new Set(existing.map(normaliseProfileText));
+      for (const skill of selected) {
+        const key = normaliseProfileText(skill);
+        if (key && !seen.has(key)) {
+          combined.push(skill);
+          seen.add(key);
+        }
+      }
+      document.getElementById('profSkills').value = combined.join(', ');
+      setCvParseStatus(selected.length + ' seçili beceri profil alanına eklendi. Kalıcılaştırmak için "Profili Kaydet" düğmesine basın.', 'success');
+    });
+
+    function readProfileForm() {
+      return {
+        name: document.getElementById('profName').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        phone: document.getElementById('profPhone').value.trim(),
+        edu: document.getElementById('profEdu').value.trim(),
+        skills: document.getElementById('profSkills').value.trim()
+      };
+    }
+
+    document.getElementById('btnExportProfile').addEventListener('click', () => {
+      try {
+        if (!window.ProfileTransfer) throw new Error('Profil yedekleme modülü yüklenemedi.');
+        const backup = window.ProfileTransfer.createExport(readProfileForm());
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'is-bulucu-profil-yedegi.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Profil yedeği bilgisayarınıza indirildi. Dosyayı gizli tutun.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Profil yedeği oluşturulamadı.', 'error');
+      }
+    });
+
+    document.getElementById('inputImportProfile').addEventListener('change', async (event) => {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        if (!window.ProfileTransfer) throw new Error('Profil yedekleme modülü yüklenemedi.');
+        if (file.size > window.ProfileTransfer.MAX_FILE_BYTES) throw new Error('Profil dosyası 24 KB sınırını aşıyor.');
+        const imported = window.ProfileTransfer.parseImport(await file.text());
+        if (!window.confirm('Mevcut aday profiliniz yedek dosyasındaki bilgilerle değiştirilsin mi?')) return;
+        profile = imported;
+        saveState();
+        renderAll();
+        showToast('Aday profili yedekten geri yüklendi.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Profil yedeği içe aktarılamadı.', 'error');
+      } finally {
+        input.value = '';
+      }
+    });
+
     document.getElementById('btnSaveProfile').addEventListener('click', () => {
       profile = {
         name: document.getElementById('profName').value.trim(),
@@ -1545,6 +2419,7 @@
         skills: document.getElementById('profSkills').value.trim()
       };
       saveState();
+      renderAll();
       showToast('Aday profili kaydedildi.', 'success');
     });
 
@@ -1634,7 +2509,7 @@
     }
 
     function exportJobsCsv() {
-      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'Tarih', 'Link', 'Not'];
+      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'İlan Tarihi', 'Başvuru Tarihi', 'Mülakat Tarihi', 'Teklif Tarihi', 'Takip Tarihi', 'Sonuç Notu', 'Geçmiş Kayıtları', 'Link', 'Not'];
       const rows = jobs.map(j => [
         j.company,
         j.title,
@@ -1643,6 +2518,12 @@
         computeScore(j),
         (STATUS_META[j.status] || STATUS_META.yeni).label,
         j.date || '',
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).applicationDate : (j.applicationDate || ''),
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).interviewDate : (j.interviewDate || ''),
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).offerDate : (j.offerDate || ''),
+        j.followUpDate || '',
+        j.resultNote || '',
+        window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).map(item => item.date + ' ' + item.label + (item.note ? ': ' + item.note : '')).join(' | ') : '',
         j.url,
         j.notes || ''
       ]);
@@ -1658,33 +2539,51 @@
     }
 
     function downloadJobIcs(job) {
-      const tomorrow = new Date(Date.now() + 86400000);
       const pad = n => String(n).padStart(2, '0');
-      const d = `${tomorrow.getFullYear()}${pad(tomorrow.getMonth() + 1)}${pad(tomorrow.getDate())}`;
-      const desc = `Pozisyon: ${job.title}\nŞirket: ${job.company}\nLink: ${job.url}`;
+      const fallback = new Date();
+      fallback.setDate(fallback.getDate() + 1);
+      const selectedDate = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(job.followUpDate)
+        ? job.followUpDate
+        : getLocalDateOnly(fallback);
+      const [year, month, day] = selectedDate.split('-').map(Number);
+      const startDate = new Date(year, month - 1, day);
+      const endDate = new Date(year, month - 1, day + 1);
+      const compactDate = date => `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+      const escapeIcsText = value => String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const description = escapeIcsText(`Pozisyon: ${job.title}\nŞirket: ${job.company}\nLink: ${safeHttpUrl(job.url)}`);
+      const uid = encodeURIComponent(String(job.id || 'job')) + '@is-bulucu';
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//Is Bulucu Radari//TR',
+        'CALSCALE:GREGORIAN',
         'BEGIN:VEVENT',
-        `UID:${job.id}@is-bulucu`,
-        `DTSTAMP:${d}T070000Z`,
-        `DTSTART:${d}T070000Z`,
-        `DTEND:${d}T073000Z`,
-        `SUMMARY:İş Başvuru Takibi: ${job.company} - ${job.title}`,
-        `DESCRIPTION:${desc}`,
-        `URL:${job.url}`,
+        `UID:${uid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${compactDate(startDate)}`,
+        `DTEND;VALUE=DATE:${compactDate(endDate)}`,
+        `SUMMARY:${escapeIcsText(`İş Başvuru Takibi: ${job.company} - ${job.title}`)}`,
+        `DESCRIPTION:${description}`,
+        `URL:${safeHttpUrl(job.url)}`,
         'END:VEVENT',
-        'END:VCALENDAR'
+        'END:VCALENDAR',
+        ''
       ].join('\r\n');
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hatirlatici-${job.id}.ics`;
+      a.download = `hatirlatici-${String(job.id || 'ilan').replace(/[^a-zA-Z0-9_-]/g, '-')}.ics`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-      showToast(`"${job.company}" için takvim hatırlatıcısı indirildi.`, 'success');
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`"${job.company}" için ${formatFollowUpDate(selectedDate)} tarihli takvim hatırlatıcısı indirildi.`, 'success');
     }
 
     document.getElementById('btnExportCsv').addEventListener('click', exportJobsCsv);
@@ -1760,8 +2659,13 @@
       } else {
         fallbackCopy(txt);
       }
-      window.open(item.url, '_blank', 'noopener');
-      showToast('Ön yazı kopyalandı ve ilan yeni sekmede açıldı.', 'success');
+      const applyUrl = safeHttpUrl(item.url);
+      if (applyUrl !== '#') {
+        window.open(applyUrl, '_blank', 'noopener,noreferrer');
+        showToast('Ön yazı kopyalandı ve ilan yeni sekmede açıldı.', 'success');
+      } else {
+        showToast('İlan bağlantısı güvenli bir HTTP/HTTPS adresi değil.', 'error');
+      }
     });
     document.getElementById('btnQueueMarkApplied').addEventListener('click', () => {
       const item = applyQueue[queueIdx];

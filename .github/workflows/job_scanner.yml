@@ -6,12 +6,17 @@ on:
     - cron: '0 6,12,18 * * *'
   workflow_dispatch: # GitHub Actions sekmesinden tek tıkla manuel çalıştırma
 
+concurrency:
+  group: job-scanner-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   scan-and-notify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Depoyu İndir
@@ -30,6 +35,14 @@ jobs:
       - name: Birim Testlerini Çalıştır
         run: python -m pytest -q
 
+      - name: Önceki tarama veritabanını önbellekten geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: data/jobs.db
+          key: job-db-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            job-db-${{ runner.os }}-${{ github.ref_name }}-
+
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -41,11 +54,17 @@ jobs:
           LIVE_SCAN: "1"
         run: python main.py scan --notify
 
-      - name: Veritabanı ve Raporu Repoya Kaydet (Tekrar Bildirimi Önle)
+      - name: Tarama veritabanını Actions önbelleğine kaydet
+        uses: actions/cache/save@v4
+        with:
+          path: data/jobs.db
+          key: job-db-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Herkese açık ilan akışını ve raporu repoya kaydet
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/jobs.db data/jobs.json data/latest_report.html 2>/dev/null || true
+          git add data/jobs.json data/latest_report.html
           if ! git diff --cached --quiet; then
             git commit -m "chore: otomatik iş ilanı taraması $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push

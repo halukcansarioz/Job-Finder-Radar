@@ -1,0 +1,22 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const directory = require('../company-directory.js');
+const companies = require('../data/companies.json');
+
+test('dizin kayıtlarında ad, sektör ve web adresi var', () => {
+  for (const c of companies) assert.ok(c.name && c.sector && /^https?:\/\//.test(c.url), c.name);
+  assert.strictEqual(new Set(companies.map(c => c.name)).size, companies.length);
+});
+
+test('sektör ve şehir filtresi', () => {
+  const list = [{ name: 'A', sector: 'Savunma', city: 'İzmir' }, { name: 'B', sector: 'Telekom', city: 'Ankara' }];
+  assert.deepStrictEqual(directory.filterCompanies(list, 'izmir', '').map(c => c.name), ['A']);
+  assert.deepStrictEqual(directory.filterCompanies(list, '', 'Telekom').map(c => c.name), ['B']);
+});
+
+test('beceriler platform aramasına ve e-posta taslağına eklenir', () => {
+  const skills = directory.splitSkills('Python, C++, Python');
+  assert.deepStrictEqual(skills, ['Python', 'C++']);
+  assert.ok(directory.searchLinks(skills)[0].links[1].url.includes('C%2B%2B'));
+  assert.ok(directory.mailtoLink({ name: 'X', email: 'ik@example.com' }, { skills: 'Python' }).startsWith('mailto:ik@example.com?subject='));
+});

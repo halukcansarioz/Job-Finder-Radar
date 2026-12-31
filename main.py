@@ -1,8 +1,11 @@
 import argparse
+import json
+from pathlib import Path
 from datetime import datetime
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
 from src.matcher import score_job
+from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.defense import DefenseCompanyScraper
 from src.scrapers.portals import PlatformWatchlistGenerator
@@ -56,8 +59,14 @@ def cmd_scan(notify: bool = False) -> None:
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
-    report_items = [j.__dict__ for j in new_jobs] if cfg["notifications"].get("send_only_new", True) else storage.list_jobs(limit=cfg["notifications"].get("max_items_per_email", 40))
-    report_items = report_items[: cfg["notifications"].get("max_items_per_email", 40)]
+    max_email_items = int(cfg["notifications"].get("max_items_per_email", 40))
+    if cfg["notifications"].get("send_only_new", True):
+        # Yalnızca yeni eklenenleri değil, daha önce e-postası gönderilememiş
+        # tüm ilanları seç. Gönderim başarısızsa notified=0 kalır ve sonraki
+        # taramada yeniden denenir.
+        report_items = storage.list_unnotified_jobs(limit=max_email_items)
+    else:
+        report_items = storage.list_jobs(limit=max_email_items)
 
     report_path = DATA_DIR / "latest_report.html"
     html_report = build_html_report(report_items, title="İş Bulucu Radarı — Günlük Rapor")
@@ -71,6 +80,46 @@ def cmd_scan(notify: bool = False) -> None:
         print(msg)
         if ok:
             storage.mark_notified([j["job_id"] for j in report_items if "job_id" in j])
+
+
+def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> None:
+    """Rank locally stored jobs against a private applicant profile."""
+    if not profile_path.exists():
+        raise SystemExit(
+            f"Aday profili bulunamadı: {profile_path}\n"
+            "Önce applicant_profile.example.json dosyasını applicant_profile.json olarak kopyalayın."
+        )
+    try:
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Aday profili okunamadı: {exc}") from exc
+
+    skills = extract_profile_skills(profile)
+    if not skills:
+        raise SystemExit("Aday profilinde beceri bulunamadı. 'skills' alanını doldurun.")
+
+    jobs = JobStorage(DB_PATH).list_jobs(limit=5000)
+    if not jobs:
+        raise SystemExit("Henüz ilan bulunamadı. Önce 'python main.py scan' komutunu çalıştırın.")
+
+    ranked = []
+    for job in jobs:
+        fit = score_profile_match(job, profile)
+        if fit["score"] >= min_match:
+            ranked.append((fit, job))
+    ranked.sort(key=lambda item: (item[0]["score"], item[1].get("score", 0)), reverse=True)
+
+    print(f"Profildeki beceri sayısı: {len(skills)} | Uyan ilan: {len(ranked)}")
+    print("Not: Bu puan anahtar beceri örtüşmesini gösterir; işe alım olasılığı değildir.")
+    print("-" * 92)
+    for fit, job in ranked[:max(1, limit)]:
+        matched = ", ".join(fit["matched_skills"]) or "Doğrudan beceri eşleşmesi yok"
+        print(
+            f"%{fit['score']:>3} profil uyumu | {job.get('score', 0):>3}/100 genel skor | "
+            f"{job.get('company', 'Şirket')} — {job.get('title', 'Pozisyon')}"
+        )
+        print(f"    Eşleşen beceriler: {matched}")
+        print(f"    İlan: {job.get('url', '')}")
 
 
 def cmd_test_email() -> None:
@@ -94,6 +143,16 @@ def main() -> None:
 
     sub.add_parser("test-email", help="SMTP e-posta ayarlarını test et")
 
+    recommend_p = sub.add_parser("recommend", help="Aday profiline en uygun ilanları sırala")
+    recommend_p.add_argument(
+        "--profile",
+        type=Path,
+        default=DB_PATH.parent.parent / "applicant_profile.json",
+        help="Yerel aday profili JSON dosyası",
+    )
+    recommend_p.add_argument("--limit", type=int, default=20, help="Gösterilecek en fazla ilan sayısı")
+    recommend_p.add_argument("--min-match", type=int, default=1, help="En düşük profil uyum puanı (0-100)")
+
     args = parser.parse_args()
     if args.command == "scan":
         cmd_scan(notify=args.notify)
@@ -101,6 +160,8 @@ def main() -> None:
         run_dashboard(JobStorage(DB_PATH), port=args.port)
     elif args.command == "test-email":
         cmd_test_email()
+    elif args.command == "recommend":
+        cmd_recommend(args.profile, limit=args.limit, min_match=args.min_match)
 
 
 if __name__ == "__main__":
