@@ -122,6 +122,33 @@ python main.py recommend --profile applicant_profile.json --min-match 25 --limit
 
 Eşleştirici; başlıkta bulunan becerilere açıklamada bulunanlardan daha fazla ağırlık verir, Türkçe karakterleri normalize eder ve eşleşen becerileri ayrı ayrı gösterir. Bu yöntem açıklanabilir anahtar kelime eşleştirmesidir; semantik yapay zekâ değerlendirmesi veya işe alınma olasılığı tahmini değildir. Profil dosyası yerel kalır ve Git'e eklenmez.
 
+## Gerçek AI kariyer asistanını çalıştırma
+
+AI entegrasyonu, API anahtarını tarayıcıya veya GitHub deposuna koymamak için **yerel servis** olarak çalışır. Servis yalnızca `127.0.0.1` üzerinde dinler ve aynı zamanda web arayüzünü sunar.
+
+1. OpenAI Platform üzerinden bir API anahtarı oluşturun ve API kullanım/billing ayarlarını kontrol edin.
+2. `.env.example` dosyasını `.env` olarak kopyalayın.
+3. Yerel `.env` dosyasındaki `OPENAI_API_KEY` alanına kendi anahtarınızı girin. Anahtarı GitHub'a, HTML'e veya ekran görüntülerine eklemeyin.
+4. `OPENAI_MODEL` varsayılanı `gpt-6-luna`'dır; hesabınızda erişiminiz olan başka bir Responses API modelini yazabilirsiniz.
+5. Bağımlılıkları kurup servisi başlatın:
+
+```bash
+pip install -r requirements.txt
+python ai_server.py
+```
+
+6. Tarayıcıda `http://127.0.0.1:8765` adresini açın. İlan kartında **Ön Yazı → AI Kariyer Asistanı** alanına gelin; paylaşım onay kutusunu işaretleyip analizi başlatın.
+
+### AI'ya hangi bilgiler gönderilir?
+
+Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi isteğe dahil edilmez. Deneyim özetindeki e-posta, telefon ve URL biçimindeki bilgiler gönderimden önce otomatik maskelenir; yine de bu alana kimlik bilgisi yazmayın.
+
+API anahtarı `.env` içinde kalır; sunucu sadece `127.0.0.1` adresine bağlanır. API isteği `store: false` kullanır, fakat bu ayar OpenAI'nin geçerli servis/veri politikalarını veya olası güvenlik/abuse kayıtlarını ortadan kaldırdığı anlamına gelmez. OpenAI'nin güncel [API veri politikalarını](https://platform.openai.com/docs/guides/your-data) inceleyin. AI'ya veri gönderimi için her analizde ayrıca onay istenir. Servis, aynı cihaz/IP için 10 dakikada en fazla 5 istek kabul eder. Sonuçlar uygulama veritabanına veya localStorage'a kaydedilmez.
+
+Bu entegrasyon bir API kullanım ücreti doğurabilir; ChatGPT aboneliği API kredisi yerine geçmez. AI değerlendirmesi işe alım kararı ya da başarı garantisi değildir. Ön yazıyı göndermeden önce mutlaka doğrulayın.
+
+**Not:** GitHub Pages yalnızca statik dosya barındırır ve gizli API anahtarı tutamaz. AI özellikleri için bu repodaki yerel sunucuyu çalıştırıp arayüzü yukarıdaki localhost adresinden açın. Yerel sunucu kapalıysa AI butonu çalışmaz.
+
 ## İlan bazlı başvuru asistanı
 
 İlan kartındaki **Ön Yazı** düğmesi, başlık ve açıklamada tanınan teknik gereksinimleri aday profilindeki becerilerle karşılaştırır. Pencere; eşleşen becerileri, profilde doğrulanamayan gereksinimleri ve beceri kapsam oranını gösterir. Eksik görünen beceriler hazırlık listesine eklenebilir. Türkçe ve İngilizce ön yazı taslağı üretilir ve kullanıcı tarafından düzenlenebilir.
