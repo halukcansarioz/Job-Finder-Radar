@@ -102,6 +102,26 @@ playwright install chromium
 
 Kendi profilinizi kullanmak için `applicant_profile.example.json` dosyasını `applicant_profile.json` olarak kopyalayıp bilgilerinizi girin.
 
+## Profil bazlı ilan eşleştirme
+
+Aday becerilerine göre yerel veritabanındaki ilanları sıralamak için:
+
+1. `applicant_profile.example.json` dosyasını `applicant_profile.json` adıyla kopyalayın.
+2. `skills` alanını kendi becerilerinizle güncelleyin. Birden fazla beceriyi virgülle ayırabilirsiniz.
+3. İlanları taradıktan sonra şu komutu çalıştırın:
+
+```bash
+python main.py recommend --limit 20
+```
+
+İsteğe bağlı parametreler:
+
+```bash
+python main.py recommend --profile applicant_profile.json --min-match 25 --limit 10
+```
+
+Eşleştirici; başlıkta bulunan becerilere açıklamada bulunanlardan daha fazla ağırlık verir, Türkçe karakterleri normalize eder ve eşleşen becerileri ayrı ayrı gösterir. Bu yöntem açıklanabilir anahtar kelime eşleştirmesidir; semantik yapay zekâ değerlendirmesi veya işe alınma olasılığı tahmini değildir. Profil dosyası yerel kalır ve Git'e eklenmez.
+
 ## Testler
 
 Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
