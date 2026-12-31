@@ -20,8 +20,8 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 Python 3.11 veya üzeri önerilir.
 
 ```bash
-git clone https://github.com/halukcansarioz/is-bulucu.git
-cd is-bulucu
+git clone https://github.com/halukcansarioz/Job-Finder-Radar.git
+cd Job-Finder-Radar
 python -m venv .venv
 ```
 
@@ -194,6 +194,19 @@ python ai_server.py
 ### Aday profilini yedekleme ve taşıma
 
 Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
+
+
+## GitHub Actions otomasyon görünümü
+
+Ayarlar sekmesindeki otomasyon paneli, GitHub Actions API üzerinden ilan tarama workflow'u ve test workflow'unun son çalıştırmasını okur. Durum, Türkiye saatine göre son çalıştırma zamanı ve doğrudan Actions bağlantısıyla gösterilir. **Durumu Yenile** düğmesi iki workflow'u yeniden sorgular. API erişilemezse panel başarı uydurmak yerine erişim sorununu gösterir. Panel workflow tetiklemez; manuel çalıştırma ve ayrıntılı geçmiş için Actions sayfasını açın.
+
+## Tam uygulama yedekleme ve geri yükleme
+
+Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, farklı tarayıcı/cihazlar arasında başvuru verilerini taşımanıza ve yerel verilerin kaybolması durumunda geri yüklemenize yardımcı olur. Sürümlü JSON yedeği ilanları, bağlantı durumunu/son kontrol zamanını/HTTP yanıt kodunu, kişisel notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, kayıtlı aramaları ve bu aramalara ait bildirimleri içerir. Özel 404/410 kontrol sayacı ve diğer iç kontrol verileri dışarı aktarılmaz. Eski `{ jobs, config }` biçimi de geriye dönük desteklenir; eski tam yedeklerde kayıtlı arama alanları yoksa tarayıcıdaki mevcut kayıtlı aramalar/bildirimler korunur. Eksik bağlantı doğrulama alanları güvenli `unknown`/boş varsayılanlarıyla başlatılır.
+
+İçe aktarma öncesinde JSON biçimi, 8 MB dosya sınırı, ilan kimlikleri, durum değerleri, tarih alanları, URL protokolleri ve metin uzunlukları doğrulanır. Yinelenen kimlikler veya HTTP/HTTPS dışı bağlantılar reddedilir. Tam yedek geri yüklemesi mevcut yerel ilan/ayar/profil/geçmiş verilerini yedek dosyasındaki değerlerle değiştirir ve işlemden önce ayrıca onay ister.
+
+**Gizlilik:** Tam yedek ad, e-posta, telefon, kişisel notlar ve başvuru geçmişi içerebilir. Dosyayı GitHub'a veya herkese açık/paylaşılan alanlara yüklemeyin. CV dosyası/metni ve API anahtarı yedeğe eklenmez. Yedek yerel olarak oluşturulur; sunucuya gönderilmez.
 
 ### AI'ya hangi bilgiler gönderilir?
 
