@@ -1,188 +1,490 @@
 [
  {
   "name": "ASELSAN",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://akariyer.aselsan.com/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "TUSAŞ",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyer.tusas.com/acik-pozisyonlarimiz",
+  "email": "",
   "scanned": true
  },
  {
   "name": "ROKETSAN",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyer.roketsan.com.tr/jobs",
+  "email": "",
   "scanned": true
  },
  {
   "name": "Baykar",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://kariyer.baykartech.com/tr/open-positions/",
+  "email": "",
   "scanned": true
  },
  {
   "name": "HAVELSAN Programlar",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.havelsan.com/tr/alim-sureci",
+  "email": "",
   "scanned": true
  },
  {
   "name": "HAVELSAN Kovan",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyer.havelsan.com.tr/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "STM",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://isealim.stm.com.tr",
+  "email": "",
   "scanned": false
  },
  {
   "name": "ASFAT",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://asfat.com.tr/kariyer",
+  "email": "",
   "scanned": false
  },
  {
   "name": "MKE",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyer.mke.gov.tr/giris-yap",
+  "email": "",
   "scanned": false
  },
  {
   "name": "BMC",
+  "sector": "Savunma",
   "city": "İzmir",
   "url": "https://www.bmc.com.tr/kurumsal/insan-kaynaklari",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Otokar",
+  "sector": "Savunma",
   "city": "Sakarya",
   "url": "https://www.otokar.com.tr/careers/join-us",
+  "email": "",
   "scanned": false
  },
  {
   "name": "FNSS",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+  "email": "",
   "scanned": false
  },
  {
   "name": "TEI",
+  "sector": "Savunma",
   "city": "Eskişehir",
   "url": "https://www.tei.com.tr/en/career/job-applications-en",
+  "email": "",
   "scanned": false
  },
  {
   "name": "ASPİLSAN",
+  "sector": "Savunma",
   "city": "Kayseri",
   "url": "https://www.aspilsan.com/en/corporate/career/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "SDT",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.sdt.com.tr/tr/kariyer",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Altınay",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://altinay.com/tr/kariyer",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Meteksan Savunma",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.meteksan.com/en/kariyer",
+  "email": "",
   "scanned": false
  },
  {
   "name": "TÜBİTAK SAGE",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyer.tubitak.gov.tr/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "TÜBİTAK BİLGEM",
+  "sector": "Savunma",
   "city": "Kocaeli",
   "url": "https://bilgem.tubitak.gov.tr/kariyer/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Nurol Makina",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.nurolmakina.com.tr/tr/kariyer",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Katmerciler",
+  "sector": "Savunma",
   "city": "İzmir",
   "url": "https://katmerciler.com.tr/en/institutional/job-application-form/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Yonca-Onuk (ana sayfa)",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://www.yonca-onuk.com/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Dearsan",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://www.dearsan.com/en/application-form/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Sarsılmaz",
+  "sector": "Savunma",
   "city": "Düzce",
   "url": "https://www.sarsilmaz.com/tr/sayfa/insankaynaklari",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Alp Havacılık",
+  "sector": "Savunma",
   "city": "Eskişehir",
   "url": "http://alpik.alp.com.tr",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Kale Grubu",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://kalegrubu.com.tr/insan-kaynaklari/insan-kaynaklari-uygulamalari",
+  "email": "",
   "scanned": false
  },
  {
   "name": "CTech",
+  "sector": "Savunma",
   "city": "İstanbul",
   "url": "https://ctech.com.tr/en/career/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Milsoft",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.milsoft.com.tr/kurumsal/insan-kaynaklari",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Titra",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://www.titra.com.tr/career",
+  "email": "titraik@titra.com.tr",
   "scanned": false
  },
  {
   "name": "ASELSANNet",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://kariyerportal.aselsannet.com.tr/",
+  "email": "",
   "scanned": false
  },
  {
   "name": "Asisguard",
+  "sector": "Savunma",
   "city": "Ankara",
   "url": "https://asisguard.com.tr/en/career",
+  "email": "ik@asisguard.com.tr",
+  "scanned": false
+ },
+ {
+  "name": "Turkcell",
+  "sector": "Telekom",
+  "city": "İstanbul",
+  "url": "https://www.turkcell.com.tr/hakkimizda/insankaynaklari/kariyer-firsatlari/detay",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Türk Telekom",
+  "sector": "Telekom",
+  "city": "Ankara",
+  "url": "https://www.turktelekomkariyer.com.tr/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Vodafone Türkiye",
+  "sector": "Telekom",
+  "city": "İstanbul",
+  "url": "https://www.vodafone.com.tr/hakkimizda/insan-kaynaklari",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Trendyol",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "İstanbul",
+  "url": "https://careers.trendyol.com/join-us",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Hepsiburada",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "İstanbul",
+  "url": "https://kurumsal.hepsiburada.com/en/career",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Getir",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "İstanbul",
+  "url": "https://careers-page.com/getir-2",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Insider",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "İstanbul",
+  "url": "https://jobs.lever.co/useinsider",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Logo Yazılım (staj)",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "Kocaeli",
+  "url": "https://www.logo.com.tr/logo-hakkimizda/logo-dan-ogrencilere-yaz-staji-firsati",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Softtech (yetenek programı)",
+  "sector": "Yazılım ve e-ticaret",
+  "city": "İstanbul",
+  "url": "https://softtech.com.tr/en/yetenekkusagi",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Arçelik",
+  "sector": "Elektronik",
+  "city": "İstanbul",
+  "url": "https://www.arcelikglobal.com/sirket/insan-kaynaklari/kariyer/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Vestel",
+  "sector": "Elektronik",
+  "city": "Manisa",
+  "url": "https://www.vestelkariyer.com/is-ilanlari/1",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Karel",
+  "sector": "Elektronik",
+  "city": "Ankara",
+  "url": "https://karel-electronics.com/tr/is-olanaklari",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Netaş",
+  "sector": "Telekom",
+  "city": "İstanbul",
+  "url": "https://kariyer.netas.com.tr/go/Di%C4%9Fer/834802/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Ford Otosan",
+  "sector": "Otomotiv",
+  "city": "Kocaeli",
+  "url": "https://www.fordotosan.com.tr/tr/kariyer/ikyaklasimimiz",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Tofaş",
+  "sector": "Otomotiv",
+  "city": "Bursa",
+  "url": "https://tofas.com.tr/en/Career/DevelopmentOpportunities",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Toyota Türkiye Pazarlama",
+  "sector": "Otomotiv",
+  "city": "İstanbul",
+  "url": "https://www.toyota.com.tr/toyotada-kariyer/kariyer",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Bosch Türkiye",
+  "sector": "Sanayi",
+  "city": "Bursa",
+  "url": "https://www.bosch.com.tr/kariyer/is-olanaklarimiz/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Siemens Türkiye",
+  "sector": "Sanayi",
+  "city": "İstanbul",
+  "url": "https://www.siemens.com/tr/tr/sirket/is-kariyer.html",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "AVL Türkiye",
+  "sector": "Otomotiv",
+  "city": "İstanbul",
+  "url": "https://jobs.avl.com/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Brisa",
+  "sector": "Sanayi",
+  "city": "Kocaeli",
+  "url": "https://www.brisa.com.tr/human-resources/job-opportunities",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Pirelli",
+  "sector": "Sanayi",
+  "city": "Kocaeli",
+  "url": "https://jobs.pirelli.com/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Şişecam",
+  "sector": "Sanayi",
+  "city": "İstanbul",
+  "url": "https://www.sisecam.com/en/career",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Türk Hava Yolları",
+  "sector": "Havacılık",
+  "city": "İstanbul",
+  "url": "https://careers.turkishairlines.com/acik-pozisyonlar",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Turkish Technic",
+  "sector": "Havacılık",
+  "city": "İstanbul",
+  "url": "https://careers.turkishtechnic.com/",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Koç Holding",
+  "sector": "Holding",
+  "city": "İstanbul",
+  "url": "https://www.kockariyerim.com/companies/koc-holding-is-ilanlar%C4%B1",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Sabancı",
+  "sector": "Holding",
+  "city": "İstanbul",
+  "url": "https://kariyer.sabanci.com/en/open-positions",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Eczacıbaşı",
+  "sector": "Holding",
+  "city": "İstanbul",
+  "url": "https://eczacibasi.com.tr/en/live-the-career",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Garanti BBVA",
+  "sector": "Bankacılık",
+  "city": "İstanbul",
+  "url": "https://www.garantibbva.com.tr/garantilikariyer",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "İş Bankası",
+  "sector": "Bankacılık",
+  "city": "İstanbul",
+  "url": "https://www.isbank.com.tr/kariyer",
+  "email": "",
+  "scanned": false
+ },
+ {
+  "name": "Akbank",
+  "sector": "Bankacılık",
+  "city": "İstanbul",
+  "url": "https://www.akbank.com/insanvekultur/index.html",
+  "email": "",
   "scanned": false
  }
 ]

@@ -9,7 +9,7 @@ GitHub zamanlanmış işleri gecikmeli başlatabilir.
 |---|---|
 | TUSAŞ, ROKETSAN, Baykar, HAVELSAN programları | Kariyer sayfası taranır |
 | ASELSAN, HAVELSAN, STM, TÜBİTAK, MKE, FNSS | Alım haberleri (Google Haberler) |
-| Diğer savunma şirketleri (liste: `config.yaml`) | Taranamıyor; e-postada doğrudan bağlantı |
+| Diğer şirketler (liste: `config.yaml`) | Taranamıyor; e-postada doğrudan bağlantı |
 | LinkedIn, Kariyer.net, Indeed, Youthall | E-postada hazır arama bağlantısı |
 | Remotive | API |
 
@@ -21,7 +21,8 @@ https://halukcansarioz.github.io/is-bulucu/
 
 CV yükleyin (PDF, DOCX, TXT), eşleşen ilanları sırayla açıp başvurun, ön yazı hazırlayın.
 CV tarayıcıdan dışarı çıkmaz. Başvuru kayıtları yalnızca o tarayıcıda tutulur.
-Beceri listesi `web/match.js` içindedir.
+Şirketler sekmesinde her sektörden kariyer sayfaları ve CV becerilerine göre platform aramaları vardır.
+Beceri listesi `web/match.js`, şirket listesi `config.yaml` içindedir.
 
 ## E-posta kurulumu (zorunlu)
 

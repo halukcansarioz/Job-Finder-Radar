@@ -13,6 +13,20 @@ from src.scrapers.remote_boards import RemotiveApiScraper
 from src.storage import JobStorage
 
 
+WEB_APP_URL = "https://halukcansarioz.github.io/is-bulucu/"
+
+
+def write_web_data(cfg) -> None:
+    """Web uygulamasının okuduğu şirket ve platform listeleri."""
+    companies = [
+        {**{k: c.get(k, "") for k in ("name", "sector", "city", "url", "email")},
+         "scanned": bool(c.get("link_pattern"))}
+        for c in cfg["sources"]["companies"]
+    ]
+    for name, data in (("companies", companies), ("platforms", cfg["sources"]["platform_watchlists"])):
+        (DATA_DIR / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def cmd_scan(notify: bool = False) -> None:
     cfg = load_config()
     env = get_env_settings()
@@ -20,7 +34,7 @@ def cmd_scan(notify: bool = False) -> None:
 
     scrapers = [
         DefenseCompanyScraper(
-            cfg["sources"]["defense_companies"],
+            cfg["sources"]["companies"],
             live_scan=env["live_scan"],
         ),
         RemotiveApiScraper(
@@ -65,13 +79,7 @@ def cmd_scan(notify: bool = False) -> None:
         encoding="utf-8",
     )
 
-    (DATA_DIR / "companies.json").write_text(
-        json.dumps(
-            [{"name": c["name"], "city": c.get("city", ""), "url": c["url"], "scanned": bool(c.get("link_pattern"))}
-             for c in cfg["sources"]["defense_companies"]],
-            ensure_ascii=False, indent=1),
-        encoding="utf-8",
-    )
+    write_web_data(cfg)
 
     pending = storage.pending_ids()
     items = {j.job_id: j for j in scored}
@@ -87,7 +95,7 @@ def cmd_scan(notify: bool = False) -> None:
         search_links=build_search_links(
             cfg["sources"]["platform_watchlists"], cfg["search"]["keywords"][:5]
         ),
-        portals=[c for c in cfg["sources"]["defense_companies"] if not c.get("link_pattern")],
+        portals=[{"name": "Tüm şirketlerin kariyer sayfaları (web uygulaması)", "url": WEB_APP_URL}],
         errors=all_errors,
     )
     save_html_report(html_report, report_path)

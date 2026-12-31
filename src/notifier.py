@@ -48,7 +48,7 @@ def build_html_report(
 
     extra = ""
     if portals:
-        extra += "<h2 style='font-size:16px;'>Elle kontrol edilecek kariyer portalları</h2><p>"
+        extra += "<h2 style='font-size:16px;'>Kariyer sayfaları</h2><p>"
         extra += " · ".join(link(p["url"], p["name"]) for p in portals) + "</p>"
     if search_links:
         extra += "<h2 style='font-size:16px;'>Platformlarda ara</h2>"
@@ -69,7 +69,7 @@ def build_html_report(
       <p style="margin:6px 0 0;color:#cbd5e1;font-size:13px;">Toplam {len(jobs)} ilan listelendi · Savunma & Büyük Şirketler: {len(defense)}</p>
     </div>
     <div style="padding:20px 24px;">
-      <h2 style="font-size:16px;margin:0 0 10px;color:#0f172a;">Savunma Sanayi & Öncelikli Şirketler</h2>
+      <h2 style="font-size:16px;margin:0 0 10px;color:#0f172a;">Savunma Sanayi</h2>
       <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
         <thead>
           <tr style="background:#f8fafc;text-align:left;font-size:12px;color:#475569;">

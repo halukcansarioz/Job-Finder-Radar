@@ -50,7 +50,7 @@ class DefenseCompanyScraper(BaseScraper):
                 source=f"{company['name']} Kariyer",
                 url=href,
                 location=company.get("location", "Türkiye"),
-                category="savunma",
+                category="savunma" if company.get("sector") == "Savunma" else "sirket",
             )
         return list(jobs.values())
 

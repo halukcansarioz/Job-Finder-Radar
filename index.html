@@ -23,6 +23,7 @@
   :focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .meta{color:var(--muted);font-size:13px;margin-top:4px}
+  .link{text-decoration:none;display:inline-flex;align-items:center;font-size:13px}
   #newSkill{flex:1;width:auto;min-width:0}
   .chip{background:var(--chip);color:var(--chip-text);border-radius:999px;min-height:34px;padding:4px 12px}
   .score{background:#1d4ed8;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;margin-right:8px}
@@ -52,7 +53,7 @@
     <div class="row"><button id="clear" class="ghost">CV bilgilerini sil</button></div>
   </aside>
   <div>
-    <nav class="tabs"><button id="tabJobs" aria-pressed="true">İlanlar</button><button id="tabCompanies" aria-pressed="false">Savunma şirketleri</button></nav>
+    <nav class="tabs"><button id="tabJobs" aria-pressed="true">İlanlar</button><button id="tabCompanies" aria-pressed="false">Şirketler</button></nav>
     <section id="jobsView">
       <div class="toolbar">
         <select id="filter" aria-label="Filtre">
@@ -67,7 +68,15 @@
       <div id="list" class="grid"></div>
     </section>
     <section id="companiesView" hidden>
-      <input id="cq" type="search" placeholder="Şirket veya şehir ara">
+      <div class="box" style="margin-bottom:12px">
+        <h2>CV'ne göre tüm şirketlerde ara</h2>
+        <div class="meta">Listede olmayan şirketlerin ilanları için becerilerinle platformlarda ara.</div>
+        <div id="searches"></div>
+      </div>
+      <div class="toolbar">
+        <select id="sector" aria-label="Sektör"><option value="">Tüm sektörler</option></select>
+        <input id="cq" type="search" placeholder="Şirket veya şehir ara">
+      </div>
       <div class="meta" id="ccount"></div>
       <div id="companies" class="grid"></div>
     </section>
@@ -82,7 +91,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 
-let jobs = [], skills = load('skills', []), applied = load('applied', {}), companies = [], companyApplied = load('companyApplied', {});
+let jobs = [], skills = load('skills', []), applied = load('applied', {}), companies = [], companyApplied = load('companyApplied', {}), platforms = [];
 $('name').value = load('name', '');
 
 async function readCv(file) {
@@ -152,19 +161,31 @@ function renderList() {
 
 function renderCompanies() {
   const q = lower($('cq').value);
-  const shown = companies.filter(c => lower(`${c.name} ${c.city}`).includes(q));
+  const sector = $('sector').value;
+  const shown = companies.filter(c => (!sector || c.sector === sector) && lower(`${c.name} ${c.city}`).includes(q));
   $('ccount').textContent = `${shown.length} kuruluş · ${Object.keys(companyApplied).length} başvuru işaretli`;
   $('companies').replaceChildren(...shown.map(c => el('div', { className: 'card' },
     el('strong', { textContent: c.name }),
-    el('div', { className: 'meta', textContent: [c.city, c.scanned ? 'İlanları taranıyor' : 'Elle kontrol et',
+    el('div', { className: 'meta', textContent: [c.sector, c.city, c.scanned ? 'İlanları taranıyor' : 'Elle kontrol et',
       companyApplied[c.name] && 'Başvuru: ' + companyApplied[c.name]].filter(Boolean).join(' · ') }),
     el('div', { className: 'row' },
       el('a', { className: 'apply', href: c.url, target: '_blank', rel: 'noopener', textContent: 'Kariyer sayfasını aç' }),
+      ...(c.email ? [el('a', { className: 'apply', textContent: 'E-posta taslağı aç', title: 'CV dosyanı eklemeyi unutma',
+        href: `mailto:${c.email}?subject=${encodeURIComponent('İş başvurusu - ' + $('name').value)}&body=${encodeURIComponent(coverLetter({ company: c.name, title: 'uygun açık' }, $('name').value, skills))}` })] : []),
       el('button', { className: 'ghost', textContent: companyApplied[c.name] ? 'İşareti kaldır' : 'Başvurdum', onclick: () => {
         if (companyApplied[c.name]) delete companyApplied[c.name];
         else companyApplied[c.name] = new Date().toLocaleDateString('tr-TR');
         save('companyApplied', companyApplied); renderCompanies();
       } })))));
+}
+
+function renderSearches() {
+  const terms = skills.slice(0, 6);
+  $('searches').replaceChildren(...(terms.length ? platforms.map(p => el('div', { className: 'row' },
+    el('strong', { textContent: p.name }),
+    ...terms.map(t => el('a', { className: 'chip link', target: '_blank', rel: 'noopener', textContent: t,
+      href: p.query_template.replace('{keyword}', encodeURIComponent(t)) }))))
+    : [el('p', { className: 'meta', textContent: 'Önce CV yükle veya beceri ekle.' })]));
 }
 
 function showTab(companiesTab) {
@@ -173,9 +194,10 @@ function showTab(companiesTab) {
 }
 $('tabJobs').onclick = () => showTab(false);
 $('tabCompanies').onclick = () => showTab(true);
-$('cq').oninput = renderCompanies;
+$('cq').oninput = $('sector').onchange = renderCompanies;
+$('name').addEventListener('input', () => renderCompanies());
 
-function update() { save('skills', skills); renderSkills(); renderList(); }
+function update() { save('skills', skills); renderSkills(); renderList(); renderSearches(); renderCompanies(); }
 
 $('cv').onchange = async e => {
   const file = e.target.files[0];
@@ -200,8 +222,15 @@ $('filter').onchange = $('q').oninput = renderList;
 
 renderSkills();
 fetch('data/companies.json', { cache: 'no-store' }).then(r => r.json())
-  .then(data => { companies = data; renderCompanies(); })
+  .then(data => {
+    companies = data;
+    $('sector').append(...[...new Set(data.map(c => c.sector))].map(s => el('option', { value: s, textContent: s })));
+    renderCompanies();
+  })
   .catch(() => { $('ccount').textContent = 'Şirket listesi yüklenemedi.'; });
+fetch('data/platforms.json', { cache: 'no-store' }).then(r => r.json())
+  .then(data => { platforms = data; renderSearches(); })
+  .catch(() => { $('searches').textContent = 'Platform listesi yüklenemedi.'; });
 try {
   const res = await fetch('data/jobs.json', { cache: 'no-store' });
   if (!res.ok) throw new Error(res.status);
