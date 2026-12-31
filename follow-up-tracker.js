@@ -27,7 +27,9 @@
   }
 
   function daysUntil(followUpDate, today) {
-    const currentDate = today || new Date().toLocaleDateString("en-CA");
+    const now = new Date();
+    const localToday = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    const currentDate = today || localToday;
     const target = utcDay(followUpDate);
     const current = utcDay(currentDate);
     if (target === null || current === null) return null;
