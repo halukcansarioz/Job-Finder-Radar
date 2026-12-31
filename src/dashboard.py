@@ -113,6 +113,7 @@ async function loadJobs(){
       <div>
         <div><span class="badge">${escapeHtml(j.score)}</span>${availabilityBadge(j)}<strong>${escapeHtml(j.title)}</strong></div>
         <div class="meta">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</div>
+        ${Array.isArray(j.source_links) && j.source_links.length > 1 ? `<div class="meta">Diğer kaynaklar: ${j.source_links.filter(link => link && link.url && safeUrl(link.url) !== '#' && safeUrl(link.url) !== safeUrl(j.url)).map(link => `<a href="${escapeHtml(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.source || 'Alternatif kaynak')}</a>`).join(' · ')}</div>` : ''}
       </div>
       <div class="actions">
         <select class="status-select" data-job-id="${escapeHtml(j.job_id)}">
