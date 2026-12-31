@@ -128,14 +128,6 @@ def test_local_middleware_rejects_untrusted_host_and_origin():
     assert origin_response.status_code == 403
 
 
-def test_local_middleware_limits_post_payload_size():
-    response = invoke_local_middleware({
-        'host': '127.0.0.1:8765',
-        'content-length': str(ai_api.MAX_REQUEST_BYTES + 1),
-    })
-    assert response.status_code == 413
-
-
 def test_local_middleware_allows_same_origin_api_request_without_cache():
     response = invoke_local_middleware({
         'host': '127.0.0.1:8765',
@@ -145,3 +137,57 @@ def test_local_middleware_allows_same_origin_api_request_without_cache():
     assert response.status_code == 200
     assert response.headers['cache-control'] == 'no-store'
     assert response.headers['referrer-policy'] == 'no-referrer'
+
+def invoke_body_limit_middleware(chunks, headers=None):
+    headers = headers or {'host': '127.0.0.1:8765'}
+    header_bytes = [(key.lower().encode(), value.encode()) for key, value in headers.items()]
+    scope = {
+        'type': 'http',
+        'http_version': '1.1',
+        'method': 'POST',
+        'scheme': 'http',
+        'path': '/api/ai/analyze',
+        'raw_path': b'/api/ai/analyze',
+        'query_string': b'',
+        'headers': header_bytes,
+        'server': ('127.0.0.1', 8765),
+        'client': ('127.0.0.1', 12345),
+    }
+    pending = list(chunks)
+    sent = []
+    app_called = False
+    async def receive():
+        if pending:
+            return pending.pop(0)
+        return {'type': 'http.request', 'body': b'', 'more_body': False}
+    async def send(message):
+        sent.append(message)
+    async def fake_app(_scope, _receive, _send):
+        nonlocal app_called
+        app_called = True
+        await _send({'type': 'http.response.start', 'status': 200, 'headers': []})
+        await _send({'type': 'http.response.body', 'body': b'ok'})
+    middleware = ai_api.RequestBodyLimitMiddleware(fake_app, ai_api.MAX_REQUEST_BYTES)
+    asyncio.run(middleware(scope, receive, send))
+    status = next(message['status'] for message in sent if message['type'] == 'http.response.start')
+    return status, app_called
+
+
+def test_body_limit_middleware_rejects_chunked_payloads_over_limit():
+    body = b'x' * (ai_api.MAX_REQUEST_BYTES + 1)
+    status, app_called = invoke_body_limit_middleware([
+        {'type': 'http.request', 'body': body[:8000], 'more_body': True},
+        {'type': 'http.request', 'body': body[8000:], 'more_body': False},
+    ])
+    assert status == 413
+    assert app_called is False
+
+
+def test_body_limit_middleware_rejects_content_length_before_reading():
+    status, app_called = invoke_body_limit_middleware([], {
+        'host': '127.0.0.1:8765',
+        'content-length': str(ai_api.MAX_REQUEST_BYTES + 1),
+    })
+    assert status == 413
+    assert app_called is False
+
