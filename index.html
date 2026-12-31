@@ -1179,9 +1179,7 @@
         const followUpFilter = activeChip.slice('followup-'.length);
         list = window.FollowUpTracker.filterJobsByFollowUp(list, followUpFilter, getLocalDateOnly(), 7);
         list.sort((a, b) => String(a.followUpDate || '').localeCompare(String(b.followUpDate || '')));
-      }
-
-      if (!activeChip.startsWith('followup-') && sort === 'score') list.sort((a, b) => b._score - a._score);
+      } else if (sort === 'score') list.sort((a, b) => b._score - a._score);
       else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
       else if (sort === 'profile') list.sort((a, b) => (b._profileMatch.score ?? -1) - (a._profileMatch.score ?? -1) || b._score - a._score);
