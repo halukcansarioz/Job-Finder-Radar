@@ -220,7 +220,7 @@ test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => 
     positionTerms: [], skillTerms: [], enabled: true, browserNotifications: false,
     knownJobIds: [], createdAt: '2026-12-31T09:00:00.000Z'
   }));
-  assert.throws(() => Backup.createExport(tooManySearches), /en fazla 100 kayıtlı arama/);
+  assert.throws(() => Backup.createExport(tooManySearches), /En fazla 100 kayıtlı arama/);
   const tooManyNotifications = sampleState();
   tooManyNotifications.searchNotifications = Array.from({ length: Backup.MAX_SEARCH_NOTIFICATIONS + 1 }, (_, i) => ({
     id: 'search-1:job-' + i, searchId: 'search-1', searchName: 'Kocaeli Python',
