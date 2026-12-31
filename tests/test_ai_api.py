@@ -87,6 +87,6 @@ def test_rate_limiter_allows_five_then_blocks(monkeypatch):
 
 
 def test_local_app_routes_serve_only_expected_assets():
-    assert ai_api.serve_app().path.endswith("index.html")
-    assert ai_api.serve_cv_parser().path.endswith("cv-parser.js")
-    assert ai_api.serve_application_assistant().path.endswith("application-assistant.js")
+    assert ai_api.serve_app().path.as_posix().endswith("index.html")
+    assert ai_api.serve_cv_parser().path.as_posix().endswith("cv-parser.js")
+    assert ai_api.serve_application_assistant().path.as_posix().endswith("application-assistant.js")
