@@ -89,7 +89,7 @@ Kontrol, yalnızca HTTP/HTTPS ve herkese açık adreslere yönelir; yerel/özel 
 - Yeni ilanlar, `data/jobs.json` akışı sayfa açıldığında eşitlendiğinde eşleştirilir. Yeni eşleşmeler uygulama içinde kalıcı bildirim oluşturur; yeni akışı kontrol etmek için sayfayı yenileyin.
 - **Tarayıcı bildirimi aç** düğmesi yalnızca o kayıtlı arama için tarayıcı izni ister. Sayfa kapalıyken arka plan push bildirimi gönderilmez.
 - Kriterler, bilinen ilan kimlikleri ve bildirimler bu tarayıcının `localStorage` alanında kalır; sunucuya veya e-postaya gönderilmez.
-- Aramalar duraklatılabilir, yeniden etkinleştirilebilir veya silinebilir.
+- Aramalar duraklatılabilir, yeniden etkinleştirilebilir veya silinebilir. Duraklatılmış arama, bu sırada gelen eşleşmeleri sessizce başlangıç listesine alır; yeniden etkinleştirildiğinde eski ilanlar için toplu/gecikmiş bildirim oluşturmaz.
 
 ## E-posta ayarları
 
