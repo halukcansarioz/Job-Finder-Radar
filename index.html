@@ -954,9 +954,9 @@
         .toLocaleLowerCase('tr-TR')
         .replace(/ı/g, 'i')
         .normalize('NFKD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9+#./-]+/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
     }
 
@@ -966,7 +966,7 @@
 
     function computeProfileMatch(job) {
       const skills = [...new Set(String(profile.skills || '')
-        .split(/[,;|\\n]+/)
+        .split(/[,;|\n]+/)
         .map(skill => skill.trim())
         .filter(Boolean))];
       if (!skills.length) return { score: null, matchedSkills: [] };
