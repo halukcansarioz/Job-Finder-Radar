@@ -30,7 +30,12 @@ def create_valid_database(path):
                 total_found INTEGER NOT NULL,
                 new_added INTEGER NOT NULL
             );
-            INSERT INTO jobs (job_id, title) VALUES ('private-id', 'Private Job Title');
+            INSERT INTO jobs (
+                job_id, title, company, source, url, discovered_at
+            ) VALUES (
+                'private-id', 'Private Job Title', 'Example', 'Fixture',
+                'https://example.com/job', '2026-12-31T10:00:00+00:00'
+            );
             INSERT INTO scan_logs (id, scanned_at, total_found, new_added)
             VALUES (1, '2026-12-31T10:00:00+00:00', 10, 2);
             """
