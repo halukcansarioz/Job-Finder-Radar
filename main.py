@@ -86,7 +86,7 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
     """Rank locally stored jobs against a private applicant profile."""
     if not profile_path.exists():
         raise SystemExit(
-            f"Aday profili bulunamadı: {profile_path}\\n"
+            f"Aday profili bulunamadı: {profile_path}\n"
             "Önce applicant_profile.example.json dosyasını applicant_profile.json olarak kopyalayın."
         )
     try:
