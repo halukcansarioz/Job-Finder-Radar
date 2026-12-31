@@ -18,3 +18,5 @@ browser_profile/
 # Geçici çıktılar
 *.log
 tmp/
+# Tarayıcıdan indirilen, kişisel iletişim bilgileri içerebilen profil yedekleri
+is-bulucu-profil-yedegi.json
