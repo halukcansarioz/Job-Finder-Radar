@@ -69,6 +69,3 @@ jobs:
           python -m pytest tests/test_ai_career.py -q
           python -m pytest tests/test_ai_api.py -q
 
-        run: |
-          python -m pytest tests/test_ai_career.py -q
-          python -m pytest tests/test_ai_api.py -q
