@@ -1,0 +1,65 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const Assistant = require("../application-assistant.js");
+
+test("extracts technical requirements from title and summary", () => {
+  const result = Assistant.analyseApplication(
+    {
+      title: "Python Backend Developer",
+      summary: "We use Docker, PostgreSQL and REST API."
+    },
+    { skills: "Python, Docker" }
+  );
+  assert.deepEqual(result.requirements, ["Python", "Docker", "PostgreSQL", "REST API"]);
+  assert.deepEqual(result.matchedSkills, ["Python", "Docker"]);
+  assert.deepEqual(result.missingSkills, ["PostgreSQL", "REST API"]);
+  assert.equal(result.coverage, 50);
+});
+
+test("recognises canonical aliases in the candidate profile", () => {
+  const result = Assistant.analyseApplication(
+    { title: "PostgreSQL Developer", summary: "C++ and Kubernetes" },
+    { skills: "Postgres, cpp, K8s" }
+  );
+  assert.deepEqual(result.matchedSkills, ["PostgreSQL", "C++", "Kubernetes"]);
+  assert.deepEqual(result.missingSkills, []);
+  assert.equal(result.coverage, 100);
+});
+
+test("returns null coverage when no catalogue requirements are found", () => {
+  const result = Assistant.analyseApplication(
+    { title: "Project Coordinator", summary: "Communication and planning" },
+    { skills: "Python" }
+  );
+  assert.equal(result.hasRequirements, false);
+  assert.equal(result.coverage, null);
+  assert.deepEqual(result.missingSkills, []);
+});
+
+test("does not invent experience or years in the generated Turkish letter", () => {
+  const job = { company: "Example", title: "Python Engineer", location: "İzmit" };
+  const profile = { name: "Ada", edu: "Bilgisayar Mühendisliği", skills: "Python" };
+  const report = Assistant.analyseApplication(job, profile);
+  const letter = Assistant.buildCoverLetter(job, profile, "tr", report);
+  assert.match(letter, /Python/);
+  assert.match(letter, /İzmit/);
+  assert.doesNotMatch(letter, /5 yıl|10 yıl|uzun yıllara dayanan deneyim/i);
+});
+
+test("generates an English letter and uses profile-relevant matched skills", () => {
+  const job = { company: "Example", title: "Python Developer" };
+  const profile = { name: "Ada Lovelace", edu: "Computer Science", skills: "Python, Docker" };
+  const report = Assistant.analyseApplication(job, profile);
+  const letter = Assistant.buildCoverLetter(job, profile, "en", report);
+  assert.match(letter, /Dear Example Hiring Team/);
+  assert.match(letter, /Python/);
+  assert.match(letter, /Ada Lovelace/);
+});
+
+test("deduplicates repeated candidate skills", () => {
+  const result = Assistant.analyseApplication(
+    { title: "Python Developer", summary: "Python and Docker" },
+    { skills: "Python, python, Docker" }
+  );
+  assert.deepEqual(result.matchedSkills, ["Python", "Docker"]);
+});
