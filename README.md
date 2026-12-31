@@ -186,3 +186,9 @@ Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını 
 ## Testler
 
 Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
+
+## Şirket Dizini
+
+"Platform Arama" sekmesinde her sektörden kariyer sayfaları (`data/companies.json`) ve profil becerilerine göre
+hazır LinkedIn, Kariyer.net, Indeed ve Youthall aramaları bulunur. Yeni şirket eklemek için dosyaya
+`name`, `sector`, `city`, `url` alanlarını (varsa `email`) yazın. Başvurular otomatik gönderilmez.
