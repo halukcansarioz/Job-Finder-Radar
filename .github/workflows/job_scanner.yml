@@ -33,7 +33,7 @@ jobs:
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: '587'
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
@@ -45,7 +45,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/jobs.db data/latest_report.html 2>/dev/null || true
+          git add data/jobs.db data/jobs.json data/latest_report.html 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: otomatik iş ilanı taraması $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
