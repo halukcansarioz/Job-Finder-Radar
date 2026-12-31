@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -133,6 +134,18 @@ class JobStorage:
         params.append(limit)
         with self._connect() as conn:
             return [dict(r) for r in conn.execute(query, params).fetchall()]
+
+    def export_json(self, output_path: Path, limit: int = 500) -> Path:
+        """GitHub Pages (index.html) ve dış araçlar için JSON çıktısı üretir."""
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "stats": self.stats(),
+            "jobs": self.list_jobs(limit=limit),
+        }
+        out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        return out
 
     def update_status(self, job_id: str, new_status: str, notes: str = "") -> Tuple[bool, str]:
         if new_status not in VALID_STATUSES:
