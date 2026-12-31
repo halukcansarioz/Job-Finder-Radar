@@ -33,14 +33,32 @@
     return `mailto:${company.email}?subject=${encodeURIComponent(`İş başvurusu${name ? ` - ${name}` : ''}`)}&body=${encodeURIComponent(body)}`;
   }
 
-  const api = { splitSkills, filterCompanies, searchLinks, mailtoLink };
+  function normalizeApplied(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('Şirket başvuru işaretleri geçerli bir nesne olmalıdır.');
+    }
+    const entries = Object.entries(value);
+    if (entries.length > 1000) throw new Error('En fazla 1000 şirket başvuru işareti saklanabilir.');
+    const result = Object.create(null);
+    for (const [rawName, rawDate] of entries) {
+      const name = String(rawName).trim();
+      if (!name) continue;
+      if (name.length > 200 || typeof rawDate !== 'string' || rawDate.length > 40) {
+        throw new Error('Şirket başvuru kaydında geçersiz alan var.');
+      }
+      result[name] = rawDate.trim();
+    }
+    return result;
+  }
+
+  const api = { splitSkills, filterCompanies, searchLinks, mailtoLink, normalizeApplied };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.CompanyDirectory = api;
 
   let companies = [];
   let profile = {};
   let applied = {};
-  try { applied = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (_) {}
+  try { applied = normalizeApplied(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}); } catch (_) {}
 
   const $ = id => document.getElementById(id);
   const el = (tag, className, text) => {
@@ -86,6 +104,15 @@
       return card;
     }));
   }
+
+  api.getApplied = () => ({ ...applied });
+  api.setApplied = value => {
+    const normalized = normalizeApplied(value);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    applied = normalized;
+    renderCompanies();
+    return api.getApplied();
+  };
 
   function renderSearches() {
     const skills = splitSkills(profile.skills);
