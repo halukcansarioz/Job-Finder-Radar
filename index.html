@@ -1810,8 +1810,13 @@
       } else {
         fallbackCopy(txt);
       }
-      window.open(item.url, '_blank', 'noopener');
-      showToast('Ön yazı kopyalandı ve ilan yeni sekmede açıldı.', 'success');
+      const applyUrl = safeHttpUrl(item.url);
+      if (applyUrl !== '#') {
+        window.open(applyUrl, '_blank', 'noopener,noreferrer');
+        showToast('Ön yazı kopyalandı ve ilan yeni sekmede açıldı.', 'success');
+      } else {
+        showToast('İlan bağlantısı güvenli bir HTTP/HTTPS adresi değil.', 'error');
+      }
     });
     document.getElementById('btnQueueMarkApplied').addEventListener('click', () => {
       const item = applyQueue[queueIdx];
