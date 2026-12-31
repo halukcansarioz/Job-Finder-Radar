@@ -13,6 +13,7 @@
   <script src="./application-history.js"></script>
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
+  <script src="./company-directory.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -54,6 +55,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
+  <link rel="stylesheet" href="./theme.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -217,6 +219,20 @@
         </div>
       </div>
       <div id="platformGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 mt-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">CV Becerilerine Göre Tüm Şirketlerde Ara</h2>
+        <p class="text-sm text-slate-600">Aşağıdaki listede olmayan şirketlerin ilanları için profilindeki becerilerle ara.</p>
+        <div id="skillSearches"></div>
+      </div>
+
+      <h2 class="text-base font-bold text-slate-900 mt-5 mb-3">Şirket Dizini</h2>
+      <div class="flex flex-col sm:flex-row gap-3 mb-2">
+        <select id="companySector" aria-label="Sektör" class="sm:w-56 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm sektörler</option></select>
+        <input id="companySearch" type="search" placeholder="Şirket veya şehir ara" class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+      </div>
+      <p id="companyCount" class="text-xs text-slate-500 mb-3"></p>
+      <div id="companyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- SEKME 4: MÜLAKAT HAZIRLIK & KARŞILAŞTIRMA -->
@@ -1571,6 +1587,7 @@
       renderApplicationHistorySummary();
       renderFollowUps();
       renderPlatforms();
+      window.CompanyDirectory?.render(profile);
       renderPrep();
       renderSettings();
       renderCharts();

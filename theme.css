@@ -1,0 +1,57 @@
+/* Modern tema. Tailwind CDN stilleri sonradan eklendiği için kurallar "body" ile güçlendirildi. */
+:root{
+  --accent:#4f46e5; --accent-2:#7c3aed; --ink:#111827; --line:#e6e8f0;
+  --shadow:0 1px 2px rgba(17,24,39,.05),0 8px 24px -16px rgba(17,24,39,.18);
+}
+html body{
+  background:radial-gradient(900px 420px at 8% 0,#e9e7ff 0,transparent 70%),radial-gradient(800px 400px at 100% 8%,#dff5ef 0,transparent 70%),#f6f7fb;
+  background-attachment:fixed; color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+body header{background:linear-gradient(120deg,#171447,#312e81 55%,#4c1d95);box-shadow:0 10px 30px -18px rgba(49,46,129,.7)}
+body header h1{font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+body header p{color:#c7d2fe}
+body header button{border-radius:999px;min-height:36px;padding-left:.9rem;padding-right:.9rem}
+body header #btnFetchRemote,body header #btnEmailPreview{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+body header #btnFetchRemote:hover,body header #btnEmailPreview:hover{background:rgba(255,255,255,.2)}
+body header > div:last-child{background:rgba(255,255,255,.96);border-color:var(--line)}
+body .nav-tab{border-radius:999px}
+body .tab-active{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 18px -10px var(--accent)}
+body .tab-inactive:hover{background:#eef0ff;color:#312e81}
+
+body main .rounded-xl{border-radius:18px}
+body main .bg-white.border{border-color:var(--line);box-shadow:var(--shadow)}
+body main input:not([type=checkbox]),body main select,body main textarea{border-radius:12px;border-color:#dcdfea}
+body main input:focus,body main select:focus,body main textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+body :focus-visible{outline:3px solid #818cf8;outline-offset:2px}
+body main button.rounded-lg,body main a.rounded-lg{border-radius:12px}
+body .card-hover:hover{transform:translateY(-2px);border-color:#c7d2fe;box-shadow:0 18px 36px -22px rgba(79,70,229,.45)}
+body #kpiBar p.text-2xl{font-size:1.85rem;letter-spacing:-.03em}
+body #quickChips .chip-btn{padding:.4rem .85rem;border:1px solid transparent}
+body #quickChips .chip-btn.bg-slate-900{background:var(--accent);color:#fff}
+body #toastContainer > *{border-radius:14px}
+
+/* Telefon: uygulama gibi alt menü */
+@media (max-width:767px){
+  body header{position:static}
+  body header > div:first-child{padding-bottom:.75rem}
+  body header > div:last-child{position:fixed;left:0;right:0;bottom:0;z-index:40;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 24px -18px rgba(17,24,39,.35);padding-bottom:env(safe-area-inset-bottom)}
+  body header > div:last-child > div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
+  body header .nav-tab{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px;border-radius:14px;font-size:10.5px;line-height:1.2;white-space:normal;text-align:center}
+  body main{padding-bottom:104px}
+  body #kpiBar{gap:.6rem}
+  body #kpiBar > div{padding:.8rem}
+  body #kpiBar > div > div:last-child{width:2rem;height:2rem}
+  body #quickChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  body #quickChips .chip-btn{flex:none}
+  body #toastContainer{left:12px;right:12px;bottom:92px}
+  body #tab-prep > div > *{min-width:0;overflow-wrap:anywhere}
+  body #tab-prep > div{grid-template-columns:minmax(0,1fr)}
+  body #tab-prep table{display:block;overflow-x:auto}
+  body #formAddPrep{flex-wrap:wrap}
+  body #inputPrepText{flex:1 1 100%;min-width:0}
+  body #selectPrepCat{flex:1}
+}
+@media (prefers-reduced-motion:reduce){body *{transition:none!important;animation:none!important}}
+
+body main a.bg-slate-900{background:linear-gradient(120deg,var(--accent),var(--accent-2))}
+body main a.bg-slate-900:hover{filter:brightness(1.1)}

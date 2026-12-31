@@ -71,6 +71,11 @@ jobs:
           node --check application-history.js
           node --test tests/test_application_history.cjs
 
+      - name: Şirket dizini testleri
+        run: |
+          node --check company-directory.js
+          node --test tests/test_company_directory.cjs
+
       - name: Yerel AI başlatıcısı testleri
         run: python -m pytest tests/test_ai_server.py -q
 
