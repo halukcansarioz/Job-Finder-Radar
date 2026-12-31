@@ -12,7 +12,17 @@ class CacheDatabaseError(RuntimeError):
     """Raised when a cached job database is missing or unsafe to use."""
 
 
-REQUIRED_TABLES = frozenset({"jobs", "scan_logs"})
+REQUIRED_COLUMNS = {
+    "jobs": frozenset({
+        "job_id", "title", "company", "source", "url", "location",
+        "category", "summary", "score", "status", "notes", "notified",
+        "discovered_at",
+    }),
+    "scan_logs": frozenset({
+        "id", "scanned_at", "total_found", "new_added", "errors",
+    }),
+}
+REQUIRED_TABLES = frozenset(REQUIRED_COLUMNS)
 
 
 def inspect_database(database_path: str | Path) -> dict[str, int | str]:
@@ -52,6 +62,18 @@ def inspect_database(database_path: str | Path) -> dict[str, int | str]:
             raise CacheDatabaseError(
                 "Veritabanı beklenen tabloları içermiyor: " + ", ".join(missing)
             )
+
+        for table, required_columns in REQUIRED_COLUMNS.items():
+            actual_columns = {
+                str(row[1])
+                for row in connection.execute(f"PRAGMA table_info({table})").fetchall()
+            }
+            missing_columns = sorted(required_columns - actual_columns)
+            if missing_columns:
+                raise CacheDatabaseError(
+                    f"Veritabanı beklenen sütunları içermiyor ({table}): "
+                    + ", ".join(missing_columns)
+                )
 
         jobs_count = int(connection.execute("SELECT COUNT(*) FROM jobs").fetchone()[0])
         scans_count = int(connection.execute("SELECT COUNT(*) FROM scan_logs").fetchone()[0])
