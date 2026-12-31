@@ -28,7 +28,8 @@ def create_valid_database(path):
                 id INTEGER PRIMARY KEY,
                 scanned_at TEXT NOT NULL,
                 total_found INTEGER NOT NULL,
-                new_added INTEGER NOT NULL
+                new_added INTEGER NOT NULL,
+                errors TEXT DEFAULT ''
             );
             INSERT INTO jobs (
                 job_id, title, company, source, url, discovered_at
