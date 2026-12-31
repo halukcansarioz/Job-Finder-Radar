@@ -82,7 +82,7 @@ class TestStorage(unittest.TestCase):
                 title="Python Geliştirici",
                 company="HAVELSAN",
                 source="HAVELSAN",
-                url="havelsan-alim",
+                url="https://example.com/job",
                 score=80,
                 category="savunma",
             )
@@ -91,17 +91,52 @@ class TestStorage(unittest.TestCase):
             self.assertEqual(len(first), 1)
             self.assertEqual(len(second), 0)
 
-            ok, _ = storage.update_status(j.job_id, "basvuruldu", "Kariyer sayfasından başvuruldu")
+            ok, _ = storage.update_status(j.job_id, "basvuruldu", "Kişisel başvuru notu")
             self.assertTrue(ok)
             listed = storage.list_jobs(status="basvuruldu")
             self.assertEqual(len(listed), 1)
-            self.assertEqual(listed[0]["notes"], "Kariyer sayfasından başvuruldu")
+            self.assertEqual(listed[0]["notes"], "Kişisel başvuru notu")
 
             out_json = storage.export_json(tmp_path / "jobs.json")
             data = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(data["stats"]["total"], 1)
             self.assertEqual(len(data["jobs"]), 1)
             self.assertEqual(data["jobs"][0]["title"], "Python Geliştirici")
+            self.assertNotIn("status", data["jobs"][0])
+            self.assertNotIn("notes", data["jobs"][0])
+            self.assertNotIn("notified", data["jobs"][0])
+
+    def test_unnotified_jobs_are_retried_until_marked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "test.db")
+            job = JobPosting(
+                title="Backend Developer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/1",
+                score=70,
+            )
+            storage.upsert_jobs([job])
+
+            self.assertEqual(len(storage.list_unnotified_jobs()), 1)
+            storage.mark_notified([job.job_id])
+            self.assertEqual(storage.list_unnotified_jobs(), [])
+
+    def test_unnotified_jobs_respect_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "test.db")
+            jobs = [
+                JobPosting(
+                    title=f"Developer {i}",
+                    company="Example",
+                    source="Example",
+                    url=f"https://example.com/jobs/{i}",
+                    score=i,
+                )
+                for i in range(3)
+            ]
+            storage.upsert_jobs(jobs)
+            self.assertEqual(len(storage.list_unnotified_jobs(limit=2)), 2)
 
 
 class TestDefenseScraper(unittest.TestCase):
@@ -155,13 +190,32 @@ class TestNotifier(unittest.TestCase):
                     "location": "Ankara",
                     "score": 50,
                     "category": "savunma",
-                    "url": "test-url?a=1&b=2",
+                    "url": "https://example.com/jobs?a=1&b=2",
                 }
             ]
         )
         self.assertNotIn("<script>alert(1)</script>", html)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
         self.assertIn("Test &amp; Co", html)
+        self.assertIn("href=\"https://example.com/jobs?a=1&amp;b=2\"", html)
+        self.assertIn('rel="noopener noreferrer"', html)
+
+    def test_build_html_report_rejects_unsafe_link_schemes(self):
+        html = build_html_report(
+            [
+                {
+                    "title": "Unsafe",
+                    "company": "Example",
+                    "source": "X",
+                    "location": "Remote",
+                    "score": 10,
+                    "category": "remote",
+                    "url": "javascript:alert(1)",
+                }
+            ]
+        )
+        self.assertNotIn("javascript:", html)
+        self.assertIn('href="#"', html)
 
 
 if __name__ == "__main__":
