@@ -51,6 +51,11 @@ jobs:
           node --check cv-parser.js
           node --test tests/test_cv_parser.cjs
       
+      - name: Profil yedekleme yardımcılarını test et
+        run: |
+          node --check profile-transfer.js
+          node --test tests/test_profile_transfer.cjs
+
       - name: Başvuru asistanı testlerini çalıştır
         run: |
           node --check application-assistant.js
