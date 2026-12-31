@@ -73,7 +73,7 @@ def redact_personal_data(value: str, max_length: int = 1800) -> str:
 def build_candidate_payload(job: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
     raw_skills = profile.get('skills', [])
     if isinstance(raw_skills, str):
-        raw_skills = re.split(r'[,;|\\n]+', raw_skills)
+        raw_skills = re.split(r'[,;|\n]+', raw_skills)
     if not isinstance(raw_skills, list):
         raw_skills = []
 
