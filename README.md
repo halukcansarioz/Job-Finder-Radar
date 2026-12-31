@@ -122,6 +122,12 @@ python main.py recommend --profile applicant_profile.json --min-match 25 --limit
 
 Eşleştirici; başlıkta bulunan becerilere açıklamada bulunanlardan daha fazla ağırlık verir, Türkçe karakterleri normalize eder ve eşleşen becerileri ayrı ayrı gösterir. Bu yöntem açıklanabilir anahtar kelime eşleştirmesidir; semantik yapay zekâ değerlendirmesi veya işe alınma olasılığı tahmini değildir. Profil dosyası yerel kalır ve Git'e eklenmez.
 
+## İlan bazlı başvuru asistanı
+
+İlan kartındaki **Ön Yazı** düğmesi, başlık ve açıklamada tanınan teknik gereksinimleri aday profilindeki becerilerle karşılaştırır. Pencere; eşleşen becerileri, profilde doğrulanamayan gereksinimleri ve beceri kapsam oranını gösterir. Eksik görünen beceriler hazırlık listesine eklenebilir. Türkçe ve İngilizce ön yazı taslağı üretilir ve kullanıcı tarafından düzenlenebilir.
+
+Bu özellik şu an harici bir LLM/AI servisi kullanmaz. Katalog tabanlı, deterministik bir karşılaştırmadır; ilan metninde olmayan gereksinimleri tahmin etmez ve adayın deneyimi hakkında profilinde bulunmayan iddialar üretmemek üzere tasarlanmıştır. Beceri kapsam yüzdesi işe alınma olasılığı değildir. Taslak gönderilmeden önce aday tarafından kontrol edilmelidir.
+
 ## CV'den beceri çıkarımı
 
 Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını tarayıcıda işler. PDF metin çıkarımı PDF.js, DOCX metin çıkarımı Mammoth.js kullanır. Tanınan teknik beceriler seçilebilir liste olarak gösterilir; kullanıcı seçtiklerini profil becerilerine ekleyip kaydeder. Bulunan e-posta adresi, profil e-posta alanı boşsa öneri olarak doldurulur.
