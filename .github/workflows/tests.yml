@@ -50,3 +50,8 @@ jobs:
         run: |
           node --check cv-parser.js
           node --test tests/test_cv_parser.cjs
+      
+      - name: Başvuru asistanı testlerini çalıştır
+        run: |
+          node --check application-assistant.js
+          node --test tests/test_application_assistant.cjs
