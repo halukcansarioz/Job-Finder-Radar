@@ -72,3 +72,40 @@ test("due list does not mutate original job objects", () => {
   assert.equal(Object.hasOwn(job, "_daysUntilFollowUp"), false);
   assert.equal(result[0]._daysUntilFollowUp, 1);
 });
+
+test("follow-up filters separate overdue, today, upcoming and unscheduled jobs", () => {
+  const jobs = [
+    { id: "overdue", followUpDate: "2026-12-29" },
+    { id: "today", followUpDate: "2026-12-31" },
+    { id: "upcoming", followUpDate: "2027-01-03" },
+    { id: "later", followUpDate: "2027-01-20" },
+    { id: "none", followUpDate: "" }
+  ];
+  const today = "2026-12-31";
+
+  assert.deepEqual(tracker.filterJobsByFollowUp(jobs, "overdue", today).map(job => job.id), ["overdue"]);
+  assert.deepEqual(tracker.filterJobsByFollowUp(jobs, "today", today).map(job => job.id), ["today"]);
+  assert.deepEqual(tracker.filterJobsByFollowUp(jobs, "upcoming", today, 7).map(job => job.id), ["upcoming"]);
+  assert.deepEqual(tracker.filterJobsByFollowUp(jobs, "unscheduled", today).map(job => job.id), ["none"]);
+});
+
+test("upcoming follow-up filter honors the selected day window and excludes today", () => {
+  const jobs = [
+    { id: "today", followUpDate: "2027-01-01" },
+    { id: "day-7", followUpDate: "2027-01-08" },
+    { id: "day-8", followUpDate: "2027-01-09" },
+    { id: "old", followUpDate: "2026-12-30" }
+  ];
+  assert.deepEqual(
+    tracker.filterJobsByFollowUp(jobs, "upcoming", "2027-01-01", 7).map(job => job.id),
+    ["day-7"]
+  );
+});
+
+test("unknown follow-up filter returns a safe copy without mutating the input", () => {
+  const jobs = [{ id: "one" }];
+  const result = tracker.filterJobsByFollowUp(jobs, "unknown", "2027-01-01");
+  assert.deepEqual(result, jobs);
+  assert.notEqual(result, jobs);
+  assert.deepEqual(tracker.filterJobsByFollowUp(null, "overdue", "2027-01-01"), []);
+});
