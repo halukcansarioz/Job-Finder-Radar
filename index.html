@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İş Bulucu Radarı</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f1f5f9;margin:0;color:#0f172a}
+  header{background:#0f172a;color:#fff;padding:16px}
+  header h1{margin:0;font-size:20px}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .box,.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:12px}
+  input,select,button,textarea{font:inherit;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;max-width:100%}
+  button,.apply{background:#0f172a;color:#fff;border:0;cursor:pointer;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:14px;display:inline-block}
+  .apply{background:#166534}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .meta{color:#475569;font-size:13px;margin-top:4px}
+  .chip{background:#dbeafe;color:#1e40af;border:0;border-radius:999px;padding:4px 10px;font-size:13px}
+  .score{background:#1d4ed8;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;margin-right:6px}
+  textarea{width:100%;min-height:190px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>İş Bulucu Radarı</h1></header>
+<main>
+  <section class="box">
+    <strong>1. CV yükle</strong> (PDF, DOCX veya TXT)
+    <div class="row"><input type="file" id="cv" accept=".pdf,.docx,.txt"><input id="name" placeholder="Ad Soyad"><button id="clear">CV bilgilerini sil</button></div>
+    <div class="meta">CV dosyan hiçbir yere gönderilmez; yalnızca bulunan beceriler bu tarayıcıda saklanır.</div>
+    <div class="meta" id="cvStatus" role="status"></div>
+    <div class="row" id="skills"></div>
+    <div class="row"><input id="newSkill" placeholder="Eksik beceri ekle"><button id="add">Ekle</button></div>
+  </section>
+  <section class="box">
+    <strong>2. Eşleşen ilanlara sırayla başvur</strong>
+    <div class="row">
+      <select id="filter">
+        <option value="match">CV'me uyanlar</option>
+        <option value="all">Tüm ilanlar</option>
+        <option value="applied">Başvurduklarım</option>
+      </select>
+      <input id="q" placeholder="Ara..."><span class="meta" id="count"></span>
+    </div>
+    <div class="meta">Eşleştirme ilan başlığına göre yapılır; şartları ilan sayfasından kontrol et.</div>
+  </section>
+  <div id="list"></div>
+</main>
+<script type="module">
+import { FIELDS, lower, extractSkills, matchJob, coverLetter } from './web/match.js';
+
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+
+let jobs = [], skills = load('skills', []), applied = load('applied', {});
+$('name').value = load('name', '');
+
+async function readCv(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'txt') return file.text();
+  const data = await file.arrayBuffer();
+  if (ext === 'pdf') {
+    const pdfjs = await import(CDN + 'pdf.js/4.10.38/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'pdf.js/4.10.38/pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+    let text = '';
+    for (let i = 1; i <= doc.numPages; i++) {
+      const content = await (await doc.getPage(i)).getTextContent();
+      text += content.items.map(x => x.str + (x.hasEOL ? '\n' : '')).join('') + '\n';
+    }
+    return text;
+  }
+  if (ext === 'docx') {
+    if (!window.mammoth) await new Promise((ok, fail) =>
+      document.head.append(el('script', { src: CDN + 'mammoth/1.8.0/mammoth.browser.min.js', onload: ok, onerror: fail })));
+    return (await window.mammoth.extractRawText({ arrayBuffer: data })).value;
+  }
+  throw new Error('Desteklenmeyen dosya türü');
+}
+
+function renderSkills() {
+  $('skills').replaceChildren(...skills.map(s => el('button', {
+    className: 'chip', textContent: s + ' ×', title: 'Kaldır',
+    onclick: () => { skills = skills.filter(x => x !== s); update(); }
+  })));
+}
+
+function card(job) {
+  const box = el('div', { className: 'card' });
+  const safeUrl = /^https?:\/\//.test(job.url) ? job.url : '#';
+  const letter = el('textarea', { hidden: true });
+  const copy = el('button', { textContent: 'Ön yazı hazırla', onclick: async () => {
+    if (letter.hidden) { letter.value = coverLetter(job, $('name').value, skills); letter.hidden = false; copy.textContent = 'Kopyala'; return; }
+    try { await navigator.clipboard.writeText(letter.value); copy.textContent = 'Kopyalandı'; }
+    catch { letter.select(); }
+  }});
+  const mark = el('button', { textContent: applied[job.job_id] ? 'Başvuruyu geri al' : 'Başvurdum', onclick: () => {
+    if (applied[job.job_id]) delete applied[job.job_id];
+    else applied[job.job_id] = { ...job, date: new Date().toLocaleDateString('tr-TR') };
+    save('applied', applied); renderList();
+  }});
+  box.append(
+    el('div', {}, el('span', { className: 'score', textContent: job.match.score }), el('strong', { textContent: job.title })),
+    el('div', { className: 'meta', textContent: [job.company, job.location, job.source, job.match.reasons.join(', '),
+      applied[job.job_id] && 'Başvuru: ' + applied[job.job_id].date].filter(Boolean).join(' · ') }),
+    el('div', { className: 'row' }, el('a', { className: 'apply', href: safeUrl, target: '_blank', rel: 'noopener', textContent: 'İlanı aç ve başvur' }), copy, mark),
+    letter);
+  return box;
+}
+
+function renderList() {
+  const filter = $('filter').value, q = lower($('q').value);
+  const source = filter === 'applied' ? Object.values(applied) : jobs;
+  const shown = source.map(j => ({ ...j, match: matchJob(j, skills) }))
+    .filter(j => filter !== 'match' || (j.match.score > 0 && !applied[j.job_id]))
+    .filter(j => lower(`${j.title} ${j.company} ${j.location}`).includes(q))
+    .sort((a, b) => b.match.score - a.match.score);
+  $('count').textContent = `${shown.length} ilan`;
+  $('list').replaceChildren(...shown.map(card));
+  if (!shown.length) $('list').append(el('p', { textContent: filter === 'match' && !skills.length ? 'Önce CV yükle veya beceri ekle.' : 'Gösterilecek ilan yok.' }));
+}
+
+function update() { save('skills', skills); renderSkills(); renderList(); }
+
+$('cv').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('cvStatus').textContent = 'Okunuyor...';
+  try {
+    const text = await readCv(file);
+    if (text.trim().length < 30) throw new Error('Metin bulunamadı (taranmış görsel PDF olabilir)');
+    skills = extractSkills(text);
+    $('cvStatus').textContent = skills.length ? `${skills.length} beceri bulundu.` : 'Tanınan beceri yok; elle ekle.';
+    update();
+  } catch (err) { $('cvStatus').textContent = 'CV okunamadı: ' + err.message; }
+};
+$('add').onclick = () => {
+  const s = lower($('newSkill').value).trim();
+  if (s && !skills.includes(s)) skills.push(s);
+  $('newSkill').value = ''; update();
+};
+$('clear').onclick = () => { skills = []; save('name', ''); $('name').value = ''; $('cv').value = ''; $('cvStatus').textContent = 'Silindi.'; update(); };
+$('name').oninput = () => save('name', $('name').value);
+$('filter').onchange = $('q').oninput = renderList;
+
+renderSkills();
+try {
+  const res = await fetch('data/jobs.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  jobs = await res.json();
+  renderList();
+} catch { $('list').textContent = 'İlan listesi yüklenemedi (data/jobs.json).'; }
+</script>
+</body>
+</html>

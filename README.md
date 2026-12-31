@@ -15,6 +15,14 @@ GitHub zamanlanmış işleri gecikmeli başlatabilir.
 
 Başvuruyu siz gönderirsiniz; uygulama sizin adınıza form doldurmaz.
 
+## Web uygulaması
+
+https://halukcansarioz.github.io/is-bulucu/
+
+CV yükleyin (PDF, DOCX, TXT), eşleşen ilanları sırayla açıp başvurun, ön yazı hazırlayın.
+CV tarayıcıdan dışarı çıkmaz. Başvuru kayıtları yalnızca o tarayıcıda tutulur.
+Beceri listesi `web/match.js` içindedir.
+
 ## E-posta kurulumu (zorunlu)
 
 Repo → **Settings → Secrets and variables → Actions → New repository secret**:

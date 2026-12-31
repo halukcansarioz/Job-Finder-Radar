@@ -1,4 +1,5 @@
 import argparse
+import json
 from datetime import datetime
 from pathlib import Path
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
@@ -55,6 +56,14 @@ def cmd_scan(notify: bool = False) -> None:
     print(f"Tarama tamamlandı. Bulunan: {len(all_jobs)} | Eşleşen: {len(scored)} | Yeni eklenen: {len(new_jobs)}")
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
+
+    # Web uygulamasının okuduğu açık ilan listesi
+    fields = ("job_id", "title", "company", "location", "source", "url")
+    (DATA_DIR / "jobs.json").write_text(
+        json.dumps([{k: getattr(j, k) for k in fields} for j in {j.job_id: j for j in scored}.values()],
+                   ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
 
     pending = storage.pending_ids()
     items = {j.job_id: j for j in scored}
