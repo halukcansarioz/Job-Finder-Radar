@@ -1,12 +1,7 @@
 {
-  "generated_at": "2026-12-31T12:15:47.604443+00:00",
+  "generated_at": "2026-12-31T12:38:19.076133+00:00",
   "stats": {
-    "total": 71,
-    "by_category": {
-      "savunma": 50,
-      "platform": 20,
-      "remote": 1
-    }
+    "total": 80
   },
   "jobs": [
     {
@@ -116,6 +111,18 @@
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
       "discovered_at": "2026-12-31T07:24:45.453166+00:00"
+    },
+    {
+      "job_id": "d0c24cf2d1d6c76b",
+      "title": "HAVELSAN Mühendis Çocuk Dergisi",
+      "company": "HAVELSAN",
+      "source": "HAVELSAN",
+      "url": "https://www.havelsan.com/tr/havelsan-muhendis-cocuk-dergisi",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 45,
+      "discovered_at": "2026-12-31T07:24:45.452989+00:00"
     },
     {
       "job_id": "9038877f08f6b842",
@@ -475,7 +482,7 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:44.176740+00:00"
+      "discovered_at": "2026-12-31T12:38:15.829483+00:00"
     },
     {
       "job_id": "9275661acdf0c547",
@@ -487,7 +494,7 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:42.617138+00:00"
+      "discovered_at": "2026-12-31T12:38:14.509052+00:00"
     },
     {
       "job_id": "867e1ccc5253c8f5",
@@ -499,7 +506,7 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:41.529514+00:00"
+      "discovered_at": "2026-12-31T12:38:13.585035+00:00"
     },
     {
       "job_id": "1aea68dfadb1044f",
@@ -511,7 +518,7 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:39.681137+00:00"
+      "discovered_at": "2026-12-31T12:38:12.091218+00:00"
     },
     {
       "job_id": "7ffdf967090f4ec6",
@@ -523,7 +530,7 @@
       "category": "savunma",
       "summary": "Baykar resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:37.532080+00:00"
+      "discovered_at": "2026-12-31T12:38:10.370055+00:00"
     },
     {
       "job_id": "2e8570c126f0b537",
@@ -535,7 +542,7 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:15:34.777656+00:00"
+      "discovered_at": "2026-12-31T12:38:07.945096+00:00"
     },
     {
       "job_id": "2a2fe79f7b253cff",
@@ -584,6 +591,42 @@
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:55.010955+00:00"
+    },
+    {
+      "job_id": "80cd2c5bf231c3e9",
+      "title": "Open Positions",
+      "company": "Trendyol",
+      "source": "Trendyol",
+      "url": "https://jobs.lever.co/trendyol?department=Core%20Commerce&lever-source%5B%5D=%5corecommerce_organic%5",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:55.010879+00:00"
+    },
+    {
+      "job_id": "a4e92cda628451d9",
+      "title": "Open Positions",
+      "company": "Trendyol",
+      "source": "Trendyol",
+      "url": "https://jobs.lever.co/trendyol?department=Growth&lever-source%5B%5D=%5growth_organic%5",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:55.010860+00:00"
+    },
+    {
+      "job_id": "5bd7748a25da8a24",
+      "title": "Open Positions",
+      "company": "Trendyol",
+      "source": "Trendyol",
+      "url": "https://jobs.lever.co/trendyol?department=Engineering%2C%20Technology%20%26%20Product&lever-source%5B%5D=%5tech_organic%5",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:55.010797+00:00"
     },
     {
       "job_id": "deb96f9cfe98f675",
@@ -658,6 +701,30 @@
       "discovered_at": "2026-12-31T07:24:53.426280+00:00"
     },
     {
+      "job_id": "e24280ec03c5659e",
+      "title": "Başvuru Sürecimiz ve Açık Pozisyonlar",
+      "company": "FNSS",
+      "source": "FNSS",
+      "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:51.781020+00:00"
+    },
+    {
+      "job_id": "66cff2351cab92fc",
+      "title": "İş Başvurusu",
+      "company": "TUSAŞ",
+      "source": "TUSAŞ",
+      "url": "https://kariyer.tusas.com/ise-alim",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:50.938810+00:00"
+    },
+    {
       "job_id": "94621b9d0a908272",
       "title": "Ar-Ge & İnovasyon Programları",
       "company": "TUSAŞ",
@@ -668,6 +735,18 @@
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:50.938775+00:00"
+    },
+    {
+      "job_id": "9f99096236e82f54",
+      "title": "Kariyer ve Yaşam",
+      "company": "TUSAŞ",
+      "source": "TUSAŞ",
+      "url": "https://kariyer.tusas.com/",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:50.938578+00:00"
     },
     {
       "job_id": "e4233486d924e455",
@@ -836,6 +915,30 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703068+00:00"
+    },
+    {
+      "job_id": "8f9524d7a2bbc1e2",
+      "title": "Açık Pozisyonlar",
+      "company": "ROKETSAN",
+      "source": "ROKETSAN",
+      "url": "https://kariyer.roketsan.com.tr/jobs",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:46.702979+00:00"
+    },
+    {
+      "job_id": "899a3f2151c73f33",
+      "title": "Kariyer Fuarları",
+      "company": "HAVELSAN",
+      "source": "HAVELSAN",
+      "url": "https://www.havelsan.com/tr/alim-sureci",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:45.453114+00:00"
     },
     {
       "job_id": "8c12ccf1835308ab",
