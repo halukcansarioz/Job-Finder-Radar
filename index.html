@@ -10,6 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js" referrerpolicy="no-referrer"></script>
   <script src="./cv-parser.js"></script>
   <script src="./application-assistant.js"></script>
+  <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -194,6 +195,7 @@
           <div class="relative h-60"><canvas id="chartCompany"></canvas></div>
         </div>
       </div>
+      <div id="followUpOverview" class="mb-4"></div>
       <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
     </section>
 
@@ -440,6 +442,31 @@
         <div class="flex justify-end gap-2">
           <button type="button" data-close="modalNote" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Kapat</button>
           <button id="btnSaveNote" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Notu Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Takip Tarihi -->
+  <div id="modalFollowUp" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Başvuru Takip Tarihi</h3>
+          <p id="followUpJobLabel" class="text-[11px] text-slate-300 mt-1"></p>
+        </div>
+        <button data-close="modalFollowUp" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <label for="followUpDateInput" class="block text-xs font-semibold text-slate-700">Ne zaman tekrar takip edilecek?</label>
+        <input id="followUpDateInput" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+        <p class="text-[11px] text-slate-500">Örneğin başvuru sonrası geri dönüş kontrolü veya mülakat öncesi hazırlık. Tarih bu tarayıcıdaki başvuru kaydınızda saklanır.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button id="btnClearFollowUp" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 cursor-pointer">Takip tarihini kaldır</button>
+          <div class="flex gap-2">
+            <button type="button" data-close="modalFollowUp" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">İptal</button>
+            <button id="btnSaveFollowUp" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Tarihi Kaydet</button>
+          </div>
         </div>
       </div>
     </div>
@@ -983,6 +1010,7 @@
     let prepItems = loadState(STORAGE_KEY_PREP, DEFAULT_PREP);
     let activeChip = 'all';
     let editingNoteJobId = null;
+    let editingFollowUpJobId = null;
     let deletingJobId = null;
     let coverJobId = null;
     let coverLang = 'tr';
@@ -1176,6 +1204,7 @@
       container.innerHTML = filtered.map(j => {
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
         const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
+        const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
         return `
           <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
@@ -1191,6 +1220,7 @@
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
+              ${followUpDateText ? `<p class="text-[11px] text-sky-700 mt-1.5"><strong>Takip tarihi:</strong> ${escapeHtml(followUpDateText)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <select data-status-id="${escapeHtml(j.id)}" class="status-select px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white cursor-pointer">
@@ -1204,7 +1234,11 @@
                 <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
                 Not
               </button>
-              <button data-ics-id="${escapeHtml(j.id)}" class="btn-ics px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 text-xs text-slate-500 inline-flex items-center cursor-pointer" title="Takvim Hatırlatıcısı (.ics) İndir">
+              <button data-followup-id="${escapeHtml(j.id)}" class="btn-followup px-2.5 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-50 text-xs font-medium text-sky-800 inline-flex items-center gap-1 cursor-pointer" title="Takip tarihini düzenle">
+                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                ${followUpDateText ? escapeHtml(followUpDateText) : 'Takip tarihi'}
+              </button>
+              <button data-ics-id="${escapeHtml(j.id)}" class="btn-ics px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 text-xs text-slate-500 inline-flex items-center cursor-pointer" title="Seçili takip tarihini takvime indir (.ics)">
                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
               </button>
               <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
@@ -1241,11 +1275,13 @@
                 <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
                   <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(j.company)} · ${escapeHtml(j.location)}</p>
+                   ${j.followUpDate && window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? `<p class="text-[10px] text-sky-700 mt-1">Takip: ${escapeHtml(formatFollowUpDate(j.followUpDate))}</p>` : ''}
                   <div class="mt-2.5 flex items-center justify-between gap-2">
                     <select data-status-id="${escapeHtml(j.id)}" class="status-select text-[11px] px-2 py-1 border border-slate-200 rounded-md bg-white cursor-pointer">
                       ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                     </select>
-                    <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
+                    <button type="button" data-followup-id="${escapeHtml(j.id)}" class="btn-followup text-[10px] font-semibold text-sky-700 hover:underline">Takip tarihi</button>
+                     <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
                   </div>
                 </div>
               `).join('') : `<p class="text-xs text-slate-400 text-center py-8">Bu aşamada ilan yok</p>`}
@@ -1253,6 +1289,74 @@
           </div>
         `;
       }).join('');
+    }
+
+
+    function getLocalDateOnly(date = new Date()) {
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    }
+
+    function formatFollowUpDate(value) {
+      if (!window.FollowUpTracker || !window.FollowUpTracker.isValidDateOnly(value)) return '';
+      const [year, month, day] = value.split('-');
+      return `${day}.${month}.${year}`;
+    }
+
+    function renderFollowUps() {
+      const container = document.getElementById('followUpOverview');
+      if (!container || !window.FollowUpTracker) return;
+
+      const today = getLocalDateOnly();
+      const summary = window.FollowUpTracker.getSummary(jobs, today);
+      const dueJobs = window.FollowUpTracker.getDueJobs(jobs, today, 7).slice(0, 8);
+      const metricCards = [
+        { label: 'Geciken', count: summary.overdue, tone: 'bg-rose-50 text-rose-700 border-rose-200' },
+        { label: 'Bugün', count: summary.today, tone: 'bg-amber-50 text-amber-800 border-amber-200' },
+        { label: '7 gün içinde', count: summary.upcoming, tone: 'bg-sky-50 text-sky-700 border-sky-200' },
+        { label: 'İleri tarihli', count: summary.later, tone: 'bg-slate-50 text-slate-700 border-slate-200' },
+        { label: 'Tarih atanmamış', count: summary.unscheduled, tone: 'bg-white text-slate-500 border-slate-200' }
+      ];
+
+      const list = dueJobs.length ? dueJobs.map(job => {
+        const days = job._daysUntilFollowUp;
+        const statusText = days < 0 ? `${Math.abs(days)} gün gecikti` : days === 0 ? 'Bugün takip et' : `${days} gün kaldı`;
+        const statusTone = days < 0 ? 'text-rose-700 bg-rose-50' : days === 0 ? 'text-amber-800 bg-amber-50' : 'text-sky-700 bg-sky-50';
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 border-b border-slate-100 last:border-b-0">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900">${escapeHtml(job.company)} · ${escapeHtml(job.title)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatFollowUpDate(job.followUpDate))} · ${escapeHtml(job.location || '')}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-1 rounded-full text-[10px] font-semibold ${statusTone}">${statusText}</span>
+              <button type="button" data-followup-id="${escapeHtml(job.id)}" class="btn-followup px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Düzenle</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="p-4 text-xs text-slate-500">Önümüzdeki 7 gün içinde veya gecikmiş bir takip yok. Bir ilana takip tarihi eklediğinizde burada görünecek.</p>';
+
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Başvuru takip takvimi</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Geciken ve önümüzdeki 7 gün içindeki takipler. İlk 8 kayıt gösterilir.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500">${summary.total} planlı takip</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 mb-3">
+            ${metricCards.map(card => `
+              <div class="rounded-lg border px-3 py-2 ${card.tone}">
+                <p class="text-[10px] font-medium">${card.label}</p>
+                <p class="text-lg font-extrabold tabular-nums">${card.count}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border border-slate-100 rounded-lg overflow-hidden">
+            ${list}
+          </div>
+        </div>
+      `;
     }
 
     function renderPlatforms() {
@@ -1330,6 +1434,7 @@
       renderKPIs();
       renderJobList();
       renderKanban();
+      renderFollowUps();
       renderPlatforms();
       renderPrep();
       renderSettings();
@@ -1432,6 +1537,18 @@
           openModal('modalNote');
         }
       }
+      const followUpBtn = e.target.closest('.btn-followup');
+      if (followUpBtn) {
+        const id = followUpBtn.dataset.followupId;
+        const job = jobs.find(item => item.id === id);
+        if (job) {
+          editingFollowUpJobId = id;
+          document.getElementById('followUpJobLabel').textContent = `${job.company} · ${job.title}`;
+          document.getElementById('followUpDateInput').value =
+            window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(job.followUpDate) ? job.followUpDate : '';
+          openModal('modalFollowUp');
+        }
+      }
       const closeBtn = e.target.closest('[data-close]');
       if (closeBtn) closeModal(closeBtn.dataset.close);
     });
@@ -1487,6 +1604,31 @@
         showToast('Not kaydedildi.', 'success');
       }
       closeModal('modalNote');
+    });
+
+    document.getElementById('btnSaveFollowUp').addEventListener('click', () => {
+      const job = jobs.find(item => item.id === editingFollowUpJobId);
+      if (!job) return;
+      const value = document.getElementById('followUpDateInput').value;
+      if (value && (!window.FollowUpTracker || !window.FollowUpTracker.isValidDateOnly(value))) {
+        showToast('Geçerli bir takip tarihi seçin.', 'error');
+        return;
+      }
+      job.followUpDate = value;
+      saveState();
+      renderAll();
+      closeModal('modalFollowUp');
+      showToast(value ? 'Başvuru takip tarihi kaydedildi.' : 'Takip tarihi temizlendi.', 'success');
+    });
+
+    document.getElementById('btnClearFollowUp').addEventListener('click', () => {
+      const job = jobs.find(item => item.id === editingFollowUpJobId);
+      if (!job) return;
+      job.followUpDate = '';
+      saveState();
+      renderAll();
+      closeModal('modalFollowUp');
+      showToast('Takip tarihi kaldırıldı.', 'success');
     });
 
     document.getElementById('btnSaveConfig').addEventListener('click', () => {
@@ -2157,7 +2299,7 @@
     }
 
     function exportJobsCsv() {
-      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'Tarih', 'Link', 'Not'];
+      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'İlan Tarihi', 'Takip Tarihi', 'Link', 'Not'];
       const rows = jobs.map(j => [
         j.company,
         j.title,
@@ -2166,6 +2308,7 @@
         computeScore(j),
         (STATUS_META[j.status] || STATUS_META.yeni).label,
         j.date || '',
+        j.followUpDate || '',
         j.url,
         j.notes || ''
       ]);
@@ -2181,33 +2324,51 @@
     }
 
     function downloadJobIcs(job) {
-      const tomorrow = new Date(Date.now() + 86400000);
       const pad = n => String(n).padStart(2, '0');
-      const d = `${tomorrow.getFullYear()}${pad(tomorrow.getMonth() + 1)}${pad(tomorrow.getDate())}`;
-      const desc = `Pozisyon: ${job.title}\nŞirket: ${job.company}\nLink: ${job.url}`;
+      const fallback = new Date();
+      fallback.setDate(fallback.getDate() + 1);
+      const selectedDate = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(job.followUpDate)
+        ? job.followUpDate
+        : getLocalDateOnly(fallback);
+      const [year, month, day] = selectedDate.split('-').map(Number);
+      const startDate = new Date(year, month - 1, day);
+      const endDate = new Date(year, month - 1, day + 1);
+      const compactDate = date => `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+      const escapeIcsText = value => String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const description = escapeIcsText(`Pozisyon: ${job.title}\nŞirket: ${job.company}\nLink: ${safeHttpUrl(job.url)}`);
+      const uid = encodeURIComponent(String(job.id || 'job')) + '@is-bulucu';
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//Is Bulucu Radari//TR',
+        'CALSCALE:GREGORIAN',
         'BEGIN:VEVENT',
-        `UID:${job.id}@is-bulucu`,
-        `DTSTAMP:${d}T070000Z`,
-        `DTSTART:${d}T070000Z`,
-        `DTEND:${d}T073000Z`,
-        `SUMMARY:İş Başvuru Takibi: ${job.company} - ${job.title}`,
-        `DESCRIPTION:${desc}`,
-        `URL:${job.url}`,
+        `UID:${uid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${compactDate(startDate)}`,
+        `DTEND;VALUE=DATE:${compactDate(endDate)}`,
+        `SUMMARY:${escapeIcsText(`İş Başvuru Takibi: ${job.company} - ${job.title}`)}`,
+        `DESCRIPTION:${description}`,
+        `URL:${safeHttpUrl(job.url)}`,
         'END:VEVENT',
-        'END:VCALENDAR'
+        'END:VCALENDAR',
+        ''
       ].join('\r\n');
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hatirlatici-${job.id}.ics`;
+      a.download = `hatirlatici-${String(job.id || 'ilan').replace(/[^a-zA-Z0-9_-]/g, '-')}.ics`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-      showToast(`"${job.company}" için takvim hatırlatıcısı indirildi.`, 'success');
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`"${job.company}" için ${formatFollowUpDate(selectedDate)} tarihli takvim hatırlatıcısı indirildi.`, 'success');
     }
 
     document.getElementById('btnExportCsv').addEventListener('click', exportJobsCsv);
