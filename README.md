@@ -8,7 +8,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
 - **Remote ilanlar:** Remotive yazılım ilanları API üzerinden alınır.
 - **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
-- **Tekrar kontrolü:** SQLite veritabanı aynı ilanların tekrar eklenmesini engeller.
+- **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
 - **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
 - **Kayıtlı aramalar:** Şirket, pozisyon/anahtar kelime, şehir ve beceri kriterlerini tarayıcıda saklar; yeni eşleşmeler için uygulama içi bildirim oluşturur. Tarayıcı bildirimi isteğe bağlı ve izin kontrollüdür.
@@ -79,6 +79,18 @@ python main.py verify --limit 25 --timeout 8
 - İlanlar yeniden taramada kaynakta tekrar görülürse önceki kapanma şüphesi sıfırlanır ve kayıt yeniden kontrol kuyruğuna alınır.
 
 Kontrol, yalnızca HTTP/HTTPS ve herkese açık adreslere yönelir; yerel/özel ağ adresleri ve desteklenmeyen portlar reddedilir. GET yedeği gerekiyorsa yanıt gövdesi akış olarak açılır ve indirilmez.
+
+## Farklı kaynaklardaki mükerrer ilanlar
+
+Tarama sırasında aynı pozisyon birden fazla kariyer sayfasında veya iş platformunda bulunduğunda sistem, gereksiz tekrar kayıtlarını azaltmak için temkinli bir eşleştirme uygular:
+
+- Şirket adı (yaygın şirket türü ekleri normalize edilir), pozisyon başlığı ve konum aynı olmalıdır.
+- Açıklamalar da yüksek oranda benzemelidir. Açıklama eksikse veya farklıysa ilanlar otomatik birleştirilmez.
+- Eşleşen kayıt tek ilan olarak tutulur; her kaynağın URL'si ve ilk/son görülme zamanı ayrı saklanır. İlan kartında alternatif kaynak bağlantıları gösterilir.
+- SQLite veritabanı eski sürümlerden otomatik olarak güncellenir ve mevcut ilanların ana kaynak bağlantısı geriye dönük kaydedilir.
+- Bu kontrol yeni taramalarda uygulanır; eski veritabanındaki farklı kayıtlar otomatik olarak silinmez veya topluca birleştirilmez.
+
+Amaç, aynı başlıkla açılmış farklı şehir veya farklı gereksinimli pozisyonları kaybetmemektir. Bu nedenle sistem yüksek doğruluk için daha katı eşleşmeyi tercih eder; benzer ama aynı olduğu kanıtlanmayan ilanları ayrı bırakır.
 
 ## Kayıtlı aramalar ve yeni eşleşmeler
 
