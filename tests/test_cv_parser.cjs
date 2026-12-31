@@ -37,6 +37,13 @@ test("distinguishes Java from JavaScript and detects C++, C# and .NET", () => {
   ]);
 });
 
+test("recognises Turkish computer vision terminology", () => {
+  assert.deepEqual(
+    CvParser.extractSkills("Bilgisayarlı görü ve görüntü işleme"),
+    ["Computer Vision"]
+  );
+});
+
 test("returns no skills for empty or unrelated CV text", () => {
   assert.deepEqual(CvParser.extractSkills(""), []);
   assert.deepEqual(CvParser.extractSkills("İletişim ve kişisel bilgiler"), []);
