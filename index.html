@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İş Bulucu Radarı — Kariyer & Başvuru Paneli</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background: transparent;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .card-hover {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.18);
+      border-color: #cbd5e1;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim { animation: slideUp 0.2s ease-out; }
+    /* Clean scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Başlık -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">İş Bulucu Radarı</h1>
+          <p class="text-xs text-slate-400">Savunma Sanayi · Büyük Şirketler · Platform Takibi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnFetchRemote" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Canlı Remote Tara</span>
+        </button>
+        <button id="btnAddJob" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>İlan Ekle</span>
+        </button>
+        <button id="btnEmailPreview" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 transition cursor-pointer">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">E-posta Önizle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasyon Sekmeleri -->
+    <div class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2">
+        <button data-tab="radar" class="nav-tab tab-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          İlan Radarı
+        </button>
+        <button data-tab="kanban" class="nav-tab tab-inactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="kanban" class="w-4 h-4"></i>
+          Başvuru Takibi
+        </button>
+        <button data-tab="platforms" class="nav-tab tab-inactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          Platform Arama
+        </button>
+        <button data-tab="prep" class="nav-tab tab-inactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+          Mülakat Hazırlık
+        </button>
+        <button data-tab="settings" class="nav-tab tab-inactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          Ayarlar &amp; GitHub
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- Özet KPI Kartları -->
+    <section id="kpiBar" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></section>
+
+    <!-- SEKME 1: İLAN RADARI -->
+    <section id="tab-radar" class="tab-panel">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="text" placeholder="Pozisyon, şirket veya şehir ara..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+          </div>
+          <select id="filterCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="">Tüm Kaynaklar</option>
+            <option value="savunma">Savunma &amp; Büyük Şirketler</option>
+            <option value="remote">Remote API</option>
+            <option value="kullanici">Manuel Eklenen</option>
+          </select>
+          <select id="filterStatus" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="">Tüm Durumlar</option>
+            <option value="yeni">Yeni</option>
+            <option value="incelendi">İncelendi</option>
+            <option value="kaydedildi">Kaydedildi</option>
+            <option value="basvuruldu">Başvuruldu</option>
+            <option value="mulakat">Mülakat</option>
+            <option value="red">Red</option>
+          </select>
+          <select id="filterSort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="score">Skora Göre (Yüksek)</option>
+            <option value="date">Tarihe Göre (Yeni)</option>
+            <option value="company">Şirkete Göre (A-Z)</option>
+          </select>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-1.5" id="quickChips">
+          <button type="button" data-chip="all" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer">Tümü</button>
+          <button type="button" data-chip="high" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Yüksek Eşleşme (60+)</button>
+          <button type="button" data-chip="savunma" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Savunma Sanayi</button>
+          <button type="button" data-chip="staj" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Staj</button>
+          <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
+          <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="radarCount" class="font-medium text-slate-700"></span>
+            <span>·</span>
+            <span>Veriler: doğrulanmış resmi kariyer sayfaları (Baykar, ROKETSAN, ASELSAN, HAVELSAN) ve isteğe bağlı canlı Remotive API.</span>
+          </div>
+          <span id="lastRemoteSync" class="text-emerald-700 font-medium"></span>
+        </div>
+      </div>
+
+      <div id="remoteErrorBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2"></div>
+
+      <div id="jobList" class="grid grid-cols-1 gap-3"></div>
+    </section>
+
+    <!-- SEKME 2: BAŞVURU TAKİBİ (KANBAN) -->
+    <section id="tab-kanban" class="tab-panel hidden">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm text-slate-600">İlan durumlarını değiştirerek başvurularınızı aşama aşama takip edin. Tüm değişiklikler tarayıcınızda saklanır.</p>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          CSV (Excel) İndir
+        </button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Duruma Göre İlan Dağılımı</h3>
+          <div class="relative h-60"><canvas id="chartStatus"></canvas></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Şirkete Göre İlan Sayısı</h3>
+          <div class="relative h-60"><canvas id="chartCompany"></canvas></div>
+        </div>
+      </div>
+      <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- SEKME 3: PLATFORM ARAMA MERKEZİ -->
+    <section id="tab-platforms" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-xl p-5 mb-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Tek Tıkla Tüm Platformlarda Ara &amp; Başvur</h2>
+        <p class="text-sm text-slate-600 mb-4">Anahtar kelime ve şehir girerek LinkedIn, Kariyer.net, Indeed, Youthall ve savunma sanayi resmi portallarında güncel ilanları doğrudan açın.</p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="platformKeyword" type="text" value="yazılım mühendisi" placeholder="Örn: yazılım mühendisi, gömülü, python, staj..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          <input id="platformLocation" type="text" value="Türkiye" placeholder="Şehir / Ülke" class="sm:w-48 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+        </div>
+      </div>
+      <div id="platformGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- SEKME 4: MÜLAKAT HAZIRLIK & KARŞILAŞTIRMA -->
+    <section id="tab-prep" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Mülakat Hazırlık Listesi</h2>
+              <p class="text-xs text-slate-500">Başvuru ve teknik mülakat adımlarınızı takip edin</p>
+            </div>
+            <span id="prepProgressText" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+            <div id="prepProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <form id="formAddPrep" class="flex gap-2 mb-4">
+            <input id="inputPrepText" required placeholder="Yeni hazırlık maddesi ekle..." class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+            <select id="selectPrepCat" class="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="Genel">Genel</option>
+              <option value="Teknik">Teknik</option>
+              <option value="Savunma">Savunma</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Ekle</button>
+          </form>
+          <div id="prepList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Öncelikli Şirket Karşılaştırması</h2>
+          <p class="text-xs text-slate-500 mb-3">Kaydettiğiniz, başvurduğunuz veya en yüksek skorlu ilk 8 ilan</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 font-semibold">Şirket / Pozisyon</th>
+                  <th class="py-2 px-2 font-semibold">Konum</th>
+                  <th class="py-2 px-2 font-semibold text-right">Skor</th>
+                  <th class="py-2 pl-2 font-semibold">Durum</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: AYARLAR & GITHUB -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Eşleşme Ayarları -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Eşleşme &amp; Skorlama Kriterleri</h2>
+          <p class="text-xs text-slate-500 mb-4">Virgülle ayırarak düzenleyin. Kaydettiğinizde tüm ilan skorları anında yeniden hesaplanır.</p>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Aranan Anahtar Kelimeler</label>
+              <textarea id="cfgKeywords" rows="3" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hariç Tutulan Kelimeler</label>
+              <input id="cfgExcludes" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tercih Edilen Şehirler / Çalışma Şekli</label>
+              <input id="cfgLocations" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnSaveConfig" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                Kriterleri Kaydet &amp; Skorla
+              </button>
+              <button id="btnExportJson" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                JSON Dışa Aktar
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                JSON İçe Aktar
+                <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub & config.yaml -->
+        <div class="space-y-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">GitHub Deposu &amp; Otomasyon Durumu</h2>
+                <p class="text-xs text-slate-500">Günde 3 kez (TSİ 09:00, 15:00, 21:00) tarama planı</p>
+              </div>
+              <a href="https://github.com/halukcansarioz/is-bulucu" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shrink-0">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Repoyu Aç
+              </a>
+            </div>
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+              <p><strong>Son Actions durumu:</strong> GitHub hesabınızda faturalandırma / harcama limiti uyarısı nedeniyle Private repo iş akışı başlatılamadı.</p>
+              <p>Private repoda devam etmek için <em>Settings → Billing &amp; plans</em> kontrol edilmeli; aksi halde yerel tarama veya Public repo seçeneği kullanılabilir.</p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">Not: Bu web önizlemesi doğrudan özel sunucunuza/yerel makinenize bağlanamaz; kayıtlarınızı JSON olarak dışa aktarıp GitHub deponuzla senkronize edebilirsiniz.</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Aday Profili (Ön Yazı Şablonu İçin)</h3>
+            <p class="text-[11px] text-slate-500 mb-3">İlan kartındaki "Ön Yazı" butonuna bastığınızda bu bilgiler otomatik doldurulur.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="profName" type="text" placeholder="Ad Soyad" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+              <input id="profEmail" type="email" placeholder="E-posta" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+              <input id="profEdu" type="text" placeholder="Üniversite / Bölüm" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+              <input id="profPhone" type="text" placeholder="Telefon" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <textarea id="profSkills" rows="2" placeholder="Öne çıkan yetenekler (Örn: Python, C++, REST API, Docker, gömülü sistemler)" class="w-full mt-2.5 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"></textarea>
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <button id="btnSaveProfile" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Profili Kaydet</button>
+              <button id="btnResetDemo" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Varsayılan Listeye Dön</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-900">Hazır <code>config.yaml</code> Çıktısı</h3>
+              <button id="btnCopyYaml" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Kopyala
+              </button>
+            </div>
+            <pre id="yamlPreview" class="bg-slate-950 text-emerald-300 text-[11px] p-3 rounded-lg overflow-x-auto max-h-56 leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: İlan Ekle -->
+  <div id="modalAddJob" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Yeni İlan / Başvuru Ekle</h3>
+        <button data-close="modalAddJob" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="formAddJob" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pozisyon Başlığı *</label>
+          <input name="title" required placeholder="Örn: Backend Yazılım Mühendisi" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Şirket *</label>
+            <input name="company" required placeholder="Örn: ASELSAN" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Konum</label>
+            <input name="location" value="Türkiye" placeholder="Kocaeli / Gebze / Remote" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select name="category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value="savunma">Savunma &amp; Büyük Şirketler</option>
+              <option value="remote">Remote</option>
+              <option value="kullanici" selected>Manuel Eklenen</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Durum</label>
+            <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value="yeni">Yeni</option>
+              <option value="kaydedildi">Kaydedildi</option>
+              <option value="basvuruldu">Başvuruldu</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Başvuru Linki (URL) *</label>
+          <input name="url" type="url" required placeholder="https://..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Not / Özet</label>
+          <textarea name="summary" rows="2" placeholder="İlan detayları veya kendi notunuz..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalAddJob" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">İptal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Not Düzenle -->
+  <div id="modalNote" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="noteModalTitle">Başvuru Notu</h3>
+        <button data-close="modalNote" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="noteInput" rows="4" placeholder="Başvuru tarihi, maaş beklentisi, mülakat notları..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close="modalNote" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Kapat</button>
+          <button id="btnSaveNote" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Notu Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: E-posta Önizleme -->
+  <div id="modalEmail" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-sm">Günlük E-posta Özeti Önizlemesi</h3>
+          <p class="text-[11px] text-slate-400">TSİ 09:00, 15:00 ve 21:00 taramalarında gelen HTML şablonu</p>
+        </div>
+        <button data-close="modalEmail" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="emailPreviewBody" class="p-5 overflow-y-auto bg-slate-100 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Ön Yazı Oluşturucu -->
+  <div id="modalCover" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm" id="coverTitle">Ön Yazı Oluşturucu</h3>
+          <p class="text-[11px] text-slate-400">İlana ve profilinize göre otomatik hazırlanır</p>
+        </div>
+        <button data-close="modalCover" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-center gap-2">
+          <button id="btnCoverTr" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer">Türkçe</button>
+          <button id="btnCoverEn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">English</button>
+        </div>
+        <textarea id="coverText" rows="11" class="w-full px-3 py-2.5 text-xs leading-relaxed border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close="modalCover" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Kapat</button>
+          <button id="btnCopyCover" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Ön Yazıyı Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Silme Onayı -->
+  <div id="modalDelete" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5">
+        <h3 class="font-bold text-sm text-slate-900 mb-1">İlanı kaldır</h3>
+        <p id="deleteMsg" class="text-xs text-slate-600 mb-4">Bu ilanı listeden kaldırmak istediğinize emin misiniz?</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close="modalDelete" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Vazgeç</button>
+          <button id="btnConfirmDelete" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Kaldır</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const STORAGE_KEY_JOBS = 'is_bulucu_jobs_v1';
+    const STORAGE_KEY_CFG = 'is_bulucu_cfg_v1';
+    const STORAGE_KEY_PROFILE = 'is_bulucu_profile_v1';
+    const STORAGE_KEY_PREP = 'is_bulucu_prep_v1';
+    const DEFAULT_PREP = [
+      { id: 'p1', text: 'Güncel Türkçe ve İngilizce CV PDF dosyasını hazırla', cat: 'Genel', done: false },
+      { id: 'p2', text: 'GitHub profilini ve öne çıkan 2-3 projeyi düzenle', cat: 'Teknik', done: false },
+      { id: 'p3', text: 'Hedef pozisyona uygun veri yapıları, SQL ve sistem tasarımı tekrarı yap', cat: 'Teknik', done: false },
+      { id: 'p4', text: 'ASELSAN, HAVELSAN, TUSAŞ, ROKETSAN ve Baykar projelerini incele', cat: 'Savunma', done: false },
+      { id: 'p5', text: 'Güvenlik soruşturması / mezuniyet ve transkript belgelerini hazır tut', cat: 'Savunma', done: false },
+      { id: 'p6', text: 'STAR tekniği ile 3 güçlü proje/takım çalışması hikâyesi hazırla', cat: 'Genel', done: false }
+    ];
+    const DEFAULT_PROFILE = { name: '', email: '', phone: '', edu: '', skills: 'Python, yazılım geliştirme, problem çözme ve takım çalışması' };
+
+    const DEFAULT_CONFIG = {
+      keywords: ['yazılım', 'software', 'python', 'backend', 'frontend', 'full stack', 'gömülü', 'embedded', 'yapay zeka', 'ai', 'mühendis', 'engineer', 'devops', 'veri', 'data', 'staj'],
+      excludes: ['şoför', 'temizlik', 'aşçı', 'kurye'],
+      locations: ['Kocaeli', 'Gebze', 'İstanbul', 'Ankara', 'Uzaktan', 'Remote', 'Hibrit']
+    };
+
+    // Doğrulanmış resmi kariyer kaynaklarından alınan başlangıç kayıtları
+    const INITIAL_JOBS = [
+      {
+        id: 'baykar-ai',
+        title: 'Yapay Zeka ve Algoritma Geliştirme Mühendisi',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'Computer Vision, görüntü işleme, Machine Learning, Deep Learning, Python ve C++.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-embedded',
+        title: 'Gömülü Yazılım Geliştirme Mühendisi',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'Bilgisayar, Elektrik, Elektronik ve Haberleşme mühendisliği alanlarında gömülü sistem geliştirme.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-fullstack',
+        title: 'Full Stack Yazılım Mühendisi',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'Harita tabanlı web ve mobil uygulamalar geliştirme, sunucu yönetimi ve bulut teknolojileri.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-devops',
+        title: 'DevOps / Sistem Güvenilirliği Mühendisi (SRE)',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'Baykar açık pozisyonlar sayfasındaki SRE / DevOps ilanı.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-backend',
+        title: 'Arka Uç Yazılım Uzmanı',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'Baykar resmi açık pozisyonlar portalında listelenen arka uç geliştirme ilanı.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-oop',
+        title: 'Nesne Tabanlı Yazılım Mühendisi',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'İnsan Makine Etkileşimli Yazılım Teknolojileri birimi.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'baykar-staj-backend',
+        title: '2027 Yaz Dönemi Staj | NSosyal Arka Uç Yazılım Geliştirme',
+        company: 'Baykar',
+        source: 'Baykar Kariyer',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://kariyer.baykartech.com/tr/open-positions/',
+        date: '2026-12-30',
+        summary: 'NSosyal Yazılım Geliştirme birimi 2027 yaz dönemi staj programı.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'roketsan-mekanik-uretim',
+        title: 'Mekanik Üretim Mühendisi',
+        company: 'ROKETSAN',
+        source: 'ROKETSAN Kariyer',
+        category: 'savunma',
+        location: 'Ankara',
+        url: 'https://kariyer.roketsan.com.tr/jobs',
+        date: '2026-12-30',
+        summary: 'ROKETSAN resmi kariyer sayfasında 30.12.2026 yayın tarihli ilan.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'roketsan-bakim-ist',
+        title: 'Bakım Onarım Mühendisi',
+        company: 'ROKETSAN',
+        source: 'ROKETSAN Kariyer',
+        category: 'savunma',
+        location: 'İstanbul',
+        url: 'https://kariyer.roketsan.com.tr/jobs',
+        date: '2026-12-04',
+        summary: 'ROKETSAN resmi kariyer sayfasında 04.12.2026 yayın tarihli ilan.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'roketsan-imalat',
+        title: 'İmalat ve Üretim Teknolojileri Mühendisi',
+        company: 'ROKETSAN',
+        source: 'ROKETSAN Kariyer',
+        category: 'savunma',
+        location: 'Ankara',
+        url: 'https://kariyer.roketsan.com.tr/jobs',
+        date: '2026-11-25',
+        summary: 'ROKETSAN resmi kariyer sayfasında 25.11.2026 yayın tarihli ilan.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'roketsan-proses',
+        title: 'Proses Güvenliği Mühendisi',
+        company: 'ROKETSAN',
+        source: 'ROKETSAN Kariyer',
+        category: 'savunma',
+        location: 'Ankara',
+        url: 'https://kariyer.roketsan.com.tr/jobs',
+        date: '2026-11-18',
+        summary: 'ROKETSAN resmi kariyer sayfasında 18.11.2026 yayın tarihli ilan.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'aselsan-portal',
+        title: 'ASELSAN Kariyer & Açık Pozisyonlar Portalı',
+        company: 'ASELSAN',
+        source: 'ASELSAN Resmi',
+        category: 'savunma',
+        location: 'Ankara / İstanbul / Türkiye',
+        url: 'https://www.aselsan.com/tr/kariyer',
+        date: '2026-12-31',
+        summary: 'ASELSAN kariyer fırsatları, staj programları ve doğrudan iş başvurusu.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'aselsannet-portal',
+        title: 'ASELSANNet Kariyer Kapısı',
+        company: 'ASELSANNet',
+        source: 'ASELSANNet Resmi',
+        category: 'savunma',
+        location: 'Türkiye (32 İl)',
+        url: 'https://kariyerportal.aselsannet.com.tr/',
+        date: '2026-12-31',
+        summary: 'ASELSANNet proje ve bayi personeli başvuru portalı.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'havelsan-portal',
+        title: 'HAVELSAN Alım Süreci & Açık Pozisyonlar',
+        company: 'HAVELSAN',
+        source: 'HAVELSAN Resmi',
+        category: 'savunma',
+        location: 'Ankara / İstanbul / Türkiye',
+        url: 'https://www.havelsan.com/tr/alim-sureci',
+        date: '2026-12-31',
+        summary: 'HAVELSAN işe alım süreci ve güncel ilan bağlantıları.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'havelsan-kariyer',
+        title: 'HAVELSAN Firma Profili & İlanları',
+        company: 'HAVELSAN',
+        source: 'Kariyer.net',
+        category: 'savunma',
+        location: 'Türkiye',
+        url: 'https://www.kariyer.net/firma-profil/havelsan-1148-1612',
+        date: '2026-12-31',
+        summary: 'Kariyer.net üzerindeki resmi HAVELSAN iş ve staj ilanları sayfası.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'tusas-portal',
+        title: 'TUSAŞ Açık Pozisyonlar & Havacılık İlanları',
+        company: 'TUSAŞ',
+        source: 'TUSAŞ Resmi',
+        category: 'savunma',
+        location: 'Ankara / İstanbul / Türkiye',
+        url: 'https://kariyer.tusas.com/acik-pozisyonlarimiz',
+        date: '2026-12-31',
+        summary: 'Türk Havacılık ve Uzay Sanayii resmi açık pozisyonlar ve yurt içi işe alım portalı.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'fnss-portal',
+        title: 'FNSS Başvuru Süreci & Açık Pozisyonlar',
+        company: 'FNSS',
+        source: 'FNSS Resmi',
+        category: 'savunma',
+        location: 'Ankara / Türkiye',
+        url: 'https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz',
+        date: '2026-12-31',
+        summary: 'FNSS savunma sistemleri resmi kariyer ve başvuru süreci sayfası.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'ford-otosan-portal',
+        title: 'Ford Otosan İş İlanları (Kocaeli & Türkiye)',
+        company: 'Ford Otosan',
+        source: 'Kariyer.net',
+        category: 'savunma',
+        location: 'Kocaeli / İstanbul / Eskişehir',
+        url: 'https://www.kariyer.net/firma-profil/ford-otosan-1003-33',
+        date: '2026-12-31',
+        summary: 'Ford Otosan Kocaeli fabrikaları dahil resmi mühendislik, üretim ve staj ilanları.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'togg-portal',
+        title: 'Togg İş & Staj İlanları',
+        company: 'Togg',
+        source: 'Kariyer.net',
+        category: 'savunma',
+        location: 'Bursa / Gebze / İstanbul',
+        url: 'https://www.kariyer.net/firma-profil/togg-201193-230593',
+        date: '2026-12-31',
+        summary: 'Togg teknoloji ve üretim ekosistemi açık pozisyonlar ve staj fırsatları.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'trendyol-portal',
+        title: 'Trendyol Careers — Açık Pozisyonlar',
+        company: 'Trendyol',
+        source: 'Trendyol Resmi',
+        category: 'savunma',
+        location: 'İstanbul / Kocaeli (Çayırova) / Hibrit',
+        url: 'https://careers.trendyol.com/join-us',
+        date: '2026-12-31',
+        summary: 'Trendyol yazılım, veri, ürün ve operasyon ekipleri resmi kariyer sayfası.',
+        status: 'yeni',
+        notes: ''
+      },
+      {
+        id: 'hepsiburada-portal',
+        title: 'Hepsiburada İş & Staj İlanları',
+        company: 'Hepsiburada',
+        source: 'Kariyer.net',
+        category: 'savunma',
+        location: 'İstanbul / Türkiye',
+        url: 'https://www.kariyer.net/firma-profil/hepsiburada-65911-40619',
+        date: '2026-12-31',
+        summary: 'Hepsiburada teknoloji ve e-ticaret açık pozisyonları.',
+        status: 'yeni',
+        notes: ''
+      }
+    ];
+
+    const PLATFORMS = [
+      {
+        name: 'LinkedIn İş İlanları',
+        desc: 'Küresel ve Türkiye geneli tüm pozisyonlar, ağ bağlantılı başvurular.',
+        tag: 'Platform',
+        buildUrl: (kw, loc) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc || 'Türkiye')}`
+      },
+      {
+        name: 'Kariyer.net',
+        desc: 'Türkiye’nin en yaygın kurumsal iş ve staj ilanı platformu.',
+        tag: 'Platform',
+        buildUrl: (kw) => `https://www.kariyer.net/is-ilanlari?kw=${encodeURIComponent(kw)}`
+      },
+      {
+        name: 'Indeed Türkiye',
+        desc: 'Birden fazla şirket sitesini bir araya getiren arama motoru.',
+        tag: 'Platform',
+        buildUrl: (kw, loc) => `https://tr.indeed.com/jobs?q=${encodeURIComponent(kw)}&l=${encodeURIComponent(loc || 'Türkiye')}`
+      },
+      {
+        name: 'Youthall',
+        desc: 'Genç yetenek programları, yeni mezun ve staj fırsatları.',
+        tag: 'Platform',
+        buildUrl: (kw) => `https://www.youthall.com/tr/jobs/?q=${encodeURIComponent(kw)}`
+      },
+      {
+        name: 'ASELSAN Kariyer',
+        desc: 'Resmi kariyer fırsatları, mühendislik ve staj başvuruları.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://www.aselsan.com/tr/kariyer'
+      },
+      {
+        name: 'HAVELSAN Alım Süreci',
+        desc: 'HAVELSAN resmi işe alım sayfası ve açık pozisyon duyuruları.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://www.havelsan.com/tr/alim-sureci'
+      },
+      {
+        name: 'ROKETSAN Kariyer',
+        desc: 'Ankara, İstanbul ve diğer illerdeki açık mühendislik ve teknik ilanlar.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://kariyer.roketsan.com.tr/jobs'
+      },
+      {
+        name: 'Baykar Kariyer',
+        desc: 'Yapay zeka, gömülü yazılım, Full Stack, SRE ve staj pozisyonları.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://kariyer.baykartech.com/tr/open-positions/'
+      },
+      {
+        name: 'Savunma Kariyer (HAVELSAN)',
+        desc: 'Cumhurbaşkanlığı Savunma Sanayii Başkanlığı himayesindeki portal.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://savunmakariyer.com/firmalar/havelsan'
+      },
+      {
+        name: 'TUSAŞ Kariyer',
+        desc: 'Türk Havacılık ve Uzay Sanayii resmi açık pozisyonları.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://kariyer.tusas.com/acik-pozisyonlarimiz'
+      },
+      {
+        name: 'FNSS Kariyer',
+        desc: 'FNSS savunma sistemleri resmi kariyer ve başvuru süreci.',
+        tag: 'Savunma',
+        buildUrl: () => 'https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz'
+      },
+      {
+        name: 'Ford Otosan (Kariyer.net)',
+        desc: 'Kocaeli fabrikaları dahil mühendislik, üretim ve staj ilanları.',
+        tag: 'Otomotiv',
+        buildUrl: () => 'https://www.kariyer.net/firma-profil/ford-otosan-1003-33'
+      },
+      {
+        name: 'Togg (Kariyer.net)',
+        desc: 'Bursa, Gebze ve İstanbul açık pozisyonları ve staj programları.',
+        tag: 'Otomotiv',
+        buildUrl: () => 'https://www.kariyer.net/firma-profil/togg-201193-230593'
+      },
+      {
+        name: 'Trendyol Careers',
+        desc: 'Yazılım, veri, ürün ve operasyon ekipleri resmi kariyer portalı.',
+        tag: 'Teknoloji',
+        buildUrl: () => 'https://careers.trendyol.com/join-us'
+      },
+      {
+        name: 'Hepsiburada (Kariyer.net)',
+        desc: 'Teknoloji, ürün ve e-ticaret açık pozisyonları.',
+        tag: 'Teknoloji',
+        buildUrl: () => 'https://www.kariyer.net/firma-profil/hepsiburada-65911-40619'
+      }
+    ];
+
+    const STATUS_META = {
+      yeni: { label: 'Yeni', bg: 'bg-sky-50 text-sky-700 border-sky-200' },
+      incelendi: { label: 'İncelendi', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      kaydedildi: { label: 'Kaydedildi', bg: 'bg-amber-50 text-amber-800 border-amber-200' },
+      basvuruldu: { label: 'Başvuruldu', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      mulakat: { label: 'Mülakat', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
+      red: { label: 'Red', bg: 'bg-rose-50 text-rose-700 border-rose-200' }
+    };
+
+    let jobs = loadState(STORAGE_KEY_JOBS, INITIAL_JOBS);
+    let config = loadState(STORAGE_KEY_CFG, DEFAULT_CONFIG);
+    let profile = loadState(STORAGE_KEY_PROFILE, DEFAULT_PROFILE);
+    let prepItems = loadState(STORAGE_KEY_PREP, DEFAULT_PREP);
+    let activeChip = 'all';
+    let editingNoteJobId = null;
+    let deletingJobId = null;
+    let coverJobId = null;
+    let coverLang = 'tr';
+    let statusChart = null;
+    let companyChart = null;
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return structuredClone(fallback);
+        const parsed = JSON.parse(raw);
+        return parsed || structuredClone(fallback);
+      } catch (_) {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_JOBS, JSON.stringify(jobs));
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
+        localStorage.setItem(STORAGE_KEY_PREP, JSON.stringify(prepItems));
+      } catch (_) {
+        // Depolama kullanılamazsa bellek içi devam et
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function computeScore(job) {
+      const titleLow = (job.title || '').toLowerCase();
+      const text = `${job.title} ${job.company} ${job.summary} ${job.location}`.toLowerCase();
+      if ((config.excludes || []).some(ex => ex && text.includes(ex.toLowerCase()))) return 0;
+
+      let score = 0;
+      let matched = 0;
+      for (const kw of (config.keywords || [])) {
+        const k = kw.trim().toLowerCase();
+        if (!k) continue;
+        if (titleLow.includes(k)) { score += 20; matched++; }
+        else if (text.includes(k)) { score += 8; matched++; }
+      }
+      if ((config.locations || []).some(loc => loc && text.includes(loc.toLowerCase()))) {
+        score += 15;
+      }
+      if (job.category === 'savunma') score += 25;
+      if (matched >= 2) score += 10;
+      return Math.min(score, 100);
+    }
+
+    function showToast(message, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-700 text-white'
+        : type === 'error'
+          ? 'bg-rose-700 text-white'
+          : 'bg-slate-900 text-white';
+      el.className = `toast-anim px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 ${colors}`;
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    function renderKPIs() {
+      const total = jobs.length;
+      const defense = jobs.filter(j => j.category === 'savunma').length;
+      const applied = jobs.filter(j => j.status === 'basvuruldu' || j.status === 'mulakat').length;
+      const highMatch = jobs.filter(j => computeScore(j) >= 60).length;
+
+      const cards = [
+        { label: 'Toplam İlan', value: total, icon: 'briefcase', tone: 'text-slate-900 bg-slate-100' },
+        { label: 'Savunma & Büyük Şirket', value: defense, icon: 'shield-check', tone: 'text-emerald-700 bg-emerald-50' },
+        { label: 'Yüksek Eşleşme (60+)', value: highMatch, icon: 'sparkles', tone: 'text-indigo-700 bg-indigo-50' },
+        { label: 'Başvuruldu / Mülakat', value: applied, icon: 'send', tone: 'text-sky-700 bg-sky-50' }
+      ];
+
+      document.getElementById('kpiBar').innerHTML = cards.map(c => `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-xs">
+          <div>
+            <p class="text-xs text-slate-500 font-medium">${c.label}</p>
+            <p class="text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">${c.value}</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center ${c.tone}">
+            <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getFilteredJobs() {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const st = document.getElementById('filterStatus').value;
+      const sort = document.getElementById('filterSort').value;
+
+      let list = jobs.map(j => ({ ...j, _score: computeScore(j) }));
+      if (q) {
+        list = list.filter(j => `${j.title} ${j.company} ${j.location} ${j.summary}`.toLowerCase().includes(q));
+      }
+      if (cat) list = list.filter(j => j.category === cat);
+      if (st) list = list.filter(j => j.status === st);
+      if (activeChip === 'high') list = list.filter(j => j._score >= 60);
+      else if (activeChip === 'savunma') list = list.filter(j => j.category === 'savunma');
+      else if (activeChip === 'staj') list = list.filter(j => `${j.title} ${j.summary}`.toLowerCase().includes('staj'));
+      else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
+      else if (activeChip === 'unapplied') list = list.filter(j => j.status !== 'basvuruldu' && j.status !== 'mulakat' && j.status !== 'red');
+
+      if (sort === 'score') list.sort((a, b) => b._score - a._score);
+      else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
+      return list;
+    }
+
+    function scoreBadgeClass(score) {
+      if (score >= 70) return 'bg-emerald-600 text-white';
+      if (score >= 45) return 'bg-blue-600 text-white';
+      if (score >= 25) return 'bg-slate-600 text-white';
+      return 'bg-slate-200 text-slate-600';
+    }
+
+    function renderJobList() {
+      const filtered = getFilteredJobs();
+      document.getElementById('radarCount').textContent = `${filtered.length} ilan gösteriliyor`;
+      const container = document.getElementById('jobList');
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center">
+            <p class="text-sm font-semibold text-slate-700">Filtreye uyan ilan bulunamadı</p>
+            <p class="text-xs text-slate-500 mt-1">Arama terimini temizleyin veya yeni bir ilan ekleyin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(j => {
+        const meta = STATUS_META[j.status] || STATUS_META.yeni;
+        const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
+        return `
+          <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${j._score} Puan</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
+                ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
+              <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
+              ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
+              ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select data-status-id="${escapeHtml(j.id)}" class="status-select px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white cursor-pointer">
+                ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select>
+              <button data-cover-id="${escapeHtml(j.id)}" class="btn-cover px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1 cursor-pointer" title="Ön Yazı Hazırla">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                Ön Yazı
+              </button>
+              <button data-note-id="${escapeHtml(j.id)}" class="btn-note px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1 cursor-pointer" title="Not Ekle/Düzenle">
+                <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+                Not
+              </button>
+              <button data-ics-id="${escapeHtml(j.id)}" class="btn-ics px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700 text-xs text-slate-500 inline-flex items-center cursor-pointer" title="Takvim Hatırlatıcısı (.ics) İndir">
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <span>Başvur</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderKanban() {
+      const cols = [
+        { key: 'yeni', title: 'Yeni', statuses: ['yeni'], accent: 'border-t-sky-500' },
+        { key: 'kayit', title: 'İncelendi / Kaydedildi', statuses: ['incelendi', 'kaydedildi'], accent: 'border-t-amber-500' },
+        { key: 'basvuru', title: 'Başvuruldu', statuses: ['basvuruldu'], accent: 'border-t-emerald-500' },
+        { key: 'sonuc', title: 'Mülakat / Red', statuses: ['mulakat', 'red'], accent: 'border-t-purple-500' }
+      ];
+
+      document.getElementById('kanbanBoard').innerHTML = cols.map(col => {
+        const items = jobs.filter(j => col.statuses.includes(j.status));
+        return `
+          <div class="bg-slate-50 border border-slate-200 border-t-4 ${col.accent} rounded-xl p-3 flex flex-col min-h-[260px]">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">${col.title}</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">${items.length}</span>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${items.length ? items.map(j => `
+                <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
+                  <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(j.company)} · ${escapeHtml(j.location)}</p>
+                  <div class="mt-2.5 flex items-center justify-between gap-2">
+                    <select data-status-id="${escapeHtml(j.id)}" class="status-select text-[11px] px-2 py-1 border border-slate-200 rounded-md bg-white cursor-pointer">
+                      ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                    </select>
+                    <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-emerald-700 hover:underline">Aç ↗</a>
+                  </div>
+                </div>
+              `).join('') : `<p class="text-xs text-slate-400 text-center py-8">Bu aşamada ilan yok</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlatforms() {
+      const kw = document.getElementById('platformKeyword').value.trim() || 'yazılım mühendisi';
+      const loc = document.getElementById('platformLocation').value.trim() || 'Türkiye';
+
+      document.getElementById('platformGrid').innerHTML = PLATFORMS.map(p => {
+        const href = p.buildUrl(kw, loc);
+        const badge = p.tag === 'Savunma' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200';
+        return `
+          <div class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(p.name)}</h3>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${badge}">${p.tag}</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.desc)}</p>
+            </div>
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <span>İlanları Aç</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('cfgKeywords').value = (config.keywords || []).join(', ');
+      document.getElementById('cfgExcludes').value = (config.excludes || []).join(', ');
+      document.getElementById('cfgLocations').value = (config.locations || []).join(', ');
+      document.getElementById('profName').value = profile.name || '';
+      document.getElementById('profEmail').value = profile.email || '';
+      document.getElementById('profEdu').value = profile.edu || '';
+      document.getElementById('profPhone').value = profile.phone || '';
+      document.getElementById('profSkills').value = profile.skills || '';
+      document.getElementById('yamlPreview').textContent = generateYaml();
+    }
+
+    function generateYaml() {
+      const kwLines = (config.keywords || []).map(k => `    - "${k}"`).join('\n');
+      const exLines = (config.excludes || []).map(k => `    - "${k}"`).join('\n');
+      const locLines = (config.locations || []).map(k => `    - "${k}"`).join('\n');
+      return `search:\n  keywords:\n${kwLines}\n  exclude_keywords:\n${exLines}\n  preferred_locations:\n${locLines}\n  min_score: 25\n\nnotifications:\n  email_enabled: true\n  send_only_new: true\n  subject_prefix: "[İş Radarı]"`;
+    }
+
+    function renderEmailPreview() {
+      const top = [...jobs]
+        .map(j => ({ ...j, _score: computeScore(j) }))
+        .sort((a, b) => b._score - a._score)
+        .slice(0, 8);
+
+      document.getElementById('emailPreviewBody').innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+          <div class="bg-slate-900 text-white p-5">
+            <h4 class="font-bold text-base">İş Bulucu Radarı — Günlük Özet</h4>
+            <p class="text-xs text-slate-300 mt-1">Konu: [İş Radarı] ${top.length} Öncelikli İlan · TSİ 09:00 / 15:00 / 21:00</p>
+          </div>
+          <div class="p-4 divide-y divide-slate-200">
+            ${top.map(j => `
+              <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900">${escapeHtml(j.title)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · Skor: ${j._score}</p>
+                </div>
+                <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold shrink-0">Başvur</a>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderJobList();
+      renderKanban();
+      renderPlatforms();
+      renderPrep();
+      renderSettings();
+      renderCharts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function fetchLiveRemoteJobs() {
+      const btn = document.getElementById('btnFetchRemote');
+      const banner = document.getElementById('remoteErrorBanner');
+      banner.classList.add('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      try {
+        const res = await fetch('https://remotive.com/api/remote-jobs?category=software-dev');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const items = (data.jobs || []).slice(0, 12);
+        let added = 0;
+        const existingUrls = new Set(jobs.map(j => j.url));
+        for (const item of items) {
+          if (!item.url || existingUrls.has(item.url)) continue;
+          jobs.unshift({
+            id: `remotive-${item.id || Math.random().toString(36).slice(2, 9)}`,
+            title: item.title || 'Software Position',
+            company: item.company_name || 'Remote Şirket',
+            source: 'Remotive API',
+            category: 'remote',
+            location: item.candidate_required_location || 'Remote',
+            url: item.url,
+            date: String(item.publication_date || '').slice(0, 10),
+            summary: `Canlı Remotive ilanı · Kategori: ${item.category || 'Yazılım'}`,
+            status: 'yeni',
+            notes: ''
+          });
+          added++;
+        }
+        saveState();
+        renderAll();
+        document.getElementById('lastRemoteSync').textContent = `Son canlı tarama: ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+        showToast(added > 0 ? `${added} yeni canlı Remote ilan eklendi.` : 'Yeni ilan yok, liste güncel.', 'success');
+      } catch (err) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<span>Canlı Remote API bağlantısı kurulamadı (${escapeHtml(err.message)}). Doğrulanmış yerel savunma sanayi ilanları gösterilmeye devam ediyor.</span>`;
+        showToast('Canlı tarama sırasında bağlantı hatası oluştu.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Event Delegation & Listeners
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('status-select')) {
+        const id = e.target.dataset.statusId;
+        const job = jobs.find(j => j.id === id);
+        if (job) {
+          job.status = e.target.value;
+          saveState();
+          renderAll();
+          showToast(`Durum "${STATUS_META[job.status].label}" olarak güncellendi.`, 'success');
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const noteBtn = e.target.closest('.btn-note');
+      if (noteBtn) {
+        const id = noteBtn.dataset.noteId;
+        const job = jobs.find(j => j.id === id);
+        if (job) {
+          editingNoteJobId = id;
+          document.getElementById('noteModalTitle').textContent = `Not: ${job.company}`;
+          document.getElementById('noteInput').value = job.notes || '';
+          openModal('modalNote');
+        }
+      }
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) closeModal(closeBtn.dataset.close);
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    ['filterSearch', 'filterCategory', 'filterStatus', 'filterSort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderJobList);
+      document.getElementById(id).addEventListener('change', renderJobList);
+    });
+
+    document.getElementById('platformKeyword').addEventListener('input', renderPlatforms);
+    document.getElementById('platformLocation').addEventListener('input', renderPlatforms);
+
+    document.getElementById('btnFetchRemote').addEventListener('click', fetchLiveRemoteJobs);
+    document.getElementById('btnAddJob').addEventListener('click', () => openModal('modalAddJob'));
+    document.getElementById('btnEmailPreview').addEventListener('click', () => {
+      renderEmailPreview();
+      openModal('modalEmail');
+    });
+
+    document.getElementById('formAddJob').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      jobs.unshift({
+        id: `custom-${Date.now()}`,
+        title: String(fd.get('title')).trim(),
+        company: String(fd.get('company')).trim(),
+        source: 'Manuel',
+        category: String(fd.get('category')),
+        location: String(fd.get('location')).trim() || 'Türkiye',
+        url: String(fd.get('url')).trim(),
+        date: new Date().toISOString().slice(0, 10),
+        summary: String(fd.get('summary')).trim(),
+        status: String(fd.get('status')),
+        notes: ''
+      });
+      saveState();
+      e.target.reset();
+      closeModal('modalAddJob');
+      renderAll();
+      showToast('Yeni ilan listeye eklendi.', 'success');
+    });
+
+    document.getElementById('btnSaveNote').addEventListener('click', () => {
+      const job = jobs.find(j => j.id === editingNoteJobId);
+      if (job) {
+        job.notes = document.getElementById('noteInput').value.trim();
+        saveState();
+        renderAll();
+        showToast('Not kaydedildi.', 'success');
+      }
+      closeModal('modalNote');
+    });
+
+    document.getElementById('btnSaveConfig').addEventListener('click', () => {
+      const parse = (val) => val.split(',').map(s => s.trim()).filter(Boolean);
+      config.keywords = parse(document.getElementById('cfgKeywords').value);
+      config.excludes = parse(document.getElementById('cfgExcludes').value);
+      config.locations = parse(document.getElementById('cfgLocations').value);
+      saveState();
+      renderAll();
+      showToast('Eşleşme kriterleri güncellendi ve ilanlar yeniden puanlandı.', 'success');
+    });
+
+    document.getElementById('btnCopyYaml').addEventListener('click', () => {
+      const text = generateYaml();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('config.yaml kopyalandı.', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('config.yaml kopyalandı.', 'success');
+      } catch (_) {
+        showToast('Kopyalanamadı, metni manuel seçin.', 'error');
+      }
+      ta.remove();
+    }
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = JSON.stringify({ config, jobs }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `is-bulucu-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON yedeği indirildi.', 'success');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.jobs)) jobs = parsed.jobs;
+          if (parsed.config && Array.isArray(parsed.config.keywords)) config = parsed.config;
+          saveState();
+          renderAll();
+          showToast('JSON verileri başarıyla yüklendi.', 'success');
+        } catch (_) {
+          showToast('Geçersiz JSON dosyası.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function renderCharts() {
+      if (!window.Chart) return;
+      const statusEl = document.getElementById('chartStatus');
+      const compEl = document.getElementById('chartCompany');
+      if (!statusEl || !compEl) return;
+
+      const sLabels = ['Yeni', 'İncelendi / Kaydedildi', 'Başvuruldu', 'Mülakat', 'Red'];
+      const sData = [
+        jobs.filter(j => j.status === 'yeni').length,
+        jobs.filter(j => j.status === 'incelendi' || j.status === 'kaydedildi').length,
+        jobs.filter(j => j.status === 'basvuruldu').length,
+        jobs.filter(j => j.status === 'mulakat').length,
+        jobs.filter(j => j.status === 'red').length
+      ];
+      if (statusChart) statusChart.destroy();
+      statusChart = new Chart(statusEl, {
+        type: 'doughnut',
+        data: {
+          labels: sLabels,
+          datasets: [{ data: sData, backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#f43f5e'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+
+      const counts = {};
+      jobs.forEach(j => { counts[j.company] = (counts[j.company] || 0) + 1; });
+      const topComp = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (companyChart) companyChart.destroy();
+      companyChart = new Chart(compEl, {
+        type: 'bar',
+        data: {
+          labels: topComp.map(x => x[0]),
+          datasets: [{ label: 'İlan Sayısı', data: topComp.map(x => x[1]), backgroundColor: '#0f172a', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+    }
+
+    function buildCoverLetter(job, lang) {
+      const name = profile.name || '[Ad Soyad]';
+      const edu = profile.edu || '[Üniversite / Bölüm]';
+      const email = profile.email || '[E-posta]';
+      const phone = profile.phone || '[Telefon]';
+      const skills = profile.skills || 'yazılım geliştirme, analitik problem çözme ve takım çalışması';
+      if (lang === 'en') {
+        return `Dear ${job.company} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position (${job.location}). With a background in ${edu} and hands-on experience in ${skills}, I am excited about the opportunity to contribute to ${job.company}'s projects.\n\nI would welcome the chance to discuss how my skills align with your team's goals. Thank you for your time and consideration.\n\nBest regards,\n${name}\n${email} | ${phone}`;
+      }
+      return `Sayın ${job.company} İnsan Kaynakları Ekibi,\n\n${job.location} lokasyonunda yayımlanan "${job.title}" pozisyonuna başvurmak istiyorum. ${edu} alanındaki eğitimim ve ${skills} konularındaki yetkinliklerimle ${job.company} bünyesindeki projelere değer katabileceğime inanıyorum.\n\nUygun görmeniz halinde deneyimlerimi ve motivasyonumu görüşme sırasında paylaşmaktan memnuniyet duyarım. Değerlendirmeniz için teşekkür ederim.\n\nSaygılarımla,\n${name}\n${email} | ${phone}`;
+    }
+
+    function refreshCoverModal() {
+      const job = jobs.find(j => j.id === coverJobId);
+      if (!job) return;
+      document.getElementById('coverTitle').textContent = `Ön Yazı: ${job.company} — ${job.title}`;
+      document.getElementById('coverText').value = buildCoverLetter(job, coverLang);
+      document.getElementById('btnCoverTr').className = coverLang === 'tr' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+      document.getElementById('btnCoverEn').className = coverLang === 'en' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+    }
+
+    document.getElementById('quickChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      activeChip = btn.dataset.chip;
+      document.querySelectorAll('.chip-btn').forEach(b => {
+        b.className = b.dataset.chip === activeChip
+          ? 'chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer'
+          : 'chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+      renderJobList();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.addEventListener('click', (e) => {
+      const coverBtn = e.target.closest('.btn-cover');
+      if (coverBtn) {
+        coverJobId = coverBtn.dataset.coverId;
+        coverLang = 'tr';
+        refreshCoverModal();
+        openModal('modalCover');
+      }
+      const delBtn = e.target.closest('.btn-del');
+      if (delBtn) {
+        const j = jobs.find(x => x.id === delBtn.dataset.delId);
+        if (j) {
+          deletingJobId = j.id;
+          document.getElementById('deleteMsg').textContent = `"${j.title}" (${j.company}) ilanını listeden kaldırmak istediğinize emin misiniz?`;
+          openModal('modalDelete');
+        }
+      }
+    });
+
+    document.getElementById('btnCoverTr').addEventListener('click', () => { coverLang = 'tr'; refreshCoverModal(); });
+    document.getElementById('btnCoverEn').addEventListener('click', () => { coverLang = 'en'; refreshCoverModal(); });
+    document.getElementById('btnCopyCover').addEventListener('click', () => {
+      const txt = document.getElementById('coverText').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Ön yazı kopyalandı.', 'success')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+      if (deletingJobId) {
+        jobs = jobs.filter(j => j.id !== deletingJobId);
+        deletingJobId = null;
+        saveState();
+        renderAll();
+        showToast('İlan listeden kaldırıldı.', 'info');
+      }
+      closeModal('modalDelete');
+    });
+
+    document.getElementById('btnSaveProfile').addEventListener('click', () => {
+      profile = {
+        name: document.getElementById('profName').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        edu: document.getElementById('profEdu').value.trim(),
+        phone: document.getElementById('profPhone').value.trim(),
+        skills: document.getElementById('profSkills').value.trim()
+      };
+      saveState();
+      showToast('Aday profili kaydedildi.', 'success');
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      jobs = structuredClone(INITIAL_JOBS);
+      config = structuredClone(DEFAULT_CONFIG);
+      saveState();
+      renderAll();
+      showToast('Varsayılan doğrulanmış ilan listesi geri yüklendi.', 'success');
+    });
+
+    function renderPrep() {
+      const listEl = document.getElementById('prepList');
+      if (!listEl) return;
+      const doneCount = prepItems.filter(p => p.done).length;
+      const pct = prepItems.length ? Math.round((doneCount / prepItems.length) * 100) : 0;
+      document.getElementById('prepProgressText').textContent = `${doneCount}/${prepItems.length} (%${pct})`;
+      document.getElementById('prepProgressBar').style.width = `${pct}%`;
+
+      listEl.innerHTML = prepItems.map(p => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70">
+          <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+            <input type="checkbox" data-prep-toggle="${escapeHtml(p.id)}" class="prep-toggle w-4 h-4 accent-emerald-600 cursor-pointer" ${p.done ? 'checked' : ''} />
+            <span class="text-xs ${p.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(p.text)}</span>
+          </label>
+          <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">${escapeHtml(p.cat)}</span>
+          <button type="button" data-prep-del="${escapeHtml(p.id)}" class="prep-del text-slate-400 hover:text-rose-600 cursor-pointer" title="Sil">✕</button>
+        </div>
+      `).join('');
+
+      const compareBody = document.getElementById('compareBody');
+      const priority = [...jobs]
+        .map(j => ({ ...j, _score: computeScore(j) }))
+        .sort((a, b) => {
+          const boost = s => (s === 'mulakat' ? 300 : s === 'basvuruldu' ? 200 : s === 'kaydedildi' ? 100 : 0);
+          return (boost(b.status) + b._score) - (boost(a.status) + a._score);
+        })
+        .slice(0, 8);
+      compareBody.innerHTML = priority.map(j => {
+        const meta = STATUS_META[j.status] || STATUS_META.yeni;
+        return `
+          <tr>
+            <td class="py-2 pr-2"><strong class="text-slate-900">${escapeHtml(j.company)}</strong><br><span class="text-[11px] text-slate-500">${escapeHtml(j.title)}</span></td>
+            <td class="py-2 px-2 text-slate-600">${escapeHtml(j.location)}</td>
+            <td class="py-2 px-2 text-right font-bold text-slate-900">${j._score}</td>
+            <td class="py-2 pl-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.bg}">${meta.label}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('formAddPrep').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('inputPrepText');
+      const cat = document.getElementById('selectPrepCat').value;
+      const text = input.value.trim();
+      if (!text) return;
+      prepItems.push({ id: `p-${Date.now()}`, text, cat, done: false });
+      input.value = '';
+      saveState();
+      renderPrep();
+      showToast('Hazırlık maddesi eklendi.', 'success');
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('prep-toggle')) {
+        const item = prepItems.find(p => p.id === e.target.dataset.prepToggle);
+        if (item) {
+          item.done = e.target.checked;
+          saveState();
+          renderPrep();
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const del = e.target.closest('.prep-del');
+      if (del) {
+        prepItems = prepItems.filter(p => p.id !== del.dataset.prepDel);
+        saveState();
+        renderPrep();
+      }
+    });
+
+    function csvCell(v) {
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function exportJobsCsv() {
+      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'Tarih', 'Link', 'Not'];
+      const rows = jobs.map(j => [
+        j.company,
+        j.title,
+        j.source,
+        j.location,
+        computeScore(j),
+        (STATUS_META[j.status] || STATUS_META.yeni).label,
+        j.date || '',
+        j.url,
+        j.notes || ''
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `is-bulucu-takip-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV (Excel) takip tablosu indirildi.', 'success');
+    }
+
+    function downloadJobIcs(job) {
+      const tomorrow = new Date(Date.now() + 86400000);
+      const pad = n => String(n).padStart(2, '0');
+      const d = `${tomorrow.getFullYear()}${pad(tomorrow.getMonth() + 1)}${pad(tomorrow.getDate())}`;
+      const desc = `Pozisyon: ${job.title}\nŞirket: ${job.company}\nLink: ${job.url}`;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Is Bulucu Radari//TR',
+        'BEGIN:VEVENT',
+        `UID:${job.id}@is-bulucu`,
+        `DTSTAMP:${d}T070000Z`,
+        `DTSTART:${d}T070000Z`,
+        `DTEND:${d}T073000Z`,
+        `SUMMARY:İş Başvuru Takibi: ${job.company} - ${job.title}`,
+        `DESCRIPTION:${desc}`,
+        `URL:${job.url}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hatirlatici-${job.id}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`"${job.company}" için takvim hatırlatıcısı indirildi.`, 'success');
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', exportJobsCsv);
+    document.addEventListener('click', (e) => {
+      const icsBtn = e.target.closest('.btn-ics');
+      if (icsBtn) {
+        const job = jobs.find(j => j.id === icsBtn.dataset.icsId);
+        if (job) downloadJobIcs(job);
+      }
+    });
+
+    // İlk yükleme
+    renderAll();
+  </script>
+</body>
+</html>

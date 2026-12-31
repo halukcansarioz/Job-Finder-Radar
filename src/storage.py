@@ -1,0 +1,172 @@
+import sqlite3
+from pathlib import Path
+from typing import Dict, List, Tuple
+from datetime import datetime, timezone
+from .models import JobPosting
+
+VALID_STATUSES = ("yeni", "incelendi", "basvuruldu", "mulakat", "red", "kaydedildi")
+
+
+class JobStorage:
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS jobs (
+                    job_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    company TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    url TEXT NOT NULL,
+                    location TEXT,
+                    category TEXT,
+                    summary TEXT,
+                    score INTEGER DEFAULT 0,
+                    status TEXT DEFAULT 'yeni',
+                    notes TEXT DEFAULT '',
+                    notified INTEGER DEFAULT 0,
+                    discovered_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS scan_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    scanned_at TEXT NOT NULL,
+                    total_found INTEGER NOT NULL,
+                    new_added INTEGER NOT NULL,
+                    errors TEXT DEFAULT ''
+                )
+                """
+            )
+
+    def upsert_jobs(self, jobs: List[JobPosting]) -> List[JobPosting]:
+        new_jobs: List[JobPosting] = []
+        with self._connect() as conn:
+            for job in jobs:
+                cur = conn.execute(
+                    "SELECT job_id FROM jobs WHERE job_id = ?", (job.job_id,)
+                )
+                if cur.fetchone() is None:
+                    conn.execute(
+                        """
+                        INSERT INTO jobs (
+                            job_id, title, company, source, url, location,
+                            category, summary, score, status, discovered_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            job.job_id,
+                            job.title,
+                            job.company,
+                            job.source,
+                            job.url,
+                            job.location,
+                            job.category,
+                            job.summary,
+                            job.score,
+                            job.status,
+                            job.discovered_at,
+                        ),
+                    )
+                    new_jobs.append(job)
+                else:
+                    conn.execute(
+                        "UPDATE jobs SET score = ? WHERE job_id = ?",
+                        (job.score, job.job_id),
+                    )
+        return new_jobs
+
+    def log_scan(self, total_found: int, new_added: int, errors: List[str]) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO scan_logs (scanned_at, total_found, new_added, errors) VALUES (?, ?, ?, ?)",
+                (
+                    datetime.now(timezone.utc).isoformat(),
+                    total_found,
+                    new_added,
+                    " | ".join(errors),
+                ),
+            )
+
+    def mark_notified(self, job_ids: List[str]) -> None:
+        if not job_ids:
+            return
+        with self._connect() as conn:
+            conn.executemany(
+                "UPDATE jobs SET notified = 1 WHERE job_id = ?",
+                [(jid,) for jid in job_ids],
+            )
+
+    def list_jobs(
+        self,
+        status: str = "",
+        category: str = "",
+        min_score: int = 0,
+        search: str = "",
+        limit: int = 200,
+    ) -> List[Dict]:
+        query = "SELECT * FROM jobs WHERE score >= ?"
+        params: List = [min_score]
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+        if category:
+            query += " AND category = ?"
+            params.append(category)
+        if search:
+            query += " AND (LOWER(title) LIKE ? OR LOWER(company) LIKE ? OR LOWER(location) LIKE ?)"
+            like = f"%{search.lower()}%"
+            params.extend([like, like, like])
+        query += " ORDER BY score DESC, discovered_at DESC LIMIT ?"
+        params.append(limit)
+        with self._connect() as conn:
+            return [dict(r) for r in conn.execute(query, params).fetchall()]
+
+    def update_status(self, job_id: str, new_status: str, notes: str = "") -> Tuple[bool, str]:
+        if new_status not in VALID_STATUSES:
+            return False, f"Geçersiz durum: {new_status}"
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE jobs SET status = ?, notes = ? WHERE job_id = ?",
+                (new_status, notes, job_id),
+            )
+            if cur.rowcount == 0:
+                return False, "İlan bulunamadı."
+        return True, "Güncellendi."
+
+    def stats(self) -> Dict:
+        with self._connect() as conn:
+            total = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+            by_status = {
+                r["status"]: r["cnt"]
+                for r in conn.execute(
+                    "SELECT status, COUNT(*) AS cnt FROM jobs GROUP BY status"
+                ).fetchall()
+            }
+            by_category = {
+                r["category"]: r["cnt"]
+                for r in conn.execute(
+                    "SELECT category, COUNT(*) AS cnt FROM jobs GROUP BY category"
+                ).fetchall()
+            }
+            last_scan = conn.execute(
+                "SELECT * FROM scan_logs ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            return {
+                "total": total,
+                "by_status": by_status,
+                "by_category": by_category,
+                "last_scan": dict(last_scan) if last_scan else None,
+            }

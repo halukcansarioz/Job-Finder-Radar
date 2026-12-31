@@ -1,0 +1,107 @@
+# İş Bulucu Radarı - Merkezi Ayarlar
+# GitHub'da düzenleyip push ettiğinizde sonraki taramada otomatik devreye girer.
+
+search:
+  keywords:
+    - "yazılım"
+    - "software"
+    - "python"
+    - "backend"
+    - "frontend"
+    - "full stack"
+    - "gömülü"
+    - "embedded"
+    - "yapay zeka"
+    - "ai"
+    - "mühendis"
+    - "engineer"
+    - "devops"
+    - "veri"
+    - "data"
+    - "staj"
+  exclude_keywords:
+    - "şoför"
+    - "temizlik"
+    - "aşçı"
+    - "kurye"
+  preferred_locations:
+    - "Kocaeli"
+    - "Gebze"
+    - "İstanbul"
+    - "Ankara"
+    - "Uzaktan"
+    - "Remote"
+    - "Hibrit"
+  min_score: 25
+
+notifications:
+  email_enabled: true
+  send_only_new: true
+  max_items_per_email: 40
+  subject_prefix: "[İş Radarı]"
+
+sources:
+  defense_companies:
+    - name: "ASELSAN"
+      url: "https://www.aselsan.com/tr/kariyer"
+      enabled: true
+      parser: "generic"
+    - name: "ASELSANNet"
+      url: "https://kariyerportal.aselsannet.com.tr/"
+      enabled: true
+      parser: "generic"
+    - name: "HAVELSAN"
+      url: "https://www.havelsan.com/tr/alim-sureci"
+      enabled: true
+      parser: "generic"
+    - name: "ROKETSAN"
+      url: "https://kariyer.roketsan.com.tr/jobs"
+      enabled: true
+      parser: "generic"
+    - name: "Baykar"
+      url: "https://kariyer.baykartech.com/tr/open-positions/"
+      enabled: true
+      parser: "baykar"
+    - name: "Savunma Kariyer (HAVELSAN)"
+      url: "https://savunmakariyer.com/firmalar/havelsan"
+      enabled: true
+      parser: "generic"
+
+    - name: "TUSAŞ"
+      url: "https://kariyer.tusas.com/acik-pozisyonlarimiz"
+      enabled: true
+      parser: "generic"
+    - name: "FNSS"
+      url: "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz"
+      enabled: true
+      parser: "generic"
+    - name: "Ford Otosan"
+      url: "https://www.kariyer.net/firma-profil/ford-otosan-1003-33"
+      enabled: true
+      parser: "generic"
+    - name: "Togg"
+      url: "https://www.kariyer.net/firma-profil/togg-201193-230593"
+      enabled: true
+      parser: "generic"
+    - name: "Trendyol"
+      url: "https://careers.trendyol.com/join-us"
+      enabled: true
+      parser: "generic"
+    - name: "Hepsiburada"
+      url: "https://www.kariyer.net/firma-profil/hepsiburada-65911-40619"
+      enabled: true
+      parser: "generic"
+
+  remote_apis:
+    remotive_enabled: true
+    remotive_limit: 20
+
+  platform_watchlists:
+    - name: "LinkedIn İş İlanları"
+      query_template: "https://www.linkedin.com/jobs/search/?keywords={keyword}&location=T%C3%BCrkiye"
+    - name: "Kariyer.net"
+      query_template: "https://www.kariyer.net/is-ilanlari?kw={keyword}"
+    - name: "Indeed Türkiye"
+      query_template: "https://tr.indeed.com/jobs?q={keyword}&l=T%C3%BCrkiye"
+    - name: "Youthall"
+      query_template: "https://www.youthall.com/tr/jobs/?q={keyword}"

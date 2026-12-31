@@ -1,0 +1,54 @@
+name: Günlük İş İlanı Tarayıcı (3x/Gün)
+
+on:
+  schedule:
+    # UTC 06:00, 12:00, 18:00 -> Türkiye Saati (TSİ, UTC+3) 09:00, 15:00, 21:00
+    - cron: '0 6,12,18 * * *'
+  workflow_dispatch: # GitHub Actions sekmesinden tek tıkla manuel çalıştırma
+
+permissions:
+  contents: write
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bağımlılıkları Yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Birim Testlerini Çalıştır
+        run: pytest -q
+
+      - name: İş İlanlarını Tara ve E-posta Gönder
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM_NAME: "İş Bulucu Radarı"
+          LIVE_SCAN: "1"
+        run: python main.py scan --notify
+
+      - name: Veritabanı ve Raporu Repoya Kaydet (Tekrar Bildirimi Önle)
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/jobs.db data/latest_report.html 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: otomatik iş ilanı taraması $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          else
+            echo "Yeni değişiklik yok."
+          fi
