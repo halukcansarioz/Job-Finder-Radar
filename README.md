@@ -153,6 +153,14 @@ python ai_server.py
 
 Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
 
+## Tam uygulama yedekleme ve geri yükleme
+
+Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, farklı tarayıcı/cihazlar arasında başvuru verilerini taşımanıza ve yerel verilerin kaybolması durumunda geri yüklemenize yardımcı olur. Sürümlü JSON yedeği ilanları, başvuru notlarını ve zaman çizelgelerini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini ve şirket dizinindeki başvuru işaretlerini içerir. Eski `{ jobs, config }` biçimindeki yedekler de geriye dönük desteklenir; eski dosyadan profil ve hazırlık listesi değiştirilmez.
+
+İçe aktarma öncesinde JSON biçimi, 8 MB dosya sınırı, ilan kimlikleri, durum değerleri, tarih alanları, bağlantı protokolleri ve metin uzunlukları doğrulanır. Aynı ilan kimliği iki kez bulunursa veya `javascript:` gibi HTTP/HTTPS dışı bir bağlantı varsa dosya reddedilir. Tam yedeği geri yüklemek mevcut yerel ilan/ayar/profil/geçmiş verilerini yedekteki değerlerle değiştirir ve işlemden önce ayrıca onay ister.
+
+**Gizlilik:** Tam yedek; ad, e-posta, telefon, kişisel notlar ve başvuru geçmişi içerebilir. Dosyayı GitHub'a, e-posta eki olarak herkese açık bir kanala veya paylaşılan klasöre yüklemeyin. CV dosyası/metni ve API anahtarı yedeğe eklenmez. Yedek yalnızca indirdiğiniz cihazda oluşturulur; uygulamanın sunucusuna yüklenmez.
+
 ### AI'ya hangi bilgiler gönderilir?
 
 Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi ayrı alanlar olarak isteğe dahil edilmez. Buna ek olarak modele giden tüm serbest metin alanlarındaki e-posta, telefon ve URL biçimleri gönderimden önce maskelenir; otomatik maskeleme her kimlik bilgisini yakalayamayabileceği için bu alanlara kişisel bilgi yazmayın.
