@@ -88,7 +88,10 @@
 
   function hasPhrase(text, phrase) {
     if (!phrase) return false;
-    const escaped = phrase.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+    const regexSpecials = new Set(["\\", ".", "^", "$", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|"]);
+    const escaped = Array.from(phrase).map(function (character) {
+      return regexSpecials.has(character) ? "\\" + character : character;
+    }).join("");
     const pattern = new RegExp("(^|[^a-z0-9+#./-])" + escaped + "(?=$|[^a-z0-9+#./-])");
     return pattern.test(text);
   }
