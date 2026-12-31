@@ -9,7 +9,21 @@ def create_valid_database(path):
     with sqlite3.connect(path) as connection:
         connection.executescript(
             """
-            CREATE TABLE jobs (job_id TEXT PRIMARY KEY, title TEXT NOT NULL);
+            CREATE TABLE jobs (
+                job_id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                company TEXT NOT NULL,
+                source TEXT NOT NULL,
+                url TEXT NOT NULL,
+                location TEXT,
+                category TEXT,
+                summary TEXT,
+                score INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'yeni',
+                notes TEXT DEFAULT '',
+                notified INTEGER DEFAULT 0,
+                discovered_at TEXT NOT NULL
+            );
             CREATE TABLE scan_logs (
                 id INTEGER PRIMARY KEY,
                 scanned_at TEXT NOT NULL,
@@ -59,6 +73,39 @@ def test_inspect_database_rejects_corrupt_sqlite_file(tmp_path):
     path.write_bytes(b"not a sqlite database")
 
     with pytest.raises(CacheDatabaseError, match="okunamadı veya bozuk"):
+        inspect_database(path)
+
+
+
+def test_inspect_database_rejects_missing_required_columns(tmp_path):
+    path = tmp_path / "missing-columns.db"
+    with sqlite3.connect(path) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE jobs (
+                job_id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                company TEXT NOT NULL,
+                source TEXT NOT NULL,
+                url TEXT NOT NULL,
+                location TEXT,
+                category TEXT,
+                summary TEXT,
+                score INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'yeni',
+                notes TEXT DEFAULT ''
+            );
+            CREATE TABLE scan_logs (
+                id INTEGER PRIMARY KEY,
+                scanned_at TEXT NOT NULL,
+                total_found INTEGER NOT NULL,
+                new_added INTEGER NOT NULL,
+                errors TEXT DEFAULT ''
+            );
+            """
+        )
+
+    with pytest.raises(CacheDatabaseError, match="beklenen sütunları.*notified"):
         inspect_database(path)
 
 
