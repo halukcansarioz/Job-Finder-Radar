@@ -1778,9 +1778,9 @@
       queueIdx++;
       renderQueueStep();
     });
-
+    async function syncFromScannedJson() { try { const res = await fetch('./data/jobs.json', { cache: 'no-store' }); if (!res.ok) return; const payload = await res.json(); if (!payload || !Array.isArray(payload.jobs) || !payload.jobs.length) return; const existingById = new Map(jobs.map(j => [j.id, j])); const existingUrls = new Set(jobs.map(j => j.url)); let added = 0; for (const row of payload.jobs) { const id = row.job_id || row.id; if (!id || existingById.has(id) || existingUrls.has(row.url)) continue; jobs.push({ id, title: row.title || 'Pozisyon', company: row.company || '', source: row.source || '', category: row.category || 'genel', location: row.location || 'Belirtilmemiş', url: row.url || '#', date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10), summary: row.summary || '', status: row.status || 'yeni', notes: row.notes || '' }); existingById.set(id, true); existingUrls.add(row.url); added++; } if (added > 0) { saveState(); renderAll(); showToast(`Otomatik taramadan ${added} yeni ilan senkronize edildi.`, 'success'); } } catch (_) {} }
     // İlk yükleme
-    renderAll();
+    renderAll(); syncFromScannedJson();
   </script>
 </body>
 </html>
