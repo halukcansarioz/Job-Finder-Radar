@@ -159,6 +159,12 @@ Bu entegrasyon bir API kullanım ücreti doğurabilir; ChatGPT aboneliği API kr
 
 Bu özellik şu an harici bir LLM/AI servisi kullanmaz. Katalog tabanlı, deterministik bir karşılaştırmadır; ilan metninde olmayan gereksinimleri tahmin etmez ve adayın deneyimi hakkında profilinde bulunmayan iddialar üretmemek üzere tasarlanmıştır. Beceri kapsam yüzdesi işe alınma olasılığı değildir. Taslak gönderilmeden önce aday tarafından kontrol edilmelidir.
 
+## Başvuru takip tarihleri ve takvim
+
+İlan kartında veya Kanban sütununda **Takip tarihi** düğmesiyle her ilan için ayrı bir geri dönüş kontrolü, mülakat hazırlığı ya da yeniden iletişim tarihi belirlenebilir. Başvuru takibi ekranı gecikenleri, bugün yapılacakları, önümüzdeki 7 günü ve daha ileri tarihleri ayrı sayar; ilk 8 yakın takip kaydını gösterir. Tarihler CSV dışa aktarımına da eklenir.
+
+Kartın takvim düğmesi, kayıtlı takip tarihini tüm gün süren bir `.ics` etkinliği olarak indirir. Henüz tarih belirlenmemişse ertesi gün kullanılır. Takip tarihleri uygulamanın diğer başvuru bilgileri gibi yalnızca bu tarayıcının `localStorage` alanında saklanır. Uygulama kapalıyken kendiliğinden bildirim göndermez; indirilen takvim etkinliğini kullandığınız takvim uygulamasına ekleyebilirsiniz.
+
 ## CV'den beceri çıkarımı
 
 Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını tarayıcıda işler. PDF metin çıkarımı PDF.js, DOCX metin çıkarımı Mammoth.js kullanır. Tanınan teknik beceriler seçilebilir liste olarak gösterilir; kullanıcı seçtiklerini profil becerilerine ekleyip kaydeder. Bulunan e-posta adresi, profil e-posta alanı boşsa öneri olarak doldurulur.
