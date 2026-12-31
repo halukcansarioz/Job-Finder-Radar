@@ -1,48 +1,107 @@
-# İş Bulucu Radarı (`is-bulucu`)
+# İş Bulucu Radarı
 
-Günde **3 kez otomatik çalışan** (GitHub Actions ile TSİ 09:00, 15:00 ve 21:00), **ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar** gibi büyük/savunma sanayi şirketlerinin kariyer sayfalarını, açık Remote iş API'lerini ve **LinkedIn, Kariyer.net, Indeed, Youthall** arama listelerini tarayıp **HTML e-posta** olarak gönderen modüler iş takip ve başvuru aracı.
+Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puanlayan ve başvuru sürecini takip etmeye yardımcı olan kişisel bir iş arama aracıdır.
 
-## Neler Yapabilir?
+## Özellikler
 
-- **Otomatik 3x/Gün Tarama:** `.github/workflows/job_scanner.yml` sayesinde bilgisayarınız kapalıyken bile GitHub üzerinde çalışır.
-- **Tekrar Bildirim Önleme:** SQLite (`data/jobs.db`) ile daha önce görülen ilanlar tekrar mail atılmaz.
-- **Skorlama ve Filtreleme:** `config.yaml` içindeki anahtar kelimeler, hariç tutulan kelimeler ve tercih edilen şehirlere (Kocaeli, Gebze, İstanbul, Ankara, Uzaktan) göre 0–100 arası puanlar.
-- **E-posta Bildirimi:** Yeni ilanları öncelik sırasıyla HTML tablo ve tek tık **Başvur** butonuyla e-postanıza iletir.
-- **Yerel Web Paneli:** `python main.py dashboard` komutuyla ilanları tarayıcıda görüntüleyip başvuru durumunu (`yeni`, `incelendi`, `kaydedildi`, `basvuruldu`, `mulakat`, `red`) takip edebilirsiniz.
+- **Otomatik tarama:** GitHub Actions üzerinden günde üç kez çalışır (Türkiye saatiyle 09:00, 15:00 ve 21:00).
+- **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
+- **Remote ilanlar:** Remotive yazılım ilanları API üzerinden alınır.
+- **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
+- **Tekrar kontrolü:** SQLite veritabanı aynı ilanların tekrar eklenmesini engeller.
+- **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
+- **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
+- **Başvuru asistanı:** Playwright ile görünür tarayıcıda standart form alanlarını doldurmayı dener; son gönderim kararı kullanıcıda kalır.
+- **GitHub Pages arayüzü:** `index.html` ve `data/jobs.json` ile tarama sonuçlarını gösterir.
 
-> **Otomatik Başvuru Notu:** LinkedIn, Kariyer.net ve Indeed gibi platformlarda bot ile tam otomatik form doldurmak kullanım koşullarına aykırı olduğu ve hesap kısıtlaması / CAPTCHA riski taşıdığı için bu uygulama **tarama, eşleştirme, e-posta bildirimi, tek tık doğrudan başvuru bağlantısı ve başvuru durum takibini** güvenli şekilde otomatikleştirir; son "Başvuruyu Gönder" adımını kontrol sizde kalacak biçimde size bırakır.
+## Kurulum
 
-## Hızlı Kurulum (Kendi GitHub Reponuza Aktarma)
-
-1. GitHub'da yeni bir **Private** (önerilir) repo oluşturun: örn. `is-bulucu`.
-2. Bu klasörde terminali açıp gönderin:
-   ```bash
-   git init
-   git add .
-   git commit -m "ilk surum: is bulucu radari"
-   git branch -M main
-   git remote add origin https://github.com/KULLANICI_ADINIZ/is-bulucu.git
-   git push -u origin main
-   ```
-3. GitHub repo sayfasında **Settings → Secrets and variables → Actions → New repository secret** bölümüne şu 5 değeri ekleyin:
-   - `SMTP_HOST` → `smtp.gmail.com`
-   - `SMTP_PORT` → `587`
-   - `SMTP_USER` → Gmail adresiniz
-   - `SMTP_PASSWORD` → Google hesabından alınmış 16 haneli **Uygulama Şifresi**
-   - `EMAIL_TO` → Bildirimlerin geleceği e-posta adresi
-4. **Actions** sekmesine girip **Günlük İş İlanı Tarayıcı (3x/Gün)** iş akışını **Run workflow** ile ilk kez manuel test edin.
-
-## Yerel Kullanım
+Python 3.11 veya üzeri önerilir.
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env  # Kendi bilgilerinizi girin
-pytest -q
-python main.py scan --notify
-python main.py dashboard
+git clone https://github.com/halukcansarioz/is-bulucu.git
+cd is-bulucu
+python -m venv .venv
 ```
 
-## Sürekli Geliştirme (Yeni Şirket Ekleme)
+Windows PowerShell:
 
-- Yeni bir şirket eklemek için `config.yaml` altındaki `sources.defense_companies` listesine `name`, `url`, `enabled: true` satırlarını eklemeniz yeterlidir.
-- Özel HTML yapısına sahip bir site için `src/scrapers/base.py` sınıfından türeyen yeni bir tarayıcı yazabilirsiniz.
+```powershell
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+## Yerel kullanım
+
+```bash
+# Birim testleri
+python -m pytest -q
+
+# İlanları tara (e-posta göndermez)
+python main.py scan
+
+# İlanları tara ve e-posta özeti gönder
+python main.py scan --notify
+
+# Yerel panel
+python main.py dashboard
+
+# SMTP bağlantı testi
+python main.py test-email
+```
+
+Yerel panel varsayılan olarak `http://127.0.0.1:8080` adresinde açılır.
+
+## E-posta ayarları
+
+`.env` dosyasına SMTP bilgilerini girin. Gmail kullanıyorsanız hesabınızda iki adımlı doğrulamayı açıp Google Uygulama Şifresi oluşturun.
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=ornek@gmail.com
+SMTP_PASSWORD=uygulama_sifresi
+EMAIL_TO=bildirimlerin_gidecegi_adres@gmail.com
+EMAIL_FROM_NAME=İş Bulucu Radarı
+LIVE_SCAN=1
+```
+
+GitHub Actions için aynı değerleri **Settings → Secrets and variables → Actions** bölümünden repository secret olarak ekleyin: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` ve `EMAIL_TO`.
+
+## Ayarlar ve yeni kaynak ekleme
+
+- Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
+- Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır.
+- Uzaktan iş API'si `sources.remote_apis` altında açılıp kapatılabilir.
+- Yeni bir özel scraper, `src/scrapers/base.py` sınıfından türetilerek `src/scrapers/` altına eklenebilir.
+
+## Gizlilik ve veri saklama
+
+- `.env`, `applicant_profile.json` ve `browser_profile/` yerel kalır; repoya eklenmemelidir.
+- GitHub Pages'e yayımlanan `data/jobs.json` yalnızca ilan bilgilerini içerir. Başvuru durumu, kişisel notlar ve e-posta gönderim işaretleri dışa aktarılmaz.
+- Otomatik tarama veritabanı Git commit'lerine tekrar tekrar yazılmak yerine GitHub Actions cache ile saklanır. Mevcut depodaki veritabanı kopyası, önbellek geçişinde önceki ilanları korumak için bu sürümde tutulmuştur; cache'in başarıyla oluştuğu doğrulandıktan sonra ayrı bir temizlik adımında depodan kaldırılmalıdır.
+- Depo herkese açık olduğundan, daha önce commit edilmiş veritabanı dosyasının eski Git geçmişinde de bulunabileceğini unutmayın. Geçmişten tamamen kaldırma gerekiyorsa ayrıca geçmiş temizliği yapılmalıdır.
+
+## Otomatik başvuru güvenliği
+
+Başvuru asistanı şifre istemez ve son **Başvuruyu Gönder** adımına otomatik tıklamaz. Başvuru gönderilmeden önce form alanlarını, ek soruları ve yüklenecek CV'yi kontrol edin. Playwright bileşeni isteğe bağlıdır:
+
+```bash
+pip install -r requirements-assistant.txt
+playwright install chromium
+```
+
+Kendi profilinizi kullanmak için `applicant_profile.example.json` dosyasını `applicant_profile.json` olarak kopyalayıp bilgilerinizi girin.
+
+## Testler
+
+Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
