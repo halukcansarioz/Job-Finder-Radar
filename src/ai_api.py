@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
 
 from .ai_career import AIProviderError, DEFAULT_MODEL, analyse_with_openai
 
@@ -21,14 +22,15 @@ load_dotenv(ROOT_DIR / ".env")
 
 API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 MODEL = os.getenv("OPENAI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
+AI_PORT = int(os.getenv("AI_PORT", "8765"))
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+ALLOWED_ORIGINS = {f"http://127.0.0.1:{AI_PORT}", f"http://localhost:{AI_PORT}"}
+MAX_REQUEST_BYTES = 16_384
 
 app = FastAPI(title="İş Bulucu AI", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:8765",
-        "http://localhost:8765",
-    ],
+    allow_origins=sorted(ALLOWED_ORIGINS),
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
@@ -50,7 +52,7 @@ class JobInput(BaseModel):
 
 class CandidateInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    skills: list[str] = Field(default_factory=list, max_length=40)
+    skills: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=40)
     education: str = Field(default="", max_length=200)
     experience_summary: str = Field(default="", max_length=1800)
 
