@@ -61,6 +61,24 @@ python main.py test-email
 
 Yerel panel varsayılan olarak `http://127.0.0.1:8080` adresinde açılır.
 
+## İlan bağlantılarını doğrulama
+
+Tarama sonrasında ilan bağlantıları otomatik olarak küçük partiler hâlinde kontrol edilir. Yerel olarak elle başlatmak için:
+
+```bash
+python main.py verify --limit 25 --timeout 8
+```
+
+- HTTP 2xx yanıtları bağlantıyı **açık** olarak işaretler.
+- 404/410 ilk görüldüğünde **kapanmış olabilir** olarak işaretlenir. İkinci ayrı kontrolde de 404/410 alınırsa **kapalı** olarak doğrulanır.
+- 401/403/429, sunucu hataları ve yönlendirme/doğrulama sorunları kapanma kararı oluşturmaz.
+- Zaman aşımı ve bağlantı/DNS hataları **erişim sorunu** olarak görünür; bunlar da kapalı ilan anlamına gelmez.
+- Kontroller 24 saatten eski veya henüz kontrol edilmemiş kayıtları sırayla ele alır. Her otomatik çalıştırma en fazla 15 ilanı kontrol eder.
+- Sonuçlar ilan kartında ve yerel panelde gösterilir. Bağlantı durumu, kullanıcının başvuru aşamasından (başvuruldu, mülakat, teklif vb.) bağımsızdır.
+- İlanlar yeniden taramada kaynakta tekrar görülürse önceki kapanma şüphesi sıfırlanır ve kayıt yeniden kontrol kuyruğuna alınır.
+
+Kontrol, yalnızca HTTP/HTTPS ve herkese açık adreslere yönelir; yerel/özel ağ adresleri ve desteklenmeyen portlar reddedilir. GET yedeği gerekiyorsa yanıt gövdesi akış olarak açılır ve indirilmez.
+
 ## E-posta ayarları
 
 `.env` dosyasına SMTP bilgilerini girin. Gmail kullanıyorsanız hesabınızda iki adımlı doğrulamayı açıp Google Uygulama Şifresi oluşturun.
