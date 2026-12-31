@@ -213,6 +213,8 @@ def analyse_with_openai(
 
     try:
         response_body = response.json()
+        if not isinstance(response_body, dict):
+            raise AIProviderError(502, "AI servisinden beklenmeyen bir yanıt alındı.")
         if response_body.get("status") == "incomplete":
             raise AIProviderError(502, "AI yanıtı tamamlanmadı. Daha kısa bir ilan metniyle tekrar deneyin.")
         for item in response_body.get("output", []) or []:
