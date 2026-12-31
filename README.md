@@ -153,6 +153,10 @@ python ai_server.py
 
 Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
 
+## GitHub Actions otomasyon görünümü
+
+Ayarlar sekmesindeki otomasyon paneli, herkese açık GitHub Actions API'sinden ilan tarama workflow'u ve Python test workflow'unun son çalıştırmasını okur. Durum, çalıştırma zamanı Türkiye saatine göre ve çalıştırma bağlantısıyla gösterilir. **Durumu Yenile** düğmesi iki workflow'u yeniden sorgular. API erişilemezse panel son çalıştırma bilgisini varmış gibi göstermeyip erişim hatasını belirtir. Panel, iş akışı tetiklemek için yetki gerektirmez; manuel çalıştırma veya ayrıntılı geçmiş için Actions sayfasına bağlantı verir.
+
 ## Tam uygulama yedekleme ve geri yükleme
 
 Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, farklı tarayıcı/cihazlar arasında başvuru verilerini taşımanıza ve yerel verilerin kaybolması durumunda geri yüklemenize yardımcı olur. Sürümlü JSON yedeği ilanları, başvuru notlarını ve zaman çizelgelerini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini ve şirket dizinindeki başvuru işaretlerini içerir. Eski `{ jobs, config }` biçimindeki yedekler de geriye dönük desteklenir; eski dosyadan profil ve hazırlık listesi değiştirilmez.
