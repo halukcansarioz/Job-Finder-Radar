@@ -52,7 +52,7 @@
     ["TensorFlow", ["tensorflow"]],
     ["PyTorch", ["pytorch"]],
     ["OpenCV", ["opencv"]],
-    ["Computer Vision", ["computer vision", "bilgisayarli gor", "goruntu isleme"]],
+    ["Computer Vision", ["computer vision", "bilgisayarli goru", "goruntu isleme"]],
     ["Embedded Systems", ["embedded systems", "gomulu sistemler"]],
     ["C Programming", ["c programming", "programming language c"]],
     ["Data Science", ["data science", "veri bilimi"]],
