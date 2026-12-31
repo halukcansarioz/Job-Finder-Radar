@@ -11,18 +11,18 @@ def _normalise(value: Any) -> str:
     text = str(value or "").replace("İ", "i").replace("I", "ı").casefold().replace("ı", "i")
     text = unicodedata.normalize("NFKD", text)
     text = "".join(char for char in text if not unicodedata.combining(char))
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def _contains_phrase(text: str, phrase: str) -> bool:
-    return bool(phrase) and re.search(rf"(?<!\\w){re.escape(phrase)}(?!\\w)", text) is not None
+    return bool(phrase) and re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text) is not None
 
 
 def extract_profile_skills(profile: Mapping[str, Any]) -> List[str]:
     """Read skills from a comma/semicolon/newline-separated string or a list."""
     raw: Any = profile.get("skills", [])
     if isinstance(raw, str):
-        candidates: Iterable[Any] = re.split(r"[,;|\\n]+", raw)
+        candidates: Iterable[Any] = re.split(r"[,;|\n]+", raw)
     elif isinstance(raw, list):
         candidates = raw
     else:
@@ -31,7 +31,7 @@ def extract_profile_skills(profile: Mapping[str, Any]) -> List[str]:
     skills: List[str] = []
     seen = set()
     for candidate in candidates:
-        display = re.sub(r"\\s+", " ", str(candidate or "")).strip()
+        display = re.sub(r"\s+", " ", str(candidate or "")).strip()
         normalised = _normalise(display)
         if normalised and normalised not in seen:
             seen.add(normalised)
