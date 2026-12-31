@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Gizli bilgiler ve yerel kullanıcı profilleri
+.env
+applicant_profile.json
+browser_profile/
+
+# Geçici çıktılar
+*.log
+tmp/
