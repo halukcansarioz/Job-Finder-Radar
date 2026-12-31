@@ -88,9 +88,10 @@ function availabilityBadge(job){
     active: ['Bağlantı açık', 'availability-active'],
     suspected_closed: ['Kapanmış olabilir', 'availability-suspected'],
     closed: ['Kapalı (iki kontrol)', 'availability-closed'],
-    unreachable: ['Erişim sorunu', 'availability-unreachable']
+    unreachable: ['Erişim sorunu', 'availability-unreachable'],
+    unknown: ['Kontrol edilemedi', '']
   }[job.availability];
-  if (!meta) return '';
+  if (!meta || (job.availability === 'unknown' && !job.availability_checked_at)) return '';
   const checked = job.availability_checked_at
     ? new Date(job.availability_checked_at).toLocaleString('tr-TR')
     : '';
