@@ -1,27 +1,61 @@
+import re
 from typing import Dict, List
 from .models import JobPosting
 
 
-def score_job(job: JobPosting, search_cfg: Dict) -> int:
-    text = f"{job.title} {job.company} {job.summary} {job.location}".lower()
+def tr_lower(text: str) -> str:
+    """Türkçe karakter uyumlu küçük harf dönüşümü (İ -> i, I -> ı)."""
+    return (
+        text.replace("İ", "i")
+        .replace("I", "ı")
+        .lower()
+        .replace("\u0307", "")
+    )
 
-    excludes: List[str] = [k.lower() for k in search_cfg.get("exclude_keywords", [])]
-    if any(ex in text for ex in excludes):
+
+def _en_lower(text: str) -> str:
+    """İngilizce kısaltmalar (örn. AI, API, CI) için standart küçük harf dönüşümü."""
+    return text.replace("İ", "i").lower().replace("\u0307", "")
+
+
+def _word_match(text: str, term: str) -> bool:
+    escaped = re.escape(term)
+    pattern = rf"(?<!\w){escaped}(?!\w)"
+    return re.search(pattern, text) is not None
+
+
+def _contains_term(text_raw: str, term_raw: str) -> bool:
+    """Hem Türkçe (İ/I) hem İngilizce kısaltma (AI/API) uyumlu kelime sınırı eşleşmesi."""
+    norm_tr = tr_lower(term_raw).strip()
+    if not norm_tr:
+        return False
+    if _word_match(tr_lower(text_raw), norm_tr):
+        return True
+    if term_raw.isascii():
+        return _word_match(_en_lower(text_raw), _en_lower(term_raw).strip())
+    return False
+
+
+def score_job(job: JobPosting, search_cfg: Dict) -> int:
+    text_raw = f"{job.title} {job.company} {job.summary} {job.location}"
+
+    excludes: List[str] = [k for k in search_cfg.get("exclude_keywords", [])]
+    if any(_contains_term(text_raw, ex) for ex in excludes):
         return 0
 
     score = 0
-    keywords: List[str] = [k.lower() for k in search_cfg.get("keywords", [])]
+    keywords: List[str] = [k for k in search_cfg.get("keywords", [])]
     matched_kw = 0
     for kw in keywords:
-        if kw in job.title.lower():
+        if _contains_term(job.title, kw):
             score += 20
             matched_kw += 1
-        elif kw in text:
+        elif _contains_term(text_raw, kw):
             score += 8
             matched_kw += 1
 
-    locations: List[str] = [loc.lower() for loc in search_cfg.get("preferred_locations", [])]
-    if any(loc in job.location.lower() or loc in text for loc in locations):
+    locations: List[str] = [loc for loc in search_cfg.get("preferred_locations", [])]
+    if any(_contains_term(job.location, loc) or _contains_term(text_raw, loc) for loc in locations):
         score += 15
 
     # Savunma sanayi ve öncelikli büyük şirketlere bonus
