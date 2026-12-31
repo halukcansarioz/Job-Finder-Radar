@@ -1358,6 +1358,12 @@
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
         const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
         const historyCount = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).length : 0;
+        const allSourceLinks = Array.isArray(j.sourceLinks) ? j.sourceLinks : [];
+        const primaryUrl = safeHttpUrl(j.url);
+        const alternativeSourceLinks = allSourceLinks.filter(link => link && link.url && safeHttpUrl(link.url) !== '#' && safeHttpUrl(link.url) !== primaryUrl);
+        const sourceLinksHtml = alternativeSourceLinks.length
+          ? `<p class="text-[11px] text-slate-500 mt-1.5"><strong>Diğer kaynaklar:</strong> ${alternativeSourceLinks.map(link => `<a class="underline underline-offset-2 hover:text-slate-900" href="${escapeHtml(safeHttpUrl(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.source || 'Alternatif kaynak')}</a>`).join(' · ')}</p>`
+          : '';
         return `
           <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
@@ -1371,6 +1377,7 @@
               </div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
+              ${sourceLinksHtml}
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
@@ -2963,6 +2970,11 @@
             : null;
 
           if (existing) {
+            const incomingSourceLinks = Array.isArray(row.source_links) ? row.source_links : [];
+            if (incomingSourceLinks.length && JSON.stringify(existing.sourceLinks || []) !== JSON.stringify(incomingSourceLinks)) {
+              existing.sourceLinks = incomingSourceLinks;
+              updated++;
+            }
             // Older feeds without availability metadata must not erase a newer local result.
             if (hasAvailability) {
               const nextCheckedAt = checkedAt || existing.availabilityCheckedAt || '';
@@ -2984,6 +2996,7 @@
             category: row.category || 'genel',
             location: row.location || 'Belirtilmemiş',
             url: row.url || '#',
+            sourceLinks: Array.isArray(row.source_links) ? row.source_links : [],
             date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
             summary: row.summary || '',
             status: row.status || 'yeni',
