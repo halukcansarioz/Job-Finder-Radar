@@ -186,6 +186,10 @@ def serve_profile_transfer():
 def serve_application_backup():
     return FileResponse(ROOT_DIR / "application-backup.js", media_type="application/javascript")
 
+@app.get("/automation-status.js")
+def serve_automation_status():
+    return FileResponse(ROOT_DIR / "automation-status.js", media_type="application/javascript")
+
 
 @app.get("/application-history.js")
 def serve_application_history():
