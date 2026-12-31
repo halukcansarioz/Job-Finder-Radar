@@ -2725,18 +2725,22 @@
           const checkedAt = typeof row.availability_checked_at === 'string' && row.availability_checked_at.length <= 50
             ? row.availability_checked_at
             : '';
-          const availability = validAvailability.has(row.availability) ? row.availability : 'unknown';
+          const hasAvailability = validAvailability.has(row.availability);
+          const availability = hasAvailability ? row.availability : 'unknown';
           const httpStatus = Number.isInteger(row.availability_http_status) && row.availability_http_status >= 100 && row.availability_http_status <= 599
             ? row.availability_http_status
             : null;
 
           if (existing) {
-            const nextCheckedAt = checkedAt || existing.availabilityCheckedAt || '';
-            if (existing.availability !== availability || existing.availabilityCheckedAt !== nextCheckedAt || existing.availabilityHttpStatus !== httpStatus) {
-              existing.availability = availability;
-              existing.availabilityCheckedAt = nextCheckedAt;
-              existing.availabilityHttpStatus = httpStatus;
-              updated++;
+            // Older feeds without availability metadata must not erase a newer local result.
+            if (hasAvailability) {
+              const nextCheckedAt = checkedAt || existing.availabilityCheckedAt || '';
+              if (existing.availability !== availability || existing.availabilityCheckedAt !== nextCheckedAt || existing.availabilityHttpStatus !== httpStatus) {
+                existing.availability = availability;
+                existing.availabilityCheckedAt = nextCheckedAt;
+                existing.availabilityHttpStatus = httpStatus;
+                updated++;
+              }
             }
             continue;
           }
