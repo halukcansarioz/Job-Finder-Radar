@@ -117,6 +117,10 @@ def serve_cv_parser():
 def serve_application_assistant():
     return FileResponse(ROOT_DIR / "application-assistant.js", media_type="application/javascript")
 
+@app.get("/profile-transfer.js")
+def serve_profile_transfer():
+    return FileResponse(ROOT_DIR / "profile-transfer.js", media_type="application/javascript")
+
 
 @app.get("/data/jobs.json")
 def serve_public_jobs():
