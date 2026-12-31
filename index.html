@@ -10,6 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js" referrerpolicy="no-referrer"></script>
   <script src="./cv-parser.js"></script>
   <script src="./application-assistant.js"></script>
+  <script src="./profile-transfer.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -317,6 +318,14 @@
           <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 mb-1">Aday Profili (Ön Yazı Şablonu İçin)</h3>
             <p class="text-[11px] text-slate-500 mb-3">İlan kartındaki "Ön Yazı" butonuna bastığınızda bu bilgiler otomatik doldurulur.</p>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button id="btnExportProfile" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">Profili JSON İndir</button>
+              <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">
+                Profil Yedeği Yükle
+                <input id="inputImportProfile" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <p class="text-[10px] text-amber-700 mb-3">Yedek dosyası ad, e-posta ve telefon içerebilir. Dosyayı özel saklayın; GitHub'a veya herkese açık alanlara yüklemeyin. Dışa/içe aktarma yalnızca bu tarayıcıda yapılır.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input id="profName" type="text" placeholder="Ad Soyad" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
               <input id="profEmail" type="email" placeholder="E-posta" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -978,6 +987,7 @@
     let coverLang = 'tr';
     let currentApplicationAnalysis = null;
     let currentAiResult = null;
+    let localAiReady = false;
     let statusChart = null;
     let companyChart = null;
     let pendingCvSkills = [];
@@ -1645,22 +1655,24 @@
     async function checkLocalAiService() {
       const status = document.getElementById('aiAssistantStatus');
       const button = document.getElementById('btnAiAnalyze');
+      localAiReady = false;
       if (!(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
         status.textContent = 'AI için terminalde python ai_server.py çalıştırıp http://127.0.0.1:8765 adresini açın.';
-        button.disabled = !document.getElementById('aiPrivacyConsent').checked;
+        button.disabled = true;
         return;
       }
       try {
         const response = await fetch(getLocalAiApiBase() + '/api/health', { cache: 'no-store' });
         if (!response.ok) throw new Error('Servis yanıt vermedi.');
         const health = await response.json();
-        status.textContent = health.configured
+        localAiReady = Boolean(health.configured);
+        status.textContent = localAiReady
           ? 'AI servisi hazır · ' + health.model
           : 'Servis açık; .env dosyasında OPENAI_API_KEY eksik.';
       } catch (_) {
         status.textContent = 'AI servisi kapalı. Terminalde python ai_server.py komutunu çalıştırın.';
       }
-      button.disabled = !document.getElementById('aiPrivacyConsent').checked;
+      button.disabled = !document.getElementById('aiPrivacyConsent').checked || !localAiReady;
     }
 
     function renderAiList(id, items, emptyText) {
@@ -1688,7 +1700,7 @@
     }
 
     document.getElementById('aiPrivacyConsent').addEventListener('change', (event) => {
-      document.getElementById('btnAiAnalyze').disabled = !event.target.checked;
+      document.getElementById('btnAiAnalyze').disabled = !event.target.checked || !localAiReady;
     });
 
     document.getElementById('btnAiAnalyze').addEventListener('click', async () => {
@@ -1742,7 +1754,7 @@
         showToast(status.textContent, 'error');
       } finally {
         button.textContent = 'AI ile Analiz Et';
-        button.disabled = !document.getElementById('aiPrivacyConsent').checked;
+        button.disabled = !document.getElementById('aiPrivacyConsent').checked || !localAiReady;
       }
     });
 
@@ -1994,6 +2006,55 @@
       }
       document.getElementById('profSkills').value = combined.join(', ');
       setCvParseStatus(selected.length + ' seçili beceri profil alanına eklendi. Kalıcılaştırmak için "Profili Kaydet" düğmesine basın.', 'success');
+    });
+
+    function readProfileForm() {
+      return {
+        name: document.getElementById('profName').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        phone: document.getElementById('profPhone').value.trim(),
+        edu: document.getElementById('profEdu').value.trim(),
+        skills: document.getElementById('profSkills').value.trim()
+      };
+    }
+
+    document.getElementById('btnExportProfile').addEventListener('click', () => {
+      try {
+        if (!window.ProfileTransfer) throw new Error('Profil yedekleme modülü yüklenemedi.');
+        const backup = window.ProfileTransfer.createExport(readProfileForm());
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'is-bulucu-profil-yedegi.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Profil yedeği bilgisayarınıza indirildi. Dosyayı gizli tutun.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Profil yedeği oluşturulamadı.', 'error');
+      }
+    });
+
+    document.getElementById('inputImportProfile').addEventListener('change', async (event) => {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        if (!window.ProfileTransfer) throw new Error('Profil yedekleme modülü yüklenemedi.');
+        if (file.size > window.ProfileTransfer.MAX_FILE_BYTES) throw new Error('Profil dosyası 24 KB sınırını aşıyor.');
+        const imported = window.ProfileTransfer.parseImport(await file.text());
+        if (!window.confirm('Mevcut aday profiliniz yedek dosyasındaki bilgilerle değiştirilsin mi?')) return;
+        profile = imported;
+        saveState();
+        renderAll();
+        showToast('Aday profili yedekten geri yüklendi.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Profil yedeği içe aktarılamadı.', 'error');
+      } finally {
+        input.value = '';
+      }
     });
 
     document.getElementById('btnSaveProfile').addEventListener('click', () => {
