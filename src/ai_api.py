@@ -64,7 +64,7 @@ class AnalysisInput(BaseModel):
 def _allow_request(client_ip: str, now: float | None = None) -> bool:
     current = time.monotonic() if now is None else now
     with _request_lock:
-        history = _request_times[client_ip]
+        history = _request_times.setdefault(client_ip, deque())
         while history and current - history[0] > _RATE_WINDOW_SECONDS:
             history.popleft()
         if len(history) >= _RATE_LIMIT:
