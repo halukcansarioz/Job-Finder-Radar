@@ -1,39 +1,9 @@
 {
-  "generated_at": "2026-12-31T07:43:56.431493+00:00",
+  "generated_at": "2026-12-31T12:15:47.604443+00:00",
   "stats": {
-    "total": 74,
-    "by_status": {
-      "yeni": 74
-    },
-    "by_category": {
-      "platform": 20,
-      "remote": 1,
-      "savunma": 53
-    },
-    "last_scan": {
-      "id": 1,
-      "scanned_at": "2026-12-31T07:24:56.590339+00:00",
-      "total_found": 83,
-      "new_added": 74,
-      "errors": ""
-    }
+    "total": 80
   },
   "jobs": [
-    {
-      "job_id": "d1310ae177ea326c",
-      "title": "Tech Lead Full-Stack Rails Engineer",
-      "company": "Mitre Media",
-      "source": "Remotive",
-      "url": "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
-      "location": "USA, Canada, USA timezones",
-      "category": "remote",
-      "summary": "Yayın: 2026-12-14 | Kategori: Software Development",
-      "score": 58,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
-      "discovered_at": "2026-12-31T07:24:56.586153+00:00"
-    },
     {
       "job_id": "cb70a68913b422e4",
       "title": "İlk İşim ve Staj",
@@ -44,9 +14,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475095+00:00"
     },
     {
@@ -59,9 +26,6 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:54.708716+00:00"
     },
     {
@@ -74,9 +38,6 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:53.426168+00:00"
     },
     {
@@ -89,9 +50,6 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:51.781266+00:00"
     },
     {
@@ -104,40 +62,7 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:51.781249+00:00"
-    },
-    {
-      "job_id": "e0a8c7672b8bd18f",
-      "title": "Proses Güvenliği Mühendisi",
-      "company": "ROKETSAN",
-      "source": "ROKETSAN",
-      "url": "https://kariyer.roketsan.com.tr/kxxbwnw6blwyx9lqye49nvu34w.job",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
-      "discovered_at": "2026-12-31T07:24:46.703293+00:00"
-    },
-    {
-      "job_id": "dc982efdf3225a84",
-      "title": "İmalat ve Üretim Teknolojileri Mühendisi",
-      "company": "ROKETSAN",
-      "source": "ROKETSAN",
-      "url": "https://kariyer.roketsan.com.tr/6duttwlr59vywgc85ythe9brza.job",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
-      "discovered_at": "2026-12-31T07:24:46.703275+00:00"
     },
     {
       "job_id": "3bcfdfcbc31e45bf",
@@ -149,40 +74,7 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703262+00:00"
-    },
-    {
-      "job_id": "1f93e7fdf15bcfaa",
-      "title": "Bakım Onarım Mühendisi",
-      "company": "ROKETSAN",
-      "source": "ROKETSAN",
-      "url": "https://kariyer.roketsan.com.tr/2c7fwdpe2m5zrgg9gmu9q7t5hs.job",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
-      "discovered_at": "2026-12-31T07:24:46.703250+00:00"
-    },
-    {
-      "job_id": "902debc725f7b6e4",
-      "title": "Mekanik Üretim Mühendisi",
-      "company": "ROKETSAN",
-      "source": "ROKETSAN",
-      "url": "https://kariyer.roketsan.com.tr/yrkpnvvg7vehbqmvx6mkymt2rs.job",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
-      "discovered_at": "2026-12-31T07:24:46.703223+00:00"
     },
     {
       "job_id": "d8922496f733d59e",
@@ -194,9 +86,6 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:45.453194+00:00"
     },
     {
@@ -209,9 +98,6 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:45.453181+00:00"
     },
     {
@@ -224,9 +110,6 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:45.453166+00:00"
     },
     {
@@ -239,9 +122,6 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:45.452989+00:00"
     },
     {
@@ -254,9 +134,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475721+00:00"
     },
     {
@@ -269,9 +146,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475703+00:00"
     },
     {
@@ -284,9 +158,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475641+00:00"
     },
     {
@@ -299,9 +170,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475619+00:00"
     },
     {
@@ -314,9 +182,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475596+00:00"
     },
     {
@@ -329,9 +194,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475572+00:00"
     },
     {
@@ -344,9 +206,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475547+00:00"
     },
     {
@@ -359,10 +218,19 @@
       "category": "savunma",
       "summary": "Baykar resmi açık pozisyonlar sayfası.",
       "score": 40,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:47.737894+00:00"
+    },
+    {
+      "job_id": "d1310ae177ea326c",
+      "title": "Tech Lead Full-Stack Rails Engineer",
+      "company": "Mitre Media",
+      "source": "Remotive",
+      "url": "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
+      "location": "USA, Canada, USA timezones",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-14 | Kategori: Software Development",
+      "score": 38,
+      "discovered_at": "2026-12-31T07:24:56.586153+00:00"
     },
     {
       "job_id": "474ddae9d50a1508",
@@ -374,9 +242,6 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587149+00:00"
     },
     {
@@ -389,9 +254,6 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587145+00:00"
     },
     {
@@ -404,9 +266,6 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587141+00:00"
     },
     {
@@ -419,9 +278,6 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587137+00:00"
     },
     {
@@ -434,9 +290,6 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587133+00:00"
     },
     {
@@ -449,9 +302,6 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587126+00:00"
     },
     {
@@ -464,9 +314,6 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587122+00:00"
     },
     {
@@ -479,9 +326,6 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587118+00:00"
     },
     {
@@ -494,9 +338,6 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587113+00:00"
     },
     {
@@ -509,9 +350,6 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587108+00:00"
     },
     {
@@ -524,9 +362,6 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587101+00:00"
     },
     {
@@ -539,9 +374,6 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587096+00:00"
     },
     {
@@ -554,9 +386,6 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587092+00:00"
     },
     {
@@ -569,9 +398,6 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587087+00:00"
     },
     {
@@ -584,9 +410,6 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587082+00:00"
     },
     {
@@ -599,9 +422,6 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587074+00:00"
     },
     {
@@ -614,9 +434,6 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587069+00:00"
     },
     {
@@ -629,9 +446,6 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587064+00:00"
     },
     {
@@ -644,9 +458,6 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587058+00:00"
     },
     {
@@ -659,10 +470,79 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.587043+00:00"
+    },
+    {
+      "job_id": "48d9fa4d15161d5b",
+      "title": "Togg Açık Pozisyonlar Portalı",
+      "company": "Togg",
+      "source": "Togg",
+      "url": "https://www.kariyer.net/firma-profil/togg-201193-230593",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Togg resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:44.176740+00:00"
+    },
+    {
+      "job_id": "9275661acdf0c547",
+      "title": "Ford Otosan Açık Pozisyonlar Portalı",
+      "company": "Ford Otosan",
+      "source": "Ford Otosan",
+      "url": "https://www.kariyer.net/firma-profil/ford-otosan-1003-33",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Ford Otosan resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:42.617138+00:00"
+    },
+    {
+      "job_id": "867e1ccc5253c8f5",
+      "title": "FNSS Açık Pozisyonlar Portalı",
+      "company": "FNSS",
+      "source": "FNSS",
+      "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "FNSS resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:41.529514+00:00"
+    },
+    {
+      "job_id": "1aea68dfadb1044f",
+      "title": "TUSAŞ Açık Pozisyonlar Portalı",
+      "company": "TUSAŞ",
+      "source": "TUSAŞ",
+      "url": "https://kariyer.tusas.com/acik-pozisyonlarimiz",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "TUSAŞ resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:39.681137+00:00"
+    },
+    {
+      "job_id": "7ffdf967090f4ec6",
+      "title": "Baykar Açık Pozisyonlar Portalı",
+      "company": "Baykar",
+      "source": "Baykar",
+      "url": "https://kariyer.baykartech.com/tr/open-positions/",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Baykar resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:37.532080+00:00"
+    },
+    {
+      "job_id": "2e8570c126f0b537",
+      "title": "HAVELSAN Açık Pozisyonlar Portalı",
+      "company": "HAVELSAN",
+      "source": "HAVELSAN",
+      "url": "https://www.havelsan.com/tr/alim-sureci",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "HAVELSAN resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
+      "score": 25,
+      "discovered_at": "2026-12-31T12:15:34.777656+00:00"
     },
     {
       "job_id": "2a2fe79f7b253cff",
@@ -674,9 +554,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475885+00:00"
     },
     {
@@ -689,9 +566,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475303+00:00"
     },
     {
@@ -704,9 +578,6 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:56.475197+00:00"
     },
     {
@@ -719,9 +590,6 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:55.010955+00:00"
     },
     {
@@ -734,9 +602,6 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:55.010879+00:00"
     },
     {
@@ -749,9 +614,6 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:55.010860+00:00"
     },
     {
@@ -764,9 +626,6 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:55.010797+00:00"
     },
     {
@@ -779,9 +638,6 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:54.709149+00:00"
     },
     {
@@ -794,9 +650,6 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:54.708916+00:00"
     },
     {
@@ -809,9 +662,6 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:54.708804+00:00"
     },
     {
@@ -824,9 +674,6 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:53.426744+00:00"
     },
     {
@@ -839,9 +686,6 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:53.426404+00:00"
     },
     {
@@ -854,9 +698,6 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:53.426280+00:00"
     },
     {
@@ -869,9 +710,6 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:51.781020+00:00"
     },
     {
@@ -884,9 +722,6 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:50.938810+00:00"
     },
     {
@@ -899,9 +734,6 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:50.938775+00:00"
     },
     {
@@ -914,9 +746,6 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:50.938578+00:00"
     },
     {
@@ -929,9 +758,6 @@
       "category": "savunma",
       "summary": "Savunma Kariyer (HAVELSAN) resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:47.738170+00:00"
     },
     {
@@ -944,10 +770,55 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703305+00:00"
+    },
+    {
+      "job_id": "e0a8c7672b8bd18f",
+      "title": "Proses Güvenliği Mühendisi",
+      "company": "ROKETSAN",
+      "source": "ROKETSAN",
+      "url": "https://kariyer.roketsan.com.tr/kxxbwnw6blwyx9lqye49nvu34w.job",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:46.703293+00:00"
+    },
+    {
+      "job_id": "dc982efdf3225a84",
+      "title": "İmalat ve Üretim Teknolojileri Mühendisi",
+      "company": "ROKETSAN",
+      "source": "ROKETSAN",
+      "url": "https://kariyer.roketsan.com.tr/6duttwlr59vywgc85ythe9brza.job",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:46.703275+00:00"
+    },
+    {
+      "job_id": "1f93e7fdf15bcfaa",
+      "title": "Bakım Onarım Mühendisi",
+      "company": "ROKETSAN",
+      "source": "ROKETSAN",
+      "url": "https://kariyer.roketsan.com.tr/2c7fwdpe2m5zrgg9gmu9q7t5hs.job",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:46.703250+00:00"
+    },
+    {
+      "job_id": "902debc725f7b6e4",
+      "title": "Mekanik Üretim Mühendisi",
+      "company": "ROKETSAN",
+      "source": "ROKETSAN",
+      "url": "https://kariyer.roketsan.com.tr/yrkpnvvg7vehbqmvx6mkymt2rs.job",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2026-12-31T07:24:46.703223+00:00"
     },
     {
       "job_id": "5532894ca011f1ad",
@@ -959,9 +830,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703208+00:00"
     },
     {
@@ -974,9 +842,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703190+00:00"
     },
     {
@@ -989,9 +854,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703170+00:00"
     },
     {
@@ -1004,9 +866,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703150+00:00"
     },
     {
@@ -1019,9 +878,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703130+00:00"
     },
     {
@@ -1034,9 +890,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703108+00:00"
     },
     {
@@ -1049,9 +902,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703088+00:00"
     },
     {
@@ -1064,9 +914,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.703068+00:00"
     },
     {
@@ -1079,9 +926,6 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:46.702979+00:00"
     },
     {
@@ -1094,9 +938,6 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:45.453114+00:00"
     },
     {
@@ -1109,9 +950,6 @@
       "category": "savunma",
       "summary": "ASELSANNet resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:42.276660+00:00"
     },
     {
@@ -1124,9 +962,6 @@
       "category": "savunma",
       "summary": "ASELSAN resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "status": "yeni",
-      "notes": "",
-      "notified": 0,
       "discovered_at": "2026-12-31T07:24:41.500767+00:00"
     }
   ]
