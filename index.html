@@ -1901,6 +1901,20 @@
       }
     }
 
+
+    function readStoredArrayForBackup(key) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      let value;
+      try { value = JSON.parse(raw); } catch (_) {
+        throw new Error('Kayıtlı arama veya bildirim verisi okunamadı; yedek oluşturulmadı.');
+      }
+      if (!Array.isArray(value)) {
+        throw new Error('Kayıtlı arama veya bildirim verisi geçersiz; yedek oluşturulmadı.');
+      }
+      return value;
+    }
+
     function persistImportedValues(values) {
       const previous = new Map();
       for (const [key] of values) previous.set(key, localStorage.getItem(key));
@@ -1928,7 +1942,9 @@
           prepItems,
           companyApplications: window.CompanyDirectory && window.CompanyDirectory.getApplied
             ? window.CompanyDirectory.getApplied()
-            : readCompanyApplicationsForBackup()
+            : readCompanyApplicationsForBackup(),
+          savedSearches: readStoredArrayForBackup('is_bulucu_saved_searches_v1'),
+          searchNotifications: readStoredArrayForBackup('is_bulucu_search_notifications_v1')
         });
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -1958,7 +1974,7 @@
         if (imported.legacy) {
           const accepted = window.confirm(
             'Bu, eski biçimli bir JSON yedeği. ' + imported.state.jobs.length +
-            ' ilan ve eşleşme ayarları geri yüklenecek. Profiliniz, hazırlık listeniz ve şirket başvuru işaretleriniz korunacak. Devam edilsin mi?'
+            ' ilan ve eşleşme ayarları geri yüklenecek. Profiliniz, hazırlık listeniz, şirket başvuru işaretleriniz, kayıtlı aramalarınız ve bildirimleriniz korunacak. Devam edilsin mi?'
           );
           if (!accepted) return;
           persistImportedValues([
@@ -1973,16 +1989,24 @@
             'Tam yedek geri yüklenecek: ' + state.jobs.length + ' ilan, ' +
             state.jobs.reduce((total, job) => total + job.history.length, 0) +
             ' geçmiş kaydı ve ' + state.prepItems.length +
-            ' hazırlık maddesi. Mevcut ilanlar, profil, ayarlar, geçmiş ve hazırlık listeniz yedek dosyasındaki verilerle değiştirilecek. Devam edilsin mi?'
+            ' hazırlık maddesi, ' + state.savedSearches.length + ' kayıtlı arama ve ' +
+            state.searchNotifications.length + ' arama bildirimi. Mevcut ilanlar, profil, ayarlar, geçmiş, hazırlık listeniz ve kayıtlı arama verileriniz yedek dosyasında bu alanlar varsa değiştirilecek. Devam edilsin mi?'
           );
           if (!accepted) return;
-          persistImportedValues([
+          const values = [
             [STORAGE_KEY_JOBS, JSON.stringify(state.jobs)],
             [STORAGE_KEY_CFG, JSON.stringify(state.config)],
             [STORAGE_KEY_PROFILE, JSON.stringify(state.profile)],
             [STORAGE_KEY_PREP, JSON.stringify(state.prepItems)],
             ['is_bulucu_company_applied_v1', JSON.stringify(state.companyApplications)]
-          ]);
+          ];
+          if (imported.includesSearchData) {
+            values.push(
+              ['is_bulucu_saved_searches_v1', JSON.stringify(state.savedSearches)],
+              ['is_bulucu_search_notifications_v1', JSON.stringify(state.searchNotifications)]
+            );
+          }
+          persistImportedValues(values);
           jobs = state.jobs;
           config = state.config;
           profile = state.profile;
