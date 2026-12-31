@@ -39,7 +39,7 @@ class TestDuplicateNormalization(unittest.TestCase):
             "company": "EXAMPLE Teknoloji",
             "title": "Backend Developer",
             "location": "ISTANBUL",
-            "summary": DESCRIPTION + " Candidates should communicate clearly.",
+            "summary": DESCRIPTION + " remotely.",
         }
         self.assertTrue(are_duplicate_postings(first, second))
 
