@@ -42,11 +42,23 @@ function sampleState() {
       skills: 'Python, SQL'
     },
     prepItems: [{ id: 'prep-1', text: 'CV dosyasını güncelle', cat: 'Genel', done: true }],
-    companyApplications: { 'Example AŞ': '31.12.2026' }
+    companyApplications: { 'Example AŞ': '31.12.2026' },
+    savedSearches: [{
+      id: 'search-1', name: 'Kocaeli Python', company: 'Example', location: 'Kocaeli',
+      positionTerms: ['Backend', 'Software'], skillTerms: ['Python', 'SQL'],
+      enabled: true, browserNotifications: true, knownJobIds: ['job-old-1', 'job-old-2'],
+      createdAt: '2026-12-31T09:00:00.000Z'
+    }],
+    searchNotifications: [{
+      id: 'search-1:job-new-1', searchId: 'search-1', searchName: 'Kocaeli Python',
+      jobId: 'job-new-1', jobTitle: 'Python Developer', company: 'Example',
+      url: 'https://example.com/jobs/new-1', createdAt: '2026-12-31T10:00:00.000Z',
+      read: false
+    }]
   };
 }
 
-test('tam yedek; ilanları, başvuru geçmişini, ayarları, profili ve hazırlık listesini korur', () => {
+test('tam yedek; başvuru verileriyle kayıtlı aramaları ve bildirimleri korur', () => {
   const exported = Backup.createExport(sampleState(), '2026-12-31T10:00:00.000Z');
   assert.equal(exported.format, 'is-bulucu-application-backup');
   assert.equal(exported.version, 1);
@@ -55,6 +67,9 @@ test('tam yedek; ilanları, başvuru geçmişini, ayarları, profili ve hazırl�
   assert.deepEqual(imported.state, exported.state);
   assert.equal(imported.state.jobs[0].history[0].note, 'Teknik görüşme planlandı.');
   assert.deepEqual(imported.state.companyApplications, { 'Example AŞ': '31.12.2026' });
+  assert.equal(imported.includesSearchData, true);
+  assert.deepEqual(imported.state.savedSearches, exported.state.savedSearches);
+  assert.deepEqual(imported.state.searchNotifications, exported.state.searchNotifications);
 });
 
 test('dışa aktarma yalnızca izin verilen alanları korur; API anahtarı ve CV gibi alanları dışarıda bırakır', () => {
@@ -158,4 +173,59 @@ test('şirket başvuru işaretleri güvenli biçimde normalize edilir', () => {
   const invalid = sampleState();
   invalid.companyApplications = [];
   assert.throws(() => Backup.createExport(invalid), /geçerli bir nesne/);
+});
+
+test('önceki sürüm tam yedekleri kayıtlı arama ve bildirimleri mevcut tarayıcıda korur', () => {
+  const exported = Backup.createExport(sampleState());
+  delete exported.state.savedSearches;
+  delete exported.state.searchNotifications;
+  const imported = Backup.parseImport(JSON.stringify(exported));
+  assert.equal(imported.legacy, false);
+  assert.equal(imported.includesSearchData, false);
+  assert.deepEqual(imported.state.savedSearches, []);
+  assert.deepEqual(imported.state.searchNotifications, []);
+});
+
+test('kayıtlı aramalar yinelenen kimlikleri, boş ölçütleri ve fazla terimleri reddeder', () => {
+  const duplicate = sampleState();
+  duplicate.savedSearches.push({ ...duplicate.savedSearches[0] });
+  assert.throws(() => Backup.createExport(duplicate), /yinelenen kimlik/);
+  const noCriteria = sampleState();
+  noCriteria.savedSearches[0].company = '';
+  noCriteria.savedSearches[0].location = '';
+  noCriteria.savedSearches[0].positionTerms = [];
+  noCriteria.savedSearches[0].skillTerms = [];
+  assert.throws(() => Backup.createExport(noCriteria), /en az bir arama ölçütü/);
+  const tooManyTerms = sampleState();
+  tooManyTerms.savedSearches[0].skillTerms = Array.from({ length: 13 }, (_, i) => 'skill-' + i);
+  assert.throws(() => Backup.createExport(tooManyTerms), /en fazla 12 terim/);
+});
+
+test('bildirimler güvenli URL, benzersiz kimlik ve boolean okunma alanıyla doğrulanır', () => {
+  const unsafeUrl = sampleState();
+  unsafeUrl.searchNotifications[0].url = 'javascript:alert(1)';
+  assert.throws(() => Backup.createExport(unsafeUrl), /yalnızca HTTP\/HTTPS/);
+  const duplicate = sampleState();
+  duplicate.searchNotifications.push({ ...duplicate.searchNotifications[0] });
+  assert.throws(() => Backup.createExport(duplicate), /yinelenen kimlik/);
+  const invalidRead = sampleState();
+  invalidRead.searchNotifications[0].read = 'false';
+  assert.throws(() => Backup.createExport(invalidRead), /okunma durumu geçersiz/);
+});
+
+test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => {
+  const tooManySearches = sampleState();
+  tooManySearches.savedSearches = Array.from({ length: Backup.MAX_SAVED_SEARCHES + 1 }, (_, i) => ({
+    id: 'search-' + i, name: 'Search ' + i, company: 'Example', location: '',
+    positionTerms: [], skillTerms: [], enabled: true, browserNotifications: false,
+    knownJobIds: [], createdAt: '2026-12-31T09:00:00.000Z'
+  }));
+  assert.throws(() => Backup.createExport(tooManySearches), /en fazla 100 kayıtlı arama/);
+  const tooManyNotifications = sampleState();
+  tooManyNotifications.searchNotifications = Array.from({ length: Backup.MAX_SEARCH_NOTIFICATIONS + 1 }, (_, i) => ({
+    id: 'search-1:job-' + i, searchId: 'search-1', searchName: 'Kocaeli Python',
+    jobId: 'job-' + i, jobTitle: 'Developer', company: 'Example',
+    url: 'https://example.com/jobs/' + i, createdAt: '2026-12-31T10:00:00.000Z', read: false
+  }));
+  assert.throws(() => Backup.createExport(tooManyNotifications), /en fazla 100 arama bildirimi/);
 });
