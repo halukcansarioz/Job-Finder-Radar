@@ -65,6 +65,14 @@ def cmd_scan(notify: bool = False) -> None:
         encoding="utf-8",
     )
 
+    (DATA_DIR / "companies.json").write_text(
+        json.dumps(
+            [{"name": c["name"], "city": c.get("city", ""), "url": c["url"], "scanned": bool(c.get("link_pattern"))}
+             for c in cfg["sources"]["defense_companies"]],
+            ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+
     pending = storage.pending_ids()
     items = {j.job_id: j for j in scored}
     if cfg["notifications"].get("send_only_new", True):

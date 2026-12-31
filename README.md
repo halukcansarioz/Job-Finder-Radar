@@ -7,9 +7,9 @@ GitHub zamanlanmış işleri gecikmeli başlatabilir.
 
 | Kaynak | Yöntem |
 |---|---|
-| ROKETSAN, Baykar, HAVELSAN programları | Kariyer sayfası taranır |
-| ASELSAN, HAVELSAN, TUSAŞ, TÜBİTAK | Alım haberleri (Google Haberler) |
-| ASELSAN, ASELSANNet, HAVELSAN portalları | Taranamıyor; e-postada doğrudan bağlantı |
+| TUSAŞ, ROKETSAN, Baykar, HAVELSAN programları | Kariyer sayfası taranır |
+| ASELSAN, HAVELSAN, STM, TÜBİTAK, MKE, FNSS | Alım haberleri (Google Haberler) |
+| Diğer savunma şirketleri (liste: `config.yaml`) | Taranamıyor; e-postada doğrudan bağlantı |
 | LinkedIn, Kariyer.net, Indeed, Youthall | E-postada hazır arama bağlantısı |
 | Remotive | API |
 

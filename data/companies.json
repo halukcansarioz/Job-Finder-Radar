@@ -1,0 +1,188 @@
+[
+ {
+  "name": "ASELSAN",
+  "city": "Ankara",
+  "url": "https://akariyer.aselsan.com/",
+  "scanned": false
+ },
+ {
+  "name": "TUSAŞ",
+  "city": "Ankara",
+  "url": "https://kariyer.tusas.com/acik-pozisyonlarimiz",
+  "scanned": true
+ },
+ {
+  "name": "ROKETSAN",
+  "city": "Ankara",
+  "url": "https://kariyer.roketsan.com.tr/jobs",
+  "scanned": true
+ },
+ {
+  "name": "Baykar",
+  "city": "İstanbul",
+  "url": "https://kariyer.baykartech.com/tr/open-positions/",
+  "scanned": true
+ },
+ {
+  "name": "HAVELSAN Programlar",
+  "city": "Ankara",
+  "url": "https://www.havelsan.com/tr/alim-sureci",
+  "scanned": true
+ },
+ {
+  "name": "HAVELSAN Kovan",
+  "city": "Ankara",
+  "url": "https://kariyer.havelsan.com.tr/",
+  "scanned": false
+ },
+ {
+  "name": "STM",
+  "city": "Ankara",
+  "url": "https://isealim.stm.com.tr",
+  "scanned": false
+ },
+ {
+  "name": "ASFAT",
+  "city": "Ankara",
+  "url": "https://asfat.com.tr/kariyer",
+  "scanned": false
+ },
+ {
+  "name": "MKE",
+  "city": "Ankara",
+  "url": "https://kariyer.mke.gov.tr/giris-yap",
+  "scanned": false
+ },
+ {
+  "name": "BMC",
+  "city": "İzmir",
+  "url": "https://www.bmc.com.tr/kurumsal/insan-kaynaklari",
+  "scanned": false
+ },
+ {
+  "name": "Otokar",
+  "city": "Sakarya",
+  "url": "https://www.otokar.com.tr/careers/join-us",
+  "scanned": false
+ },
+ {
+  "name": "FNSS",
+  "city": "Ankara",
+  "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+  "scanned": false
+ },
+ {
+  "name": "TEI",
+  "city": "Eskişehir",
+  "url": "https://www.tei.com.tr/en/career/job-applications-en",
+  "scanned": false
+ },
+ {
+  "name": "ASPİLSAN",
+  "city": "Kayseri",
+  "url": "https://www.aspilsan.com/en/corporate/career/",
+  "scanned": false
+ },
+ {
+  "name": "SDT",
+  "city": "Ankara",
+  "url": "https://www.sdt.com.tr/tr/kariyer",
+  "scanned": false
+ },
+ {
+  "name": "Altınay",
+  "city": "İstanbul",
+  "url": "https://altinay.com/tr/kariyer",
+  "scanned": false
+ },
+ {
+  "name": "Meteksan Savunma",
+  "city": "Ankara",
+  "url": "https://www.meteksan.com/en/kariyer",
+  "scanned": false
+ },
+ {
+  "name": "TÜBİTAK SAGE",
+  "city": "Ankara",
+  "url": "https://kariyer.tubitak.gov.tr/",
+  "scanned": false
+ },
+ {
+  "name": "TÜBİTAK BİLGEM",
+  "city": "Kocaeli",
+  "url": "https://bilgem.tubitak.gov.tr/kariyer/",
+  "scanned": false
+ },
+ {
+  "name": "Nurol Makina",
+  "city": "Ankara",
+  "url": "https://www.nurolmakina.com.tr/tr/kariyer",
+  "scanned": false
+ },
+ {
+  "name": "Katmerciler",
+  "city": "İzmir",
+  "url": "https://katmerciler.com.tr/en/institutional/job-application-form/",
+  "scanned": false
+ },
+ {
+  "name": "Yonca-Onuk (ana sayfa)",
+  "city": "İstanbul",
+  "url": "https://www.yonca-onuk.com/",
+  "scanned": false
+ },
+ {
+  "name": "Dearsan",
+  "city": "İstanbul",
+  "url": "https://www.dearsan.com/en/application-form/",
+  "scanned": false
+ },
+ {
+  "name": "Sarsılmaz",
+  "city": "Düzce",
+  "url": "https://www.sarsilmaz.com/tr/sayfa/insankaynaklari",
+  "scanned": false
+ },
+ {
+  "name": "Alp Havacılık",
+  "city": "Eskişehir",
+  "url": "http://alpik.alp.com.tr",
+  "scanned": false
+ },
+ {
+  "name": "Kale Grubu",
+  "city": "İstanbul",
+  "url": "https://kalegrubu.com.tr/insan-kaynaklari/insan-kaynaklari-uygulamalari",
+  "scanned": false
+ },
+ {
+  "name": "CTech",
+  "city": "İstanbul",
+  "url": "https://ctech.com.tr/en/career/",
+  "scanned": false
+ },
+ {
+  "name": "Milsoft",
+  "city": "Ankara",
+  "url": "https://www.milsoft.com.tr/kurumsal/insan-kaynaklari",
+  "scanned": false
+ },
+ {
+  "name": "Titra",
+  "city": "Ankara",
+  "url": "https://www.titra.com.tr/career",
+  "scanned": false
+ },
+ {
+  "name": "ASELSANNet",
+  "city": "Ankara",
+  "url": "https://kariyerportal.aselsannet.com.tr/",
+  "scanned": false
+ },
+ {
+  "name": "Asisguard",
+  "city": "Ankara",
+  "url": "https://asisguard.com.tr/en/career",
+  "scanned": false
+ }
+]
