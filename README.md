@@ -11,6 +11,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Tekrar kontrolü:** SQLite veritabanı aynı ilanların tekrar eklenmesini engeller.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
 - **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
+- **Kayıtlı aramalar:** Şirket, pozisyon/anahtar kelime, şehir ve beceri kriterlerini tarayıcıda saklar; yeni eşleşmeler için uygulama içi bildirim oluşturur. Tarayıcı bildirimi isteğe bağlı ve izin kontrollüdür.
 - **Başvuru asistanı:** Playwright ile görünür tarayıcıda standart form alanlarını doldurmayı dener; son gönderim kararı kullanıcıda kalır.
 - **GitHub Pages arayüzü:** `index.html` ve `data/jobs.json` ile tarama sonuçlarını gösterir.
 
@@ -60,6 +61,17 @@ python main.py test-email
 ```
 
 Yerel panel varsayılan olarak `http://127.0.0.1:8080` adresinde açılır.
+
+## Kayıtlı aramalar ve yeni eşleşmeler
+
+İlan Radarı sekmesindeki **Kayıtlı aramalar ve yeni eşleşmeler** alanında arama oluşturabilirsiniz. Arama adı zorunludur; şirket, pozisyon/anahtar kelime, şehir ve beceri alanlarından en az biri doldurulmalıdır.
+
+- Doldurulan farklı alanlar birlikte uygulanır (AND); aynı alana virgülle yazılan kelimelerden herhangi biri eşleşebilir (OR).
+- Arama kaydedildiğinde mevcut ilanlar başlangıç listesi kabul edilir; geçmiş ilanlar için bildirim oluşturulmaz.
+- Sonradan tarama akışına eklenen yeni ilanlar eşleşirse uygulama içinde kalıcı bildirim oluşur. Bildirimler tarayıcıda saklanır ve okundu işaretlenebilir.
+- **Tarayıcı bildirimi aç** düğmesi yalnızca o kayıtlı arama için tarayıcı izni ister. İzin verilmezse uygulama içi bildirimler çalışmaya devam eder.
+- Kriterler, bilinen ilan kimlikleri ve bildirimler bu tarayıcının `localStorage` alanında kalır; sunucuya veya e-postaya gönderilmez.
+- Aramalar duraklatılabilir, yeniden etkinleştirilebilir veya silinebilir.
 
 ## E-posta ayarları
 
