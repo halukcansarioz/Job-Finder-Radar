@@ -161,7 +161,7 @@ Bu özellik şu an harici bir LLM/AI servisi kullanmaz. Katalog tabanlı, determ
 
 ## Başvuru takip tarihleri ve takvim
 
-İlan kartında veya Kanban sütununda **Takip tarihi** düğmesiyle her ilan için ayrı bir geri dönüş kontrolü, mülakat hazırlığı ya da yeniden iletişim tarihi belirlenebilir. Başvuru takibi ekranı gecikenleri, bugün yapılacakları, önümüzdeki 7 günü ve daha ileri tarihleri ayrı sayar; ilk 8 yakın takip kaydını gösterir. Tarihler CSV dışa aktarımına da eklenir.
+İlan kartında veya Kanban sütununda **Takip tarihi** düğmesiyle her ilan için ayrı bir geri dönüş kontrolü, mülakat hazırlığı ya da yeniden iletişim tarihi belirlenebilir. Başvuru takibi ekranı gecikenleri, bugün yapılacakları, önümüzdeki 7 günü ve daha ileri tarihleri ayrı sayar; ilk 8 yakın takip kaydını gösterir. İlan Radarı'nda geciken, bugün yapılacak ve 7 gün içindeki takipleri tek tıkla filtreleyebilirsiniz. Tarihler CSV dışa aktarımına da eklenir.
 
 Kartın takvim düğmesi, kayıtlı takip tarihini tüm gün süren bir `.ics` etkinliği olarak indirir. Henüz tarih belirlenmemişse ertesi gün kullanılır. Takip tarihleri uygulamanın diğer başvuru bilgileri gibi yalnızca bu tarayıcının `localStorage` alanında saklanır. Uygulama kapalıyken kendiliğinden bildirim göndermez; indirilen takvim etkinliğini kullandığınız takvim uygulamasına ekleyebilirsiniz.
 
