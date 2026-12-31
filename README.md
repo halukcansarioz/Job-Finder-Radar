@@ -71,7 +71,7 @@ python main.py verify --limit 25 --timeout 8
 
 - HTTP 2xx yanıtları bağlantıyı **açık** olarak işaretler.
 - 404/410 ilk görüldüğünde **kapanmış olabilir** olarak işaretlenir. İkinci ayrı kontrolde de 404/410 alınırsa **kapalı** olarak doğrulanır.
-- 401/403/429, sunucu hataları ve yönlendirme/doğrulama sorunları kapanma kararı oluşturmaz.
+- 401/403/429, sunucu hataları ve yönlendirme/doğrulama sorunları kapanma kararı oluşturmaz; kontrol edilen yanıt **kontrol edilemedi** etiketi ve varsa HTTP koduyla gösterilir.
 - Zaman aşımı ve bağlantı/DNS hataları **erişim sorunu** olarak görünür; bunlar da kapalı ilan anlamına gelmez.
 - Kontroller 24 saatten eski veya henüz kontrol edilmemiş kayıtları sırayla ele alır. Her otomatik çalıştırma en fazla 15 ilanı kontrol eder.
 - Sonuçlar ilan kartında ve yerel panelde gösterilir. Bağlantı durumu, kullanıcının başvuru aşamasından (başvuruldu, mülakat, teklif vb.) bağımsızdır.
