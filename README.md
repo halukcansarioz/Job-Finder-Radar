@@ -11,6 +11,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Tekrar kontrolü:** SQLite veritabanı aynı ilanların tekrar eklenmesini engeller.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
 - **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
+- **Kayıtlı aramalar:** Şirket, pozisyon/anahtar kelime, şehir ve beceri kriterlerini tarayıcıda saklar; yeni eşleşmeler için uygulama içi bildirim oluşturur. Tarayıcı bildirimi isteğe bağlı ve izin kontrollüdür.
 - **Başvuru asistanı:** Playwright ile görünür tarayıcıda standart form alanlarını doldurmayı dener; son gönderim kararı kullanıcıda kalır.
 - **GitHub Pages arayüzü:** `index.html` ve `data/jobs.json` ile tarama sonuçlarını gösterir.
 
@@ -78,6 +79,17 @@ python main.py verify --limit 25 --timeout 8
 - İlanlar yeniden taramada kaynakta tekrar görülürse önceki kapanma şüphesi sıfırlanır ve kayıt yeniden kontrol kuyruğuna alınır.
 
 Kontrol, yalnızca HTTP/HTTPS ve herkese açık adreslere yönelir; yerel/özel ağ adresleri ve desteklenmeyen portlar reddedilir. GET yedeği gerekiyorsa yanıt gövdesi akış olarak açılır ve indirilmez.
+
+## Kayıtlı aramalar ve yeni eşleşmeler
+
+İlan Radarı sekmesindeki **Kayıtlı aramalar ve yeni eşleşmeler** alanında arama oluşturabilirsiniz. Arama adı zorunludur; şirket, pozisyon/anahtar kelime, şehir ve beceri alanlarından en az biri doldurulmalıdır.
+
+- Doldurulan farklı alanlar birlikte uygulanır (AND); aynı alana virgülle yazılan kelimelerden herhangi biri eşleşebilir (OR).
+- Arama kaydedildiğinde mevcut ilanlar başlangıç listesi kabul edilir; geçmiş ilanlar için bildirim oluşturulmaz.
+- Yeni ilanlar, `data/jobs.json` akışı sayfa açıldığında eşitlendiğinde eşleştirilir. Yeni eşleşmeler uygulama içinde kalıcı bildirim oluşturur; yeni akışı kontrol etmek için sayfayı yenileyin.
+- **Tarayıcı bildirimi aç** düğmesi yalnızca o kayıtlı arama için tarayıcı izni ister. Sayfa kapalıyken arka plan push bildirimi gönderilmez.
+- Kriterler, bilinen ilan kimlikleri ve bildirimler bu tarayıcının `localStorage` alanında kalır; sunucuya veya e-postaya gönderilmez.
+- Aramalar duraklatılabilir, yeniden etkinleştirilebilir veya silinebilir. Duraklatılmış arama, bu sırada gelen eşleşmeleri sessizce başlangıç listesine alır; yeniden etkinleştirildiğinde eski ilanlar için toplu/gecikmiş bildirim oluşturmaz.
 
 ## E-posta ayarları
 

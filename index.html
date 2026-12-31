@@ -14,6 +14,7 @@
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
   <script src="./company-directory.js"></script>
+  <script src="./saved-searches.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -181,6 +182,36 @@
           <span id="lastRemoteSync" class="text-emerald-700 font-medium"></span>
         </div>
       </div>
+
+      <details id="savedSearchDetails" class="bg-white border border-slate-200 rounded-xl p-4 mb-4 shadow-sm">
+        <summary class="cursor-pointer text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
+          <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+          Kayıtlı aramalar ve yeni eşleşmeler
+          <span id="savedSearchUnreadCount" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0 yeni</span>
+        </summary>
+        <div class="mt-4 border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 mb-3">Doldurduğun alanlar birlikte aranır; aynı alandaki virgülle ayrılmış kelimelerden herhangi biri eşleşebilir. Arama kaydedildiği anda mevcut ilanlar başlangıç noktası kabul edilir; yalnızca sonradan gelen yeni ilanlar bildirim üretir.</p>
+          <form id="formSavedSearch" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input id="savedSearchName" type="text" maxlength="60" required placeholder="Arama adı (örn. Backend)" aria-label="Kayıtlı arama adı" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <input id="savedSearchCompany" type="text" maxlength="100" placeholder="Şirket (örn. ASELSAN)" aria-label="Şirket kriteri" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <input id="savedSearchPosition" type="text" maxlength="240" placeholder="Pozisyon / kelime (Python, Backend)" aria-label="Pozisyon veya anahtar kelime" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <input id="savedSearchLocation" type="text" maxlength="100" placeholder="Şehir / konum" aria-label="Konum kriteri" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <input id="savedSearchSkills" type="text" maxlength="240" placeholder="Beceriler (SQL, Docker)" aria-label="Beceri kriteri" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-2">
+              <button type="submit" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Aramayı Kaydet</button>
+              <span class="text-[11px] text-slate-500">Kriterler ve bildirimler bu tarayıcıda saklanır; e-posta gönderilmez.</span>
+            </div>
+          </form>
+        </div>
+        <div id="savedSearchList" class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-4"></div>
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold text-slate-800">Yeni eşleşme bildirimleri</h3>
+            <button id="btnMarkSearchNotificationsRead" type="button" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900">Tümünü okundu işaretle</button>
+          </div>
+          <div id="savedSearchNotifications" class="space-y-2"></div>
+        </div>
+      </details>
 
       <div id="remoteErrorBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2"></div>
 
@@ -693,6 +724,8 @@
     const STORAGE_KEY_CFG = 'is_bulucu_cfg_v1';
     const STORAGE_KEY_PROFILE = 'is_bulucu_profile_v1';
     const STORAGE_KEY_PREP = 'is_bulucu_prep_v1';
+    const STORAGE_KEY_SAVED_SEARCHES = 'is_bulucu_saved_searches_v1';
+    const STORAGE_KEY_SEARCH_NOTIFICATIONS = 'is_bulucu_search_notifications_v1';
     const DEFAULT_PREP = [
       { id: 'p1', text: 'Güncel Türkçe ve İngilizce CV PDF dosyasını hazırla', cat: 'Genel', done: false },
       { id: 'p2', text: 'GitHub profilini ve öne çıkan 2-3 projeyi düzenle', cat: 'Teknik', done: false },
@@ -1094,6 +1127,10 @@
     let config = loadState(STORAGE_KEY_CFG, DEFAULT_CONFIG);
     let profile = loadState(STORAGE_KEY_PROFILE, DEFAULT_PROFILE);
     let prepItems = loadState(STORAGE_KEY_PREP, DEFAULT_PREP);
+    let savedSearches = loadState(STORAGE_KEY_SAVED_SEARCHES, []);
+    let savedSearchNotifications = loadState(STORAGE_KEY_SEARCH_NOTIFICATIONS, []);
+    if (!Array.isArray(savedSearches)) savedSearches = [];
+    if (!Array.isArray(savedSearchNotifications)) savedSearchNotifications = [];
     let activeChip = 'all';
     let editingNoteJobId = null;
     let editingFollowUpJobId = null;
@@ -1125,6 +1162,8 @@
         localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
         localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
         localStorage.setItem(STORAGE_KEY_PREP, JSON.stringify(prepItems));
+        localStorage.setItem(STORAGE_KEY_SAVED_SEARCHES, JSON.stringify(savedSearches));
+        localStorage.setItem(STORAGE_KEY_SEARCH_NOTIFICATIONS, JSON.stringify(savedSearchNotifications));
       } catch (_) {
         // Depolama kullanılamazsa bellek içi devam et
       }
@@ -1615,9 +1654,198 @@
       window.CompanyDirectory?.render(profile);
       renderPrep();
       renderSettings();
+      renderSavedSearches();
       renderCharts();
       if (window.lucide) lucide.createIcons();
     }
+
+    function renderSavedSearches() {
+      const list = document.getElementById('savedSearchList');
+      const notificationList = document.getElementById('savedSearchNotifications');
+      if (!list || !notificationList || !window.SavedJobSearches) return;
+
+      const unread = window.SavedJobSearches.getUnreadCount(savedSearchNotifications);
+      document.getElementById('savedSearchUnreadCount').textContent = unread + ' yeni';
+      document.getElementById('btnMarkSearchNotificationsRead').disabled = unread === 0;
+
+      if (!savedSearches.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 lg:col-span-2">Henüz kayıtlı arama yok. Yukarıdaki alanları doldurarak ilk aramanı kaydet.</p>';
+      } else {
+        list.innerHTML = savedSearches.map(function (search) {
+          const criteria = [];
+          if (search.company) criteria.push('Şirket: ' + escapeHtml(search.company));
+          if (search.positionTerms && search.positionTerms.length) criteria.push('Pozisyon: ' + escapeHtml(search.positionTerms.join(', ')));
+          if (search.location) criteria.push('Konum: ' + escapeHtml(search.location));
+          if (search.skillTerms && search.skillTerms.length) criteria.push('Beceri: ' + escapeHtml(search.skillTerms.join(', ')));
+          const count = window.SavedJobSearches.getMatchCount(jobs, search);
+          const statusText = search.enabled === false ? 'Duraklatıldı' : count + ' mevcut eşleşme';
+          const browserText = search.browserNotifications ? 'Tarayıcı bildirimi açık' : 'Tarayıcı bildirimi kapalı';
+          return '<article class="border border-slate-200 rounded-lg p-3 ' + (search.enabled === false ? 'opacity-60' : '') + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0"><h4 class="text-xs font-bold text-slate-900">' + escapeHtml(search.name || 'Kayıtlı arama') + '</h4>' +
+              '<p class="text-[11px] text-slate-500 mt-1">' + criteria.join(' · ') + '</p>' +
+              '<p class="text-[11px] text-slate-500 mt-1">' + statusText + ' · ' + browserText + '</p></div>' +
+              '<span class="text-[11px] font-bold text-slate-700">' + count + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5 mt-3">' +
+              '<button type="button" data-search-toggle="' + escapeHtml(search.id) + '" class="px-2 py-1 rounded-md border border-slate-300 text-[10px] font-semibold">' + (search.enabled === false ? 'Etkinleştir' : 'Duraklat') + '</button>' +
+              '<button type="button" data-search-browser="' + escapeHtml(search.id) + '" class="px-2 py-1 rounded-md border border-slate-300 text-[10px] font-semibold">' + (search.browserNotifications ? 'Tarayıcı bildirimini kapat' : 'Tarayıcı bildirimi aç') + '</button>' +
+              '<button type="button" data-search-delete="' + escapeHtml(search.id) + '" class="px-2 py-1 rounded-md border border-rose-200 text-rose-700 text-[10px] font-semibold">Sil</button>' +
+            '</div></article>';
+        }).join('');
+      }
+
+      const recent = savedSearchNotifications.slice(0, 12);
+      if (!recent.length) {
+        notificationList.innerHTML = '<p class="text-xs text-slate-500">Henüz yeni eşleşme bildirimi yok.</p>';
+      } else {
+        notificationList.innerHTML = recent.map(function (item) {
+          const time = item.createdAt && !Number.isNaN(new Date(item.createdAt).getTime())
+            ? new Date(item.createdAt).toLocaleString('tr-TR')
+            : '';
+          return '<article class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border ' + (item.read ? 'border-slate-100 bg-white' : 'border-amber-200 bg-amber-50/60') + ' p-2.5">' +
+            '<div class="min-w-0"><p class="text-xs font-semibold text-slate-900">' + escapeHtml(item.jobTitle || 'Yeni ilan') + '</p>' +
+            '<p class="text-[11px] text-slate-600">' + escapeHtml(item.company || '') + ' · ' + escapeHtml(item.searchName || 'Kayıtlı arama') + '</p>' +
+            '<p class="text-[10px] text-slate-400">' + escapeHtml(time) + '</p></div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+            (item.url ? '<a href="' + escapeHtml(safeHttpUrl(item.url)) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700">İlanı aç</a>' : '') +
+            (!item.read ? '<button type="button" data-notification-read="' + escapeHtml(item.id) + '" class="text-[11px] font-semibold text-slate-600">Okundu</button>' : '<span class="text-[10px] text-slate-400">Okundu</span>') +
+            '</div></article>';
+        }).join('');
+      }
+    }
+
+    function evaluateSavedSearchMatches(newJobs) {
+      if (!window.SavedJobSearches || !Array.isArray(newJobs) || !newJobs.length || !savedSearches.length) return;
+      const result = window.SavedJobSearches.evaluateNewMatches(
+        savedSearches,
+        newJobs,
+        savedSearchNotifications,
+        new Date().toISOString()
+      );
+      savedSearches = result.searches;
+      savedSearchNotifications = result.notifications;
+      if (!result.added.length) return;
+
+      saveState();
+      renderSavedSearches();
+      result.added.forEach(function (match) {
+        showToast(match.jobTitle + ' — ' + match.company + ' kaydedilmiş aramanla eşleşti.', 'success');
+        const search = savedSearches.find(function (item) { return item.id === match.searchId; });
+        if (search && search.browserNotifications && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            const notice = new Notification('Yeni iş ilanı eşleşmesi', {
+              body: match.jobTitle + ' — ' + match.company + ' (' + match.searchName + ')',
+              tag: match.id
+            });
+            notice.onclick = function () {
+              window.focus();
+              const searchInput = document.getElementById('filterSearch');
+              searchInput.value = match.jobTitle;
+              renderJobList();
+              notice.close();
+            };
+          } catch (_) {}
+        }
+      });
+    }
+
+    function makeSavedSearchId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return 'saved-' + window.crypto.randomUUID();
+      return 'saved-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    async function toggleBrowserNotifications(search) {
+      if (!search) return;
+      if (search.browserNotifications) {
+        search.browserNotifications = false;
+        saveState();
+        renderSavedSearches();
+        return;
+      }
+      if (!('Notification' in window)) {
+        showToast('Bu tarayıcı masaüstü bildirimlerini desteklemiyor; uygulama içi bildirimler çalışmaya devam eder.', 'info');
+        return;
+      }
+      let permission = Notification.permission;
+      if (permission === 'default') {
+        try {
+          permission = await Notification.requestPermission();
+        } catch (_) {
+          permission = 'denied';
+        }
+      }
+      if (permission !== 'granted') {
+        showToast('Tarayıcı bildirimi izni verilmedi. Uygulama içi bildirimler açık kalır.', 'info');
+        return;
+      }
+      search.browserNotifications = true;
+      saveState();
+      renderSavedSearches();
+      showToast('Bu arama için tarayıcı bildirimleri etkinleştirildi.', 'success');
+    }
+
+    function handleSavedSearchClick(event) {
+      const toggle = event.target.closest('[data-search-toggle]');
+      const browser = event.target.closest('[data-search-browser]');
+      const remove = event.target.closest('[data-search-delete]');
+      const read = event.target.closest('[data-notification-read]');
+      if (toggle) {
+        const search = savedSearches.find(function (item) { return item.id === toggle.dataset.searchToggle; });
+        if (search) {
+          search.enabled = search.enabled === false;
+          saveState();
+          renderSavedSearches();
+        }
+      } else if (browser) {
+        const search = savedSearches.find(function (item) { return item.id === browser.dataset.searchBrowser; });
+        toggleBrowserNotifications(search);
+      } else if (remove) {
+        const search = savedSearches.find(function (item) { return item.id === remove.dataset.searchDelete; });
+        if (search && window.confirm('"' + search.name + '" aramasını silmek istiyor musun?')) {
+          savedSearches = savedSearches.filter(function (item) { return item.id !== search.id; });
+          saveState();
+          renderSavedSearches();
+          showToast('Kayıtlı arama silindi.', 'info');
+        }
+      } else if (read) {
+        savedSearchNotifications = window.SavedJobSearches.markNotificationRead(savedSearchNotifications, read.dataset.notificationRead);
+        saveState();
+        renderSavedSearches();
+      }
+    }
+
+    document.getElementById('formSavedSearch').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const input = {
+        name: document.getElementById('savedSearchName').value,
+        company: document.getElementById('savedSearchCompany').value,
+        position: document.getElementById('savedSearchPosition').value,
+        location: document.getElementById('savedSearchLocation').value,
+        skills: document.getElementById('savedSearchSkills').value
+      };
+      const search = window.SavedJobSearches.createSearch(input, jobs, {
+        id: makeSavedSearchId(),
+        now: new Date().toISOString()
+      });
+      if (!search) {
+        showToast('Arama adı ve en az bir kriter girmen gerekiyor.', 'error');
+        return;
+      }
+      savedSearches.unshift(search);
+      saveState();
+      event.target.reset();
+      renderSavedSearches();
+      showToast('Arama kaydedildi. Mevcut ilanlar başlangıç noktasıdır; yeni ilanlar eşleşince bildirim alırsın.', 'success');
+    });
+
+    document.getElementById('savedSearchList').addEventListener('click', handleSavedSearchClick);
+    document.getElementById('savedSearchNotifications').addEventListener('click', handleSavedSearchClick);
+    document.getElementById('btnMarkSearchNotificationsRead').addEventListener('click', function () {
+      savedSearchNotifications = window.SavedJobSearches.markAllNotificationsRead(savedSearchNotifications);
+      saveState();
+      renderSavedSearches();
+    });
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -2778,7 +3006,12 @@
       } catch (_) {}
     }
     // İlk yükleme
-    renderAll(); syncFromScannedJson();
+    const jobIdsBeforeFeedSync = new Set(jobs.map(function (job) { return String(job.id); }));
+    renderAll();
+    syncFromScannedJson().then(function () {
+      const newlyAddedJobs = jobs.filter(function (job) { return !jobIdsBeforeFeedSync.has(String(job.id)); });
+      evaluateSavedSearchMatches(newlyAddedJobs);
+    });
   </script>
 </body>
 </html>
