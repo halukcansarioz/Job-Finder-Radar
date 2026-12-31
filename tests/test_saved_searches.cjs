@@ -113,3 +113,28 @@ test("match count handles missing collections safely", () => {
   assert.equal(saved.getMatchCount(null, search), 0);
   assert.equal(saved.getUnreadCount(null), 0);
 });
+
+test("paused searches absorb matches silently and do not notify for backlog after reactivation", () => {
+  const search = saved.createSearch({ name: "Python jobs", skills: "Python" }, [], { id: "s-paused" });
+  const pausedJob = job("during-pause", { title: "Python Engineer" });
+  const whilePaused = saved.evaluateNewMatches(
+    [{ ...search, enabled: false }],
+    [pausedJob],
+    [],
+    "2026-12-31T13:00:00Z"
+  );
+
+  assert.equal(whilePaused.added.length, 0);
+  assert.deepEqual(whilePaused.searches[0].knownJobIds, ["during-pause"]);
+
+  const afterReactivation = saved.evaluateNewMatches(
+    [{ ...whilePaused.searches[0], enabled: true }],
+    [pausedJob, job("after-reactivation", { title: "Python Developer" })],
+    whilePaused.notifications,
+    "2026-12-31T14:00:00Z"
+  );
+
+  assert.equal(afterReactivation.added.length, 1);
+  assert.equal(afterReactivation.added[0].jobId, "after-reactivation");
+  assert.equal(afterReactivation.notifications.length, 1);
+});
