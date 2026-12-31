@@ -168,6 +168,9 @@
           <button type="button" data-chip="followup-today" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Bugün Takip</button>
           <button type="button" data-chip="followup-upcoming" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">7 Gün İçinde Takip</button>
           <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
+          <button type="button" data-chip="availability-review" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Kapanmış Olabilir / Kapalı</button>
+          <button type="button" data-chip="availability-unreachable" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Erişim Sorunu</button>
+          <button type="button" data-chip="availability-unknown" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Kontrol Edilemedi</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1255,6 +1258,9 @@
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
       else if (activeChip === 'unapplied') list = list.filter(j => !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
       else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
+       else if (activeChip === 'availability-review') list = list.filter(j => ['suspected_closed', 'closed'].includes(j.availability));
+       else if (activeChip === 'availability-unreachable') list = list.filter(j => j.availability === 'unreachable');
+       else if (activeChip === 'availability-unknown') list = list.filter(j => j.availability === 'unknown' && j.availabilityCheckedAt);
 
       if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
         const followUpFilter = activeChip.slice('followup-'.length);
@@ -1272,6 +1278,24 @@
       if (score >= 45) return 'bg-blue-600 text-white';
       if (score >= 25) return 'bg-slate-600 text-white';
       return 'bg-slate-200 text-slate-600';
+    }
+
+    function availabilityBadge(job) {
+      const meta = {
+        active: { label: 'Bağlantı açık', css: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        suspected_closed: { label: 'Kapanmış olabilir', css: 'bg-amber-50 text-amber-800 border-amber-200' },
+        closed: { label: 'Kapalı (2 kontrol)', css: 'bg-rose-50 text-rose-700 border-rose-200' },
+        unreachable: { label: 'Erişim sorunu', css: 'bg-slate-100 text-slate-700 border-slate-300' },
+        unknown: { label: 'Kontrol edilemedi', css: 'bg-slate-100 text-slate-600 border-slate-300' }
+      }[job.availability];
+      if (!meta || (job.availability === 'unknown' && !job.availabilityCheckedAt)) return '';
+      const checkedAt = job.availabilityCheckedAt ? new Date(job.availabilityCheckedAt) : null;
+      const checkedText = checkedAt && !Number.isNaN(checkedAt.getTime())
+        ? checkedAt.toLocaleString('tr-TR')
+        : '';
+      const statusText = job.availabilityHttpStatus ? ' · HTTP ' + job.availabilityHttpStatus : '';
+      const title = checkedText ? 'Son kontrol: ' + checkedText + statusText : 'Bağlantı kontrolü' + statusText;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.css}" title="${escapeHtml(title)}">${meta.label}</span>`;
     }
 
     function renderJobList() {
@@ -1303,6 +1327,7 @@
                 ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
+                ${availabilityBadge(j)}
                 ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
               </div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
@@ -2682,7 +2707,76 @@
       queueIdx++;
       renderQueueStep();
     });
-    async function syncFromScannedJson() { try { const res = await fetch('./data/jobs.json', { cache: 'no-store' }); if (!res.ok) return; const payload = await res.json(); if (!payload || !Array.isArray(payload.jobs) || !payload.jobs.length) return; const existingById = new Map(jobs.map(j => [j.id, j])); const existingUrls = new Set(jobs.map(j => j.url)); let added = 0; for (const row of payload.jobs) { const id = row.job_id || row.id; if (!id || existingById.has(id) || existingUrls.has(row.url)) continue; jobs.push({ id, title: row.title || 'Pozisyon', company: row.company || '', source: row.source || '', category: row.category || 'genel', location: row.location || 'Belirtilmemiş', url: row.url || '#', date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10), summary: row.summary || '', status: row.status || 'yeni', notes: row.notes || '' }); existingById.set(id, true); existingUrls.add(row.url); added++; } if (added > 0) { saveState(); renderAll(); showToast(`Otomatik taramadan ${added} yeni ilan senkronize edildi.`, 'success'); } } catch (_) {} }
+    async function syncFromScannedJson() {
+      try {
+        const res = await fetch('./data/jobs.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (!payload || !Array.isArray(payload.jobs) || !payload.jobs.length) return;
+
+        const existingById = new Map(jobs.map(j => [j.id, j]));
+        const existingByUrl = new Map(jobs.map(j => [j.url, j]));
+        const validAvailability = new Set(['unknown', 'active', 'suspected_closed', 'closed', 'unreachable']);
+        let added = 0;
+        let updated = 0;
+
+        for (const row of payload.jobs) {
+          const id = row.job_id || row.id;
+          if (!id) continue;
+
+          const existing = existingById.get(id) || existingByUrl.get(row.url);
+          const checkedAt = typeof row.availability_checked_at === 'string' && row.availability_checked_at.length <= 50
+            ? row.availability_checked_at
+            : '';
+          const hasAvailability = validAvailability.has(row.availability);
+          const availability = hasAvailability ? row.availability : 'unknown';
+          const httpStatus = Number.isInteger(row.availability_http_status) && row.availability_http_status >= 100 && row.availability_http_status <= 599
+            ? row.availability_http_status
+            : null;
+
+          if (existing) {
+            // Older feeds without availability metadata must not erase a newer local result.
+            if (hasAvailability) {
+              const nextCheckedAt = checkedAt || existing.availabilityCheckedAt || '';
+              if (existing.availability !== availability || existing.availabilityCheckedAt !== nextCheckedAt || existing.availabilityHttpStatus !== httpStatus) {
+                existing.availability = availability;
+                existing.availabilityCheckedAt = nextCheckedAt;
+                existing.availabilityHttpStatus = httpStatus;
+                updated++;
+              }
+            }
+            continue;
+          }
+
+          const newJob = {
+            id,
+            title: row.title || 'Pozisyon',
+            company: row.company || '',
+            source: row.source || '',
+            category: row.category || 'genel',
+            location: row.location || 'Belirtilmemiş',
+            url: row.url || '#',
+            date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+            summary: row.summary || '',
+            status: row.status || 'yeni',
+            notes: row.notes || '',
+            availability,
+            availabilityCheckedAt: checkedAt,
+            availabilityHttpStatus: httpStatus
+          };
+          jobs.push(newJob);
+          existingById.set(id, newJob);
+          existingByUrl.set(newJob.url, newJob);
+          added++;
+        }
+
+        if (added > 0 || updated > 0) {
+          saveState();
+          renderAll();
+          if (added > 0) showToast(`Otomatik taramadan ${added} yeni ilan senkronize edildi.`, 'success');
+        }
+      } catch (_) {}
+    }
     // İlk yükleme
     renderAll(); syncFromScannedJson();
   </script>

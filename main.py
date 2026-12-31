@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from datetime import datetime
 from src import cv_mail
+from src.availability import verify_job_availability
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
 from src.matcher import score_job
@@ -145,6 +146,23 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
         print(f"    İlan: {job.get('url', '')}")
 
 
+def cmd_verify(limit: int = 15, timeout: float = 8.0) -> None:
+    """Check public job links and refresh the public JSON feed."""
+    storage = JobStorage(DB_PATH)
+    summary = verify_job_availability(storage, limit=limit, timeout=timeout)
+    json_path = storage.export_json(DATA_DIR / "jobs.json")
+    print(
+        "İlan bağlantı kontrolü tamamlandı. "
+        f"Kontrol: {summary['checked']} | Açık: {summary['active']} | "
+        f"Kapanmış olabilir: {summary['suspected_closed']} | "
+        f"Kapalı (iki kontrol): {summary['closed']} | "
+        f"Erişim sorunu: {summary['unreachable']} | "
+        f"Doğrulanamadı: {summary['unknown']}"
+    )
+    print(f"Güncel ilan akışı kaydedildi: {json_path}")
+    print("Not: Tek 404/410 yanıtı ilanı kapalı yapmaz; iki ayrı kontrol gerekir.")
+
+
 def cmd_test_email() -> None:
     env = get_env_settings()
     html = build_html_report([], title="İş Bulucu Radarı — Test E-postası")
@@ -164,6 +182,10 @@ def main() -> None:
     dash_p = sub.add_parser("dashboard", help="Yerel web panelini aç")
     dash_p.add_argument("--port", type=int, default=8080)
 
+    verify_p = sub.add_parser("verify", help="İlan bağlantılarının güncelliğini kontrol et")
+    verify_p.add_argument("--limit", type=int, default=15, help="Kontrol edilecek en fazla ilan sayısı (1-100)")
+    verify_p.add_argument("--timeout", type=float, default=8.0, help="Her bağlantı için zaman aşımı (1-20 saniye)")
+
     sub.add_parser("test-email", help="SMTP e-posta ayarlarını test et")
 
     recommend_p = sub.add_parser("recommend", help="Aday profiline en uygun ilanları sırala")
@@ -181,6 +203,8 @@ def main() -> None:
         cmd_scan(notify=args.notify)
     elif args.command == "dashboard":
         run_dashboard(JobStorage(DB_PATH), port=args.port)
+    elif args.command == "verify":
+        cmd_verify(limit=args.limit, timeout=args.timeout)
     elif args.command == "test-email":
         cmd_test_email()
     elif args.command == "recommend":

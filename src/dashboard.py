@@ -20,6 +20,10 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:16px;align-items:center}
   .meta{color:#475569;font-size:13px;margin-top:4px}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dbeafe;color:#1e40af;margin-right:6px}
+  .availability-active{background:#dcfce7;color:#166534}
+  .availability-suspected{background:#fef3c7;color:#92400e}
+  .availability-closed{background:#fee2e2;color:#991b1b}
+  .availability-unreachable{background:#e2e8f0;color:#334155}
   .actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
   .apply{background:#16a34a;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
 </style>
@@ -39,13 +43,23 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <option value="platform">Platform Aramaları</option>
     </select>
     <select id="st">
-      <option value="">Tüm Durumlar</option>
+      <option value="">Tüm Başvuru Durumları</option>
       <option value="yeni">Yeni</option>
       <option value="incelendi">İncelendi</option>
       <option value="kaydedildi">Kaydedildi</option>
       <option value="basvuruldu">Başvuruldu</option>
       <option value="mulakat">Mülakat</option>
+      <option value="teklif">Teklif</option>
+      <option value="kabul">Kabul</option>
       <option value="red">Red</option>
+    </select>
+    <select id="av">
+      <option value="">Tüm Bağlantı Durumları</option>
+      <option value="active">Bağlantı açık</option>
+      <option value="suspected_closed">Kapanmış olabilir</option>
+      <option value="closed">Kapalı (iki kontrol)</option>
+      <option value="unreachable">Erişim sorunu</option>
+      <option value="unknown">Kontrol edilemedi</option>
     </select>
     <button id="filterBtn" type="button">Filtrele</button>
   </div>
@@ -69,11 +83,27 @@ function safeUrl(raw){
   }
 }
 
+function availabilityBadge(job){
+  const meta = {
+    active: ['Bağlantı açık', 'availability-active'],
+    suspected_closed: ['Kapanmış olabilir', 'availability-suspected'],
+    closed: ['Kapalı (iki kontrol)', 'availability-closed'],
+    unreachable: ['Erişim sorunu', 'availability-unreachable'],
+    unknown: ['Kontrol edilemedi', '']
+  }[job.availability];
+  if (!meta || (job.availability === 'unknown' && !job.availability_checked_at)) return '';
+  const checked = job.availability_checked_at
+    ? new Date(job.availability_checked_at).toLocaleString('tr-TR')
+    : '';
+  return `<span class="badge ${meta[1]}" title="${checked ? 'Son kontrol: ' + escapeHtml(checked) : 'Bağlantı kontrolü'}">${meta[0]}</span>`;
+}
+
 async function loadJobs(){
   const q = document.getElementById('q').value;
   const cat = document.getElementById('cat').value;
   const st = document.getElementById('st').value;
-  const res = await fetch(`/api/jobs?search=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&status=${encodeURIComponent(st)}`);
+  const av = document.getElementById('av').value;
+  const res = await fetch(`/api/jobs?search=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&status=${encodeURIComponent(st)}&availability=${encodeURIComponent(av)}`);
   const data = await res.json();
   document.getElementById('stats').textContent = `Toplam ${data.stats.total} ilan`;
   const list = document.getElementById('list');
@@ -81,7 +111,7 @@ async function loadJobs(){
   list.innerHTML = data.jobs.map(j => `
     <div class="card">
       <div>
-        <div><span class="badge">${escapeHtml(j.score)}</span><strong>${escapeHtml(j.title)}</strong></div>
+        <div><span class="badge">${escapeHtml(j.score)}</span>${availabilityBadge(j)}<strong>${escapeHtml(j.title)}</strong></div>
         <div class="meta">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</div>
       </div>
       <div class="actions">
@@ -136,6 +166,7 @@ def run_dashboard(storage: JobStorage, host: str = "127.0.0.1", port: int = 8080
                     status=qs.get("status", [""])[0],
                     category=qs.get("category", [""])[0],
                     search=qs.get("search", [""])[0],
+                    availability=qs.get("availability", [""])[0],
                 )
                 self._send_json({"jobs": jobs, "stats": storage.stats()})
                 return
