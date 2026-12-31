@@ -183,6 +183,16 @@ def serve_profile_transfer():
     return FileResponse(ROOT_DIR / "profile-transfer.js", media_type="application/javascript")
 
 
+@app.get("/application-history.js")
+def serve_application_history():
+    return FileResponse(ROOT_DIR / "application-history.js", media_type="application/javascript")
+
+
+@app.get("/follow-up-tracker.js")
+def serve_follow_up_tracker():
+    return FileResponse(ROOT_DIR / "follow-up-tracker.js", media_type="application/javascript")
+
+
 @app.get("/data/jobs.json")
 def serve_public_jobs():
     path = DATA_DIR / "jobs.json"
