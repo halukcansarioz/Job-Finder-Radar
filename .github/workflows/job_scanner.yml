@@ -24,7 +24,9 @@ jobs:
 
       - name: Proje dosyalarını oluştur (ilk çalıştırmada)
         run: |
-          if [ -f setup_repo.py ]; then
+          if [ -f .github/workflows/setup_repo.py ]; then
+            python .github/workflows/setup_repo.py
+          elif [ -f setup_repo.py ]; then
             python setup_repo.py
             rm -f setup_repo.py
           fi
