@@ -95,6 +95,8 @@ def test_local_app_routes_serve_only_expected_assets():
     assert ai_api.serve_cv_parser().path.as_posix().endswith("cv-parser.js")
     assert ai_api.serve_application_assistant().path.as_posix().endswith("application-assistant.js")
     assert ai_api.serve_profile_transfer().path.as_posix().endswith("profile-transfer.js")
+    assert ai_api.serve_application_history().path.as_posix().endswith("application-history.js")
+    assert ai_api.serve_follow_up_tracker().path.as_posix().endswith("follow-up-tracker.js")
 
 
 def invoke_local_middleware(headers, method='POST', path='/api/ai/analyze'):
