@@ -78,7 +78,6 @@ class JobStorage:
                 )
                 """
             )
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dedupe_key ON jobs(dedupe_key)")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS scan_logs (
@@ -105,6 +104,7 @@ class JobStorage:
             for column, definition in migrations.items():
                 if column not in columns:
                     conn.execute(f"ALTER TABLE jobs ADD COLUMN {column} {definition}")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dedupe_key ON jobs(dedupe_key)")
 
             # Backfill keys and primary source links for databases created by older versions.
             for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key FROM jobs").fetchall():
@@ -175,7 +175,7 @@ class JobStorage:
                         """
                         UPDATE jobs
                         SET score = ?,
-                            dedupe_key = COALESCE(dedupe_key, ?),
+                            dedupe_key = ?,
                             availability = CASE
                                 WHEN availability IN ('closed', 'suspected_closed') THEN 'unknown'
                                 ELSE availability
