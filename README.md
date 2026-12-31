@@ -139,6 +139,10 @@ python ai_server.py
 
 6. Tarayıcıda `http://127.0.0.1:8765` adresini açın. GitHub Pages'te kullandığınız profil bilgileri bu adresin tarayıcı depolamasında ayrı tutulur; ad, e-posta ve telefon alanlarını yeniden doldurmanız gerekebilir. İlan kartında **Ön Yazı → AI Kariyer Asistanı** alanına gelin; paylaşım onay kutusunu işaretleyip analizi başlatın.
 
+### Aday profilini yedekleme ve taşıma
+
+Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
+
 ### AI'ya hangi bilgiler gönderilir?
 
 Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi isteğe dahil edilmez. Deneyim özetindeki e-posta, telefon ve URL biçimindeki bilgiler gönderimden önce otomatik maskelenir; yine de bu alana kimlik bilgisi yazmayın.
