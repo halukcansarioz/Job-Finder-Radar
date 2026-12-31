@@ -1,6 +1,5 @@
 import argparse
 from datetime import datetime
-from pathlib import Path
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
 from src.matcher import score_job
@@ -43,11 +42,15 @@ def cmd_scan(notify: bool = False) -> None:
     scored = []
     for job in all_jobs:
         job.score = score_job(job, cfg["search"])
+        if job.score == 0:
+            continue
         if job.score >= min_score or job.category == "savunma":
             scored.append(job)
 
     new_jobs = storage.upsert_jobs(scored)
     storage.log_scan(len(all_jobs), len(new_jobs), all_errors)
+    json_path = storage.export_json(DATA_DIR / "jobs.json")
+    print(f"JSON çıktı kaydedildi: {json_path}")
 
     print(f"Tarama tamamlandı. Bulunan: {len(all_jobs)} | Eşleşen: {len(scored)} | Yeni eklenen: {len(new_jobs)}")
     if all_errors:

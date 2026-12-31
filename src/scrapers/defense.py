@@ -3,12 +3,34 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 from .base import BaseScraper
+from ..matcher import tr_lower
 from ..models import JobPosting
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; IsBulucuRadari/1.0; +https://github.com/)",
     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
 }
+
+NOISE_PHRASES = (
+    "dergi", "dergisi", "fuar", "fuarları", "kariyer ve yaşam", "yaşam",
+    "başvuru sürecimiz", "alım süreci", "açık pozisyonlar", "open positions",
+    "iş başvurusu", "hakkımızda", "iletişim", "politikamız", "kvkk",
+    "çerez", "gizlilik", "haberler", "blog", "sıkça sorulan", "sss",
+)
+
+
+def _clean_soup(html: str) -> BeautifulSoup:
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["nav", "footer", "header", "script", "style", "aside", "noscript"]):
+        tag.decompose()
+    return soup
+
+
+def _is_noise_link(text: str) -> bool:
+    low = tr_lower(text).strip()
+    if len(low) < 8 or len(low) > 140:
+        return True
+    return any(phrase in low for phrase in NOISE_PHRASES)
 
 
 class DefenseCompanyScraper(BaseScraper):
@@ -20,9 +42,10 @@ class DefenseCompanyScraper(BaseScraper):
         self.timeout = timeout
 
     def _parse_generic(self, company: Dict, html: str) -> List[JobPosting]:
-        soup = BeautifulSoup(html, "html.parser")
+        soup = _clean_soup(html)
         jobs: List[JobPosting] = []
         seen_urls = set()
+        seen_titles = set()
 
         keywords = (
             "mühendis", "uzman", "yazılım", "staj", "teknisyen", "tekniker",
@@ -31,14 +54,16 @@ class DefenseCompanyScraper(BaseScraper):
         )
         for a in soup.find_all("a", href=True):
             text = " ".join(a.get_text(" ", strip=True).split())
-            if len(text) < 8 or len(text) > 140:
+            if _is_noise_link(text):
                 continue
-            low = text.lower()
+            low = tr_lower(text)
+            norm_title = " ".join(low.split())
             href = urljoin(company["url"], a["href"])
-            if not href.startswith("http") or href in seen_urls:
+            if not href.startswith("http") or href in seen_urls or norm_title in seen_titles:
                 continue
             if any(k in low for k in keywords) or "/job" in href.lower() or "pozisyon" in href.lower():
                 seen_urls.add(href)
+                seen_titles.add(norm_title)
                 jobs.append(
                     JobPosting(
                         title=text,
@@ -55,15 +80,20 @@ class DefenseCompanyScraper(BaseScraper):
         return jobs
 
     def _parse_baykar(self, company: Dict, html: str) -> List[JobPosting]:
-        soup = BeautifulSoup(html, "html.parser")
+        soup = _clean_soup(html)
         jobs: List[JobPosting] = []
-        seen = set()
+        seen_urls = set()
+        seen_titles = set()
         for card in soup.find_all("a", href=True):
             href = urljoin(company["url"], card["href"])
             text = " ".join(card.get_text(" ", strip=True).split())
+            if not href.startswith("http") or _is_noise_link(text):
+                continue
             if "open-positions" in href or "position" in href.lower():
-                if len(text) >= 6 and href not in seen:
-                    seen.add(href)
+                norm_title = tr_lower(text[:120])
+                if href not in seen_urls and norm_title not in seen_titles:
+                    seen_urls.add(href)
+                    seen_titles.add(norm_title)
                     jobs.append(
                         JobPosting(
                             title=text[:120],

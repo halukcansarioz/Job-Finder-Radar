@@ -47,11 +47,28 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <option value="mulakat">Mülakat</option>
       <option value="red">Red</option>
     </select>
-    <button onclick="loadJobs()">Filtrele</button>
+    <button id="filterBtn" type="button">Filtrele</button>
   </div>
   <div id="list"></div>
 </main>
 <script>
+const STATUSES = ['yeni','incelendi','kaydedildi','basvuruldu','mulakat','red'];
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function safeUrl(raw){
+  try {
+    const u = new URL(String(raw || ''));
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '#';
+  } catch (_) {
+    return '#';
+  }
+}
+
 async function loadJobs(){
   const q = document.getElementById('q').value;
   const cat = document.getElementById('cat').value;
@@ -64,14 +81,14 @@ async function loadJobs(){
   list.innerHTML = data.jobs.map(j => `
     <div class="card">
       <div>
-        <div><span class="badge">${j.score}</span><strong>${j.title}</strong></div>
-        <div class="meta">${j.company} · ${j.location} · ${j.source}</div>
+        <div><span class="badge">${escapeHtml(j.score)}</span><strong>${escapeHtml(j.title)}</strong></div>
+        <div class="meta">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</div>
       </div>
       <div class="actions">
-        <select onchange="updateStatus('${j.job_id}', this.value)">
-          ${['yeni','incelendi','kaydedildi','basvuruldu','mulakat','red'].map(s => `<option value="${s}" ${j.status===s?'selected':''}>${s}</option>`).join('')}
+        <select class="status-select" data-job-id="${escapeHtml(j.job_id)}">
+          ${STATUSES.map(s => `<option value="${s}" ${j.status===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <a class="apply" href="${j.url}" target="_blank" rel="noopener">Başvur</a>
+        <a class="apply" href="${escapeHtml(safeUrl(j.url))}" target="_blank" rel="noopener noreferrer">Başvur</a>
       </div>
     </div>
   `).join('');
@@ -80,6 +97,12 @@ async function updateStatus(id, status){
   await fetch('/api/status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({job_id:id, status})});
   loadJobs();
 }
+document.getElementById('filterBtn').addEventListener('click', loadJobs);
+document.getElementById('list').addEventListener('change', (e) => {
+  if (e.target && e.target.classList.contains('status-select')) {
+    updateStatus(e.target.dataset.jobId, e.target.value);
+  }
+});
 loadJobs();
 </script>
 </body>
