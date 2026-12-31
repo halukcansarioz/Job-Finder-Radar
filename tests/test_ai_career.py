@@ -198,3 +198,15 @@ class TestCareerAI(unittest.TestCase):
         self.assertNotIn('+90 555 111 22 33', all_sent_text)
         self.assertNotIn('https://profile.example/me', all_sent_text)
         self.assertNotIn('https://example.com/apply', all_sent_text)
+    def test_non_object_model_response_is_rejected(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = ['unexpected', 'array']
+        with self.assertRaises(AIProviderError) as context:
+            analyse_with_openai(
+                {'title': 'Python Developer'},
+                {'skills': ['Python']},
+                api_key='test-key',
+                post=Mock(return_value=response),
+            )
+        self.assertEqual(context.exception.status_code, 502)
