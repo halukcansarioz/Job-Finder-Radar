@@ -56,6 +56,11 @@ jobs:
           node --check profile-transfer.js
           node --test tests/test_profile_transfer.cjs
 
+      - name: Tam uygulama yedekleme yardımcılarını test et
+        run: |
+          node --check application-backup.js
+          node --test tests/test_application_backup.cjs
+
       - name: Başvuru asistanı testlerini çalıştır
         run: |
           node --check application-assistant.js
