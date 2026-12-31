@@ -5,11 +5,11 @@ const CvParser = require("../cv-parser.js");
 test("recognises common technical skills in English and Turkish CV text", () => {
   const text = "Gömülü sistemler, Python, C++ ve REST API geliştirme; Docker kullanımı.";
   assert.deepEqual(CvParser.extractSkills(text), [
+    "Embedded Systems",
     "Python",
     "C++",
-    "Docker",
     "REST API",
-    "Embedded Systems"
+    "Docker"
   ]);
 });
 
@@ -29,11 +29,18 @@ test("does not mistake short skills embedded in other words", () => {
 test("distinguishes Java from JavaScript and detects C++, C# and .NET", () => {
   const text = "JavaScript, Java, C++, C# and .NET";
   assert.deepEqual(CvParser.extractSkills(text), [
-    "Java",
     "JavaScript",
+    "Java",
     "C++",
     "C#",
     ".NET"
+  ]);
+});
+
+test("recognises skills before sentence-ending punctuation", () => {
+  assert.deepEqual(CvParser.extractSkills("Required: REST API. Preferred: Docker."), [
+    "REST API",
+    "Docker"
   ]);
 });
 
