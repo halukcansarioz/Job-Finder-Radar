@@ -39,9 +39,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/jobs.db
-          key: job-db-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: job-db-v2-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            job-db-${{ runner.os }}-${{ github.ref_name }}-
+            job-db-v2-${{ runner.os }}-${{ github.ref_name }}-
 
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
@@ -61,7 +61,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/jobs.db
-          key: job-db-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: job-db-v2-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Herkese açık ilan akışını ve raporu repoya kaydet
         run: |
