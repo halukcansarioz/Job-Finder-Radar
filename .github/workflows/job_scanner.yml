@@ -4,7 +4,13 @@ on:
   schedule:
     # UTC 06:00, 12:00, 18:00 -> Türkiye Saati (TSİ, UTC+3) 09:00, 15:00, 21:00
     - cron: '0 6,12,18 * * *'
-  workflow_dispatch: # GitHub Actions sekmesinden tek tıkla manuel çalıştırma
+  workflow_dispatch:
+    inputs:
+      send_notifications:
+        description: "Manuel taramada e-posta bildirimi gönder"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: job-scanner-${{ github.ref }}
@@ -36,12 +42,24 @@ jobs:
         run: python -m pytest -q
 
       - name: Önceki tarama veritabanını önbellekten geri yükle
+        id: restore-db
         uses: actions/cache/restore@v4
         with:
           path: data/jobs.db
           key: job-db-v2-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             job-db-v2-${{ runner.os }}-${{ github.ref_name }}-
+
+      - name: Cache geri yükleme sonucunu ve SQLite bütünlüğünü doğrula
+        env:
+          CACHE_MATCHED_KEY: ${{ steps.restore-db.outputs.cache-matched-key }}
+        run: |
+          if [ -n "$CACHE_MATCHED_KEY" ]; then
+            echo "Actions cache bulundu: $CACHE_MATCHED_KEY"
+          else
+            echo "::notice::Henüz Actions cache yok; takipli başlangıç veritabanı geçici kaynak olarak kullanılacak."
+          fi
+          python -m src.cache_health data/jobs.db
 
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
@@ -55,12 +73,21 @@ jobs:
           CV_NAME: ${{ secrets.CV_NAME }}
           EMAIL_FROM_NAME: "İş Bulucu Radarı"
           LIVE_SCAN: "1"
-        run: python main.py scan --notify
+          SEND_NOTIFICATIONS: ${{ github.event_name == 'schedule' || inputs.send_notifications }}
+        run: |
+          if [ "$SEND_NOTIFICATIONS" = "true" ]; then
+            python main.py scan --notify
+          else
+            python main.py scan
+          fi
 
       - name: İş ilanı bağlantılarını doğrula
         # Her çalıştırmada en fazla 15 eski kontrol edilmiş ilan doğrulanır.
         # Tek 404/410 yanıtı kapatma kararı vermez; tekrar kontrol gerekir.
         run: python main.py verify --limit 15 --timeout 8
+
+      - name: Tarama sonrası veritabanı bütünlüğünü doğrula
+        run: python -m src.cache_health data/jobs.db
 
       - name: Tarama veritabanını Actions önbelleğine kaydet
         uses: actions/cache/save@v4
