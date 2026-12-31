@@ -1689,7 +1689,7 @@
       const parseButton = document.getElementById('btnParseCv');
       parseButton.disabled = !file;
       if (file) {
-        setCvParseStatus(file.name + ' seçildi. Analiz için "CV\\'yi Analiz Et" düğmesine basın.');
+        setCvParseStatus(file.name + " seçildi. Analiz için \"CV'yi Analiz Et\" düğmesine basın.");
       } else {
         setCvParseStatus("En fazla 10 MB. Taranmış/görüntü tabanlı PDF'lerde OCR bu sürümde desteklenmez.");
       }
@@ -1731,7 +1731,7 @@
         document.getElementById('cvSkillResults').classList.add('hidden');
         setCvParseStatus(error.message || 'CV okunurken beklenmeyen bir hata oluştu.', 'error');
       } finally {
-        button.disabled = false;
+        button.disabled = !input.files?.[0];
         button.textContent = "CV'yi Analiz Et";
       }
     });
