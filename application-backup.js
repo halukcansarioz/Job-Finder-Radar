@@ -22,6 +22,9 @@
     "yeni", "incelendi", "kaydedildi", "basvuruldu",
     "mulakat", "teklif", "kabul", "red"
   ]);
+  const AVAILABILITY_STATUSES = new Set([
+    "unknown", "active", "suspected_closed", "closed", "unreachable"
+  ]);
   const HISTORY_TYPES = new Set([
     "note", "applied", "interview", "technical_interview",
     "hr_interview", "offer", "accepted", "rejected", "status"
@@ -166,8 +169,22 @@
       followUpDate: cleanDate(value.followUpDate, "Takip tarihi"),
       resultNote: cleanString(value.resultNote, "Sonuç notu", 2000),
       result: cleanString(value.result, "Başvuru sonucu", 30),
+      availability: cleanString(value.availability, "İlan bağlantı durumu", 30, "unknown") || "unknown",
+      availabilityCheckedAt: cleanString(value.availabilityCheckedAt, "Bağlantı kontrol zamanı", 50),
+      availabilityHttpStatus: value.availabilityHttpStatus == null ? null : value.availabilityHttpStatus,
       history: normalizeHistory(value.history)
     };
+    if (!AVAILABILITY_STATUSES.has(job.availability)) {
+      throw new Error((index + 1) + ". ilanın bağlantı durumu desteklenmiyor.");
+    }
+    if (job.availabilityCheckedAt && !Number.isFinite(Date.parse(job.availabilityCheckedAt))) {
+      throw new Error((index + 1) + ". ilanın bağlantı kontrol zamanı geçerli değil.");
+    }
+    if (job.availabilityHttpStatus !== null &&
+        (!Number.isInteger(job.availabilityHttpStatus) ||
+         job.availabilityHttpStatus < 100 || job.availabilityHttpStatus > 599)) {
+      throw new Error((index + 1) + ". ilanın HTTP durumu 100 ile 599 arasında olmalıdır.");
+    }
     if (job.result && !["accepted", "rejected"].includes(job.result)) {
       throw new Error((index + 1) + ". ilanın sonucu desteklenmiyor.");
     }
