@@ -7,7 +7,13 @@ import smtplib
 from typing import Dict, List, Tuple
 
 
-def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu") -> str:
+def build_html_report(
+    jobs: List[Dict],
+    title: str = "İş Bulucu Radarı Raporu",
+    search_links: List[Dict] = (),
+    portals: List[Dict] = (),
+    errors: List[str] = (),
+) -> str:
     defense = [j for j in jobs if j.get("category") == "savunma"]
     others = [j for j in jobs if j.get("category") != "savunma"]
 
@@ -37,6 +43,22 @@ def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu
             )
         return "".join(rows)
 
+    def link(url: str, text: str) -> str:
+        return f'<a href="{html.escape(url)}" target="_blank">{html.escape(text)}</a>'
+
+    extra = ""
+    if portals:
+        extra += "<h2 style='font-size:16px;'>Elle kontrol edilecek kariyer portalları</h2><p>"
+        extra += " · ".join(link(p["url"], p["name"]) for p in portals) + "</p>"
+    if search_links:
+        extra += "<h2 style='font-size:16px;'>Platformlarda ara</h2>"
+        for p in search_links:
+            extra += f"<p><strong>{html.escape(p['name'])}:</strong> "
+            extra += " · ".join(link(u, kw) for kw, u in p["links"]) + "</p>"
+    if errors:
+        extra += "<h2 style='font-size:16px;color:#b91c1c;'>Tarama uyarıları</h2><ul>"
+        extra += "".join(f"<li>{html.escape(e)}</li>" for e in errors) + "</ul>"
+
     return f"""<!DOCTYPE html>
 <html lang="tr">
 <head><meta charset="utf-8"><title>{html.escape(title)}</title></head>
@@ -60,7 +82,7 @@ def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu
         <tbody>{render_rows(defense)}</tbody>
       </table>
 
-      <h2 style="font-size:16px;margin:0 0 10px;color:#0f172a;">Platform Aramaları & Remote İlanlar</h2>
+      <h2 style="font-size:16px;margin:0 0 10px;color:#0f172a;">Alım Haberleri & Remote İlanlar</h2>
       <table style="width:100%;border-collapse:collapse;">
         <thead>
           <tr style="background:#f8fafc;text-align:left;font-size:12px;color:#475569;">
@@ -72,6 +94,7 @@ def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu
         </thead>
         <tbody>{render_rows(others)}</tbody>
       </table>
+      {extra}
     </div>
   </div>
 </body>

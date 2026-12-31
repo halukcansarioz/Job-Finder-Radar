@@ -1,119 +1,75 @@
+import re
 from typing import Dict, List, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
+
 import requests
 from bs4 import BeautifulSoup
+
 from .base import BaseScraper
 from ..models import JobPosting
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; IsBulucuRadari/1.0; +https://github.com/)",
+    "User-Agent": "Mozilla/5.0 (compatible; IsBulucuRadari/1.0; +https://github.com/halukcansarioz/is-bulucu)",
     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
 }
+GENERIC_TEXTS = {"", "başvur", "basvur", "detay", "incele", "devamı", "detaylı bilgi"}
 
 
 class DefenseCompanyScraper(BaseScraper):
-    """ASELSAN, HAVELSAN, ROKETSAN, Baykar gibi savunma sanayi kariyer sayfalarını tarar."""
+    """Kariyer sayfalarında, config.yaml'daki link_pattern'e uyan bağlantıları ilan sayar.
 
-    def __init__(self, companies: List[Dict], live_scan: bool = True, timeout: int = 12) -> None:
+    link_pattern tanımlı olmayan şirketler (sayfası JavaScript ile açılanlar) taranamaz;
+    e-postanın altında doğrudan bağlantı olarak listelenir.
+    """
+
+    def __init__(self, companies: List[Dict], live_scan: bool = True, timeout: int = 20) -> None:
         self.companies = [c for c in companies if c.get("enabled", True)]
         self.live_scan = live_scan
         self.timeout = timeout
 
-    def _parse_generic(self, company: Dict, html: str) -> List[JobPosting]:
-        soup = BeautifulSoup(html, "html.parser")
-        jobs: List[JobPosting] = []
-        seen_urls = set()
+    @staticmethod
+    def _title(anchor, href: str) -> str:
+        text = " ".join(anchor.get_text(" ", strip=True).split())
+        if text.lower() not in GENERIC_TEXTS:
+            return text[:140]
+        # Bağlantı yazısı "Başvur" ise pozisyon adını URL'den çıkar
+        slug = urlparse(href).path.rstrip("/").split("/")[-1]
+        return slug.replace("-", " ").title()
 
-        keywords = (
-            "mühendis", "uzman", "yazılım", "staj", "teknisyen", "tekniker",
-            "geliştirici", "engineer", "developer", "analyst", "kariyer", "başvur",
-            "pozisyon", "ilan", "job", "operatör",
-        )
+    def parse(self, company: Dict, html: str) -> List[JobPosting]:
+        soup = BeautifulSoup(html, "html.parser")
+        pattern = re.compile(company["link_pattern"])
+        jobs: Dict[str, JobPosting] = {}
         for a in soup.find_all("a", href=True):
-            text = " ".join(a.get_text(" ", strip=True).split())
-            if len(text) < 8 or len(text) > 140:
-                continue
-            low = text.lower()
             href = urljoin(company["url"], a["href"])
-            if not href.startswith("http") or href in seen_urls:
+            if href in jobs or not href.startswith("http") or not pattern.search(href):
                 continue
-            if any(k in low for k in keywords) or "/job" in href.lower() or "pozisyon" in href.lower():
-                seen_urls.add(href)
-                jobs.append(
-                    JobPosting(
-                        title=text,
-                        company=company["name"],
-                        source=company["name"],
-                        url=href,
-                        location="Türkiye",
-                        category="savunma",
-                        summary=f"{company['name']} resmi kariyer sayfasından algılanan bağlantı.",
-                    )
-                )
-            if len(jobs) >= 20:
-                break
-        return jobs
-
-    def _parse_baykar(self, company: Dict, html: str) -> List[JobPosting]:
-        soup = BeautifulSoup(html, "html.parser")
-        jobs: List[JobPosting] = []
-        seen = set()
-        for card in soup.find_all("a", href=True):
-            href = urljoin(company["url"], card["href"])
-            text = " ".join(card.get_text(" ", strip=True).split())
-            if "open-positions" in href or "position" in href.lower():
-                if len(text) >= 6 and href not in seen:
-                    seen.add(href)
-                    jobs.append(
-                        JobPosting(
-                            title=text[:120],
-                            company="Baykar",
-                            source="Baykar Kariyer",
-                            url=href,
-                            location="İstanbul / Türkiye",
-                            category="savunma",
-                            summary="Baykar resmi açık pozisyonlar sayfası.",
-                        )
-                    )
-            if len(jobs) >= 30:
-                break
-        if not jobs:
-            return self._parse_generic(company, html)
-        return jobs
+            jobs[href] = JobPosting(
+                title=self._title(a, href),
+                company=company["name"],
+                source=f"{company['name']} Kariyer",
+                url=href,
+                location=company.get("location", "Türkiye"),
+                category="savunma",
+            )
+        return list(jobs.values())
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         results: List[JobPosting] = []
         errors: List[str] = []
+        if not self.live_scan:
+            return results, errors
 
         for company in self.companies:
-            # Her şirket için en azından doğrudan resmi kariyer portalı takibi garanti edilir
-            fallback = JobPosting(
-                title=f"{company['name']} Açık Pozisyonlar Portalı",
-                company=company["name"],
-                source=company["name"],
-                url=company["url"],
-                location="Türkiye",
-                category="savunma",
-                summary=f"{company['name']} resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
-            )
-
-            if not self.live_scan:
-                results.append(fallback)
+            if not company.get("link_pattern"):
                 continue
-
             try:
                 resp = requests.get(company["url"], headers=HEADERS, timeout=self.timeout)
                 resp.raise_for_status()
-                if company.get("parser") == "baykar":
-                    parsed = self._parse_baykar(company, resp.text)
-                else:
-                    parsed = self._parse_generic(company, resp.text)
-                if parsed:
-                    results.extend(parsed)
-                else:
-                    results.append(fallback)
+                parsed = self.parse(company, resp.text)
+                if not parsed:
+                    errors.append(f"{company['name']}: sayfada ilan bulunamadı (site yapısı değişmiş olabilir)")
+                results.extend(parsed)
             except Exception as exc:
                 errors.append(f"{company['name']}: {exc}")
-                results.append(fallback)
-
         return results, errors

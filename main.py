@@ -3,10 +3,11 @@ from datetime import datetime
 from pathlib import Path
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
-from src.matcher import score_job
+from src.matcher import is_excluded, score_job
 from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.defense import DefenseCompanyScraper
-from src.scrapers.portals import PlatformWatchlistGenerator
+from src.scrapers.news import NewsAlertScraper
+from src.scrapers.portals import build_search_links
 from src.scrapers.remote_boards import RemotiveApiScraper
 from src.storage import JobStorage
 
@@ -26,9 +27,9 @@ def cmd_scan(notify: bool = False) -> None:
             limit=cfg["sources"]["remote_apis"].get("remotive_limit", 20),
             live_scan=env["live_scan"],
         ),
-        PlatformWatchlistGenerator(
-            cfg["sources"]["platform_watchlists"],
-            cfg["search"]["keywords"],
+        NewsAlertScraper(
+            cfg["sources"].get("news_alerts", []),
+            live_scan=env["live_scan"],
         ),
     ]
 
@@ -42,8 +43,10 @@ def cmd_scan(notify: bool = False) -> None:
     min_score = cfg["search"].get("min_score", 0)
     scored = []
     for job in all_jobs:
+        if is_excluded(job, cfg["search"]):
+            continue
         job.score = score_job(job, cfg["search"])
-        if job.score >= min_score or job.category == "savunma":
+        if job.score >= min_score or job.category in ("savunma", "duyuru"):
             scored.append(job)
 
     new_jobs = storage.upsert_jobs(scored)
@@ -53,21 +56,35 @@ def cmd_scan(notify: bool = False) -> None:
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
-    report_items = [j.__dict__ for j in new_jobs] if cfg["notifications"].get("send_only_new", True) else storage.list_jobs(limit=cfg["notifications"].get("max_items_per_email", 40))
-    report_items = report_items[: cfg["notifications"].get("max_items_per_email", 40)]
+    pending = storage.pending_ids()
+    items = {j.job_id: j for j in scored}
+    if cfg["notifications"].get("send_only_new", True):
+        items = {i: j for i, j in items.items() if i in pending}
+    ranked = sorted(items.values(), key=lambda j: j.score, reverse=True)
+    report_items = [j.__dict__ for j in ranked][: cfg["notifications"].get("max_items_per_email", 60)]
 
     report_path = DATA_DIR / "latest_report.html"
-    html_report = build_html_report(report_items, title="İş Bulucu Radarı — Günlük Rapor")
+    html_report = build_html_report(
+        report_items,
+        title="İş Bulucu Radarı — Yeni İlanlar",
+        search_links=build_search_links(
+            cfg["sources"]["platform_watchlists"], cfg["search"]["keywords"][:5]
+        ),
+        portals=[c for c in cfg["sources"]["defense_companies"] if not c.get("link_pattern")],
+        errors=all_errors,
+    )
     save_html_report(html_report, report_path)
     print(f"HTML rapor kaydedildi: {report_path}")
 
     if notify and cfg["notifications"].get("email_enabled", True) and report_items:
         prefix = cfg["notifications"].get("subject_prefix", "[İş Radarı]")
-        subject = f"{prefix} {len(report_items)} Yeni İş İlanı ({datetime.now().strftime('%d.%m.%Y %H:%M')})"
+        subject = f"{prefix} {len(report_items)} Yeni İlan ({datetime.now().strftime('%d.%m.%Y %H:%M')})"
         ok, msg = send_email_digest(subject, html_report, env)
         print(msg)
-        if ok:
-            storage.mark_notified([j["job_id"] for j in report_items if "job_id" in j])
+        if not ok:
+            # İş akışı kırmızı görünsün ki sorun fark edilsin
+            raise SystemExit(1)
+        storage.mark_notified([j["job_id"] for j in report_items])
 
 
 def cmd_test_email() -> None:

@@ -50,6 +50,13 @@ class JobStorage:
                 )
                 """
             )
+            # Eski sürümün ilan diye kaydettiği platform arama bağlantılarını temizle
+            conn.execute("DELETE FROM jobs WHERE category = 'platform' AND status = 'yeni'")
+
+    def pending_ids(self) -> set:
+        """Henüz e-postayla gönderilmemiş ilanlar (gönderim başarısız olursa kaybolmaz)."""
+        with self._connect() as conn:
+            return {r[0] for r in conn.execute("SELECT job_id FROM jobs WHERE notified = 0")}
 
     def upsert_jobs(self, jobs: List[JobPosting]) -> List[JobPosting]:
         new_jobs: List[JobPosting] = []

@@ -1,48 +1,35 @@
-# İş Bulucu Radarı (`is-bulucu`)
+# İş Bulucu Radarı
 
-Günde **3 kez otomatik çalışan** (GitHub Actions ile TSİ 09:00, 15:00 ve 21:00), **ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar** gibi büyük/savunma sanayi şirketlerinin kariyer sayfalarını, açık Remote iş API'lerini ve **LinkedIn, Kariyer.net, Indeed, Youthall** arama listelerini tarayıp **HTML e-posta** olarak gönderen modüler iş takip ve başvuru aracı.
+GitHub Actions üzerinde günde 3 kez (TSİ 09:00, 15:00, 21:00) çalışır, yeni ilanları e-postayla gönderir.
+GitHub zamanlanmış işleri gecikmeli başlatabilir.
 
-## Neler Yapabilir?
+## Neyi nasıl takip ediyor?
 
-- **Otomatik 3x/Gün Tarama:** `.github/workflows/job_scanner.yml` sayesinde bilgisayarınız kapalıyken bile GitHub üzerinde çalışır.
-- **Tekrar Bildirim Önleme:** SQLite (`data/jobs.db`) ile daha önce görülen ilanlar tekrar mail atılmaz.
-- **Skorlama ve Filtreleme:** `config.yaml` içindeki anahtar kelimeler, hariç tutulan kelimeler ve tercih edilen şehirlere (Kocaeli, Gebze, İstanbul, Ankara, Uzaktan) göre 0–100 arası puanlar.
-- **E-posta Bildirimi:** Yeni ilanları öncelik sırasıyla HTML tablo ve tek tık **Başvur** butonuyla e-postanıza iletir.
-- **Yerel Web Paneli:** `python main.py dashboard` komutuyla ilanları tarayıcıda görüntüleyip başvuru durumunu (`yeni`, `incelendi`, `kaydedildi`, `basvuruldu`, `mulakat`, `red`) takip edebilirsiniz.
+| Kaynak | Yöntem |
+|---|---|
+| ROKETSAN, Baykar, HAVELSAN programları | Kariyer sayfası taranır |
+| ASELSAN, HAVELSAN, TUSAŞ, TÜBİTAK | Alım haberleri (Google Haberler) |
+| ASELSAN, ASELSANNet, HAVELSAN portalları | Taranamıyor; e-postada doğrudan bağlantı |
+| LinkedIn, Kariyer.net, Indeed, Youthall | E-postada hazır arama bağlantısı |
+| Remotive | API |
 
-> **Otomatik Başvuru Notu:** LinkedIn, Kariyer.net ve Indeed gibi platformlarda bot ile tam otomatik form doldurmak kullanım koşullarına aykırı olduğu ve hesap kısıtlaması / CAPTCHA riski taşıdığı için bu uygulama **tarama, eşleştirme, e-posta bildirimi, tek tık doğrudan başvuru bağlantısı ve başvuru durum takibini** güvenli şekilde otomatikleştirir; son "Başvuruyu Gönder" adımını kontrol sizde kalacak biçimde size bırakır.
+Başvuruyu siz gönderirsiniz; uygulama sizin adınıza form doldurmaz.
 
-## Hızlı Kurulum (Kendi GitHub Reponuza Aktarma)
+## E-posta kurulumu (zorunlu)
 
-1. GitHub'da yeni bir **Private** (önerilir) repo oluşturun: örn. `is-bulucu`.
-2. Bu klasörde terminali açıp gönderin:
-   ```bash
-   git init
-   git add .
-   git commit -m "ilk surum: is bulucu radari"
-   git branch -M main
-   git remote add origin https://github.com/KULLANICI_ADINIZ/is-bulucu.git
-   git push -u origin main
-   ```
-3. GitHub repo sayfasında **Settings → Secrets and variables → Actions → New repository secret** bölümüne şu 5 değeri ekleyin:
-   - `SMTP_HOST` → `smtp.gmail.com`
-   - `SMTP_PORT` → `587`
-   - `SMTP_USER` → Gmail adresiniz
-   - `SMTP_PASSWORD` → Google hesabından alınmış 16 haneli **Uygulama Şifresi**
-   - `EMAIL_TO` → Bildirimlerin geleceği e-posta adresi
-4. **Actions** sekmesine girip **Günlük İş İlanı Tarayıcı (3x/Gün)** iş akışını **Run workflow** ile ilk kez manuel test edin.
+Repo → **Settings → Secrets and variables → Actions → New repository secret**:
 
-## Yerel Kullanım
+| Ad | Değer |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_USER` | Gmail adresiniz |
+| `SMTP_PASSWORD` | Google [Uygulama Şifresi](https://myaccount.google.com/apppasswords) (normal şifre değil) |
+| `EMAIL_TO` | Bildirimlerin geleceği adres |
 
-```bash
-pip install -r requirements.txt
-cp .env.example .env  # Kendi bilgilerinizi girin
-pytest -q
-python main.py scan --notify
-python main.py dashboard
-```
+Sonra **Actions → Günlük İş İlanı Tarayıcı → Run workflow**. E-posta gönderilemezse çalışma kırmızı görünür.
 
-## Sürekli Geliştirme (Yeni Şirket Ekleme)
+## Geliştirme
 
-- Yeni bir şirket eklemek için `config.yaml` altındaki `sources.defense_companies` listesine `name`, `url`, `enabled: true` satırlarını eklemeniz yeterlidir.
-- Özel HTML yapısına sahip bir site için `src/scrapers/base.py` sınıfından türeyen yeni bir tarayıcı yazabilirsiniz.
+- Anahtar kelime, şehir, şirket: `config.yaml`
+- Yerelde: `pip install -r requirements.txt`, `pytest -q`, `python main.py scan`, `python main.py dashboard`
+- Repo herkese açık: `data/` altındaki ilan kayıtları da görünür.

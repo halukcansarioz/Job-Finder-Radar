@@ -36,7 +36,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <option value="">Tüm Kategoriler</option>
       <option value="savunma">Savunma & Büyük Şirketler</option>
       <option value="remote">Remote API</option>
-      <option value="platform">Platform Aramaları</option>
+      <option value="duyuru">Alım Haberleri</option>
     </select>
     <select id="st">
       <option value="">Tüm Durumlar</option>
@@ -52,6 +52,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   <div id="list"></div>
 </main>
 <script>
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 async function loadJobs(){
   const q = document.getElementById('q').value;
   const cat = document.getElementById('cat').value;
@@ -64,14 +65,14 @@ async function loadJobs(){
   list.innerHTML = data.jobs.map(j => `
     <div class="card">
       <div>
-        <div><span class="badge">${j.score}</span><strong>${j.title}</strong></div>
-        <div class="meta">${j.company} · ${j.location} · ${j.source}</div>
+        <div><span class="badge">${j.score}</span><strong>${esc(j.title)}</strong></div>
+        <div class="meta">${esc(j.company)} · ${esc(j.location)} · ${esc(j.source)}</div>
       </div>
       <div class="actions">
         <select onchange="updateStatus('${j.job_id}', this.value)">
           ${['yeni','incelendi','kaydedildi','basvuruldu','mulakat','red'].map(s => `<option value="${s}" ${j.status===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <a class="apply" href="${j.url}" target="_blank" rel="noopener">Başvur</a>
+        <a class="apply" href="${esc(j.url)}" target="_blank" rel="noopener">Başvur</a>
       </div>
     </div>
   `).join('');

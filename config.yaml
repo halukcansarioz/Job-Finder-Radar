@@ -37,35 +37,36 @@ search:
 notifications:
   email_enabled: true
   send_only_new: true
-  max_items_per_email: 40
+  max_items_per_email: 60
   subject_prefix: "[İş Radarı]"
 
 sources:
+  # link_pattern: ilan bağlantılarının uyduğu düzenli ifade.
+  # link_pattern yoksa site taranamıyor demektir; e-postada doğrudan bağlantı olarak çıkar.
   defense_companies:
-    - name: "ASELSAN"
-      url: "https://www.aselsan.com/tr/kariyer"
-      enabled: true
-      parser: "generic"
-    - name: "ASELSANNet"
-      url: "https://kariyerportal.aselsannet.com.tr/"
-      enabled: true
-      parser: "generic"
-    - name: "HAVELSAN"
-      url: "https://www.havelsan.com/tr/alim-sureci"
-      enabled: true
-      parser: "generic"
     - name: "ROKETSAN"
       url: "https://kariyer.roketsan.com.tr/jobs"
-      enabled: true
-      parser: "generic"
+      link_pattern: '\.job$'
     - name: "Baykar"
       url: "https://kariyer.baykartech.com/tr/open-positions/"
-      enabled: true
-      parser: "baykar"
-    - name: "Savunma Kariyer (HAVELSAN)"
-      url: "https://savunmakariyer.com/firmalar/havelsan"
-      enabled: true
-      parser: "generic"
+      link_pattern: '/acik-pozisyonlar/detay/'
+      location: "İstanbul"
+    - name: "HAVELSAN"
+      url: "https://www.havelsan.com/tr/alim-sureci"
+      link_pattern: '/tr/(hit-staj|aday-muhendislik|paydas-muhendislik)'
+      location: "Ankara"
+    - name: "HAVELSAN Kovan (başvuru portalı)"
+      url: "https://kariyer.havelsan.com.tr/"
+    - name: "ASELSAN"
+      url: "https://www.aselsan.com/tr/kariyer"
+    - name: "ASELSANNet"
+      url: "https://kariyerportal.aselsannet.com.tr/"
+
+  news_alerts:
+    - "ASELSAN"
+    - "HAVELSAN"
+    - "TUSAŞ"
+    - "TÜBİTAK"
 
   remote_apis:
     remotive_enabled: true

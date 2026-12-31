@@ -1,32 +1,13 @@
-from typing import Dict, List, Tuple
+from typing import Dict, List
 from urllib.parse import quote_plus
-from .base import BaseScraper
-from ..models import JobPosting
 
 
-class PlatformWatchlistGenerator(BaseScraper):
-    """LinkedIn, Kariyer.net, Indeed, Youthall için hızlı tek tık arama ve başvuru bağlantıları üretir."""
-
-    name = "Platform Watchlist"
-
-    def __init__(self, watchlists: List[Dict], keywords: List[str]) -> None:
-        self.watchlists = watchlists
-        self.keywords = keywords[:5]  # E-postayı kalabalıklaştırmamak için ilk 5 ana kelime
-
-    def fetch(self) -> Tuple[List[JobPosting], List[str]]:
-        jobs: List[JobPosting] = []
-        for platform in self.watchlists:
-            for kw in self.keywords:
-                url = platform["query_template"].format(keyword=quote_plus(kw))
-                jobs.append(
-                    JobPosting(
-                        title=f"{platform['name']} - '{kw}' İlanları",
-                        company=platform["name"],
-                        source=platform["name"],
-                        url=url,
-                        location="Türkiye / Uzaktan",
-                        category="platform",
-                        summary=f"{platform['name']} üzerinde '{kw}' anahtar kelimesi ile güncel ilanları aç.",
-                    )
-                )
-        return jobs, []
+def build_search_links(watchlists: List[Dict], keywords: List[str]) -> List[Dict]:
+    """Platformlar için hazır arama bağlantıları. Bunlar ilan değildir, raporun altında listelenir."""
+    return [
+        {
+            "name": p["name"],
+            "links": [(kw, p["query_template"].format(keyword=quote_plus(kw))) for kw in keywords],
+        }
+        for p in watchlists
+    ]

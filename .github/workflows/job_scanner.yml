@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: job-scanner
+
 jobs:
   scan-and-notify:
     runs-on: ubuntu-latest
@@ -21,15 +24,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Proje dosyalarını oluştur (ilk çalıştırmada)
-        run: |
-          if [ -f .github/workflows/setup_repo.py ]; then
-            python .github/workflows/setup_repo.py
-          elif [ -f setup_repo.py ]; then
-            python setup_repo.py
-            rm -f setup_repo.py
-          fi
 
       - name: Bağımlılıkları Yükle
         run: |
@@ -48,14 +42,15 @@ jobs:
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_FROM_NAME: "İş Bulucu Radarı"
           LIVE_SCAN: "1"
+          TZ: "Europe/Istanbul"
         run: python main.py scan --notify
 
       - name: Dosyaları Repoya Kaydet
+        if: ${{ !cancelled() }}
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add .
-          git reset -- .github/workflows/ || true
+          git add data/
           if ! git diff --cached --quiet; then
             git commit -m "chore: otomatik iş ilanı taraması $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
