@@ -159,6 +159,9 @@
           <button type="button" data-chip="staj" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Staj</button>
           <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
           <button type="button" data-chip="profile" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Profilimle Eşleşen</button>
+          <button type="button" data-chip="followup-overdue" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Takibi Gecikenler</button>
+          <button type="button" data-chip="followup-today" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Bugün Takip</button>
+          <button type="button" data-chip="followup-upcoming" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">7 Gün İçinde Takip</button>
           <button type="button" data-chip="unapplied" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Başvurulmayanlar</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -1172,7 +1175,13 @@
       else if (activeChip === 'unapplied') list = list.filter(j => j.status !== 'basvuruldu' && j.status !== 'mulakat' && j.status !== 'red');
       else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
 
-      if (sort === 'score') list.sort((a, b) => b._score - a._score);
+      if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
+        const followUpFilter = activeChip.slice('followup-'.length);
+        list = window.FollowUpTracker.filterJobsByFollowUp(list, followUpFilter, getLocalDateOnly(), 7);
+        list.sort((a, b) => String(a.followUpDate || '').localeCompare(String(b.followUpDate || '')));
+      }
+
+      if (!activeChip.startsWith('followup-') && sort === 'score') list.sort((a, b) => b._score - a._score);
       else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
       else if (sort === 'profile') list.sort((a, b) => (b._profileMatch.score ?? -1) - (a._profileMatch.score ?? -1) || b._score - a._score);
