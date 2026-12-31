@@ -193,6 +193,11 @@ def serve_follow_up_tracker():
     return FileResponse(ROOT_DIR / "follow-up-tracker.js", media_type="application/javascript")
 
 
+@app.get("/theme.css")
+def serve_theme():
+    return FileResponse(ROOT_DIR / "theme.css", media_type="text/css")
+
+
 @app.get("/company-directory.js")
 def serve_company_directory():
     return FileResponse(ROOT_DIR / "company-directory.js", media_type="application/javascript")
