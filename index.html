@@ -13,6 +13,8 @@
   <script src="./application-history.js"></script>
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
+  <script src="./application-backup.js"></script>
+  <script src="./automation-status.js"></script>
   <script src="./company-directory.js"></script>
   <script src="./saved-searches.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -343,13 +345,14 @@
               </button>
               <button id="btnExportJson" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                JSON Dışa Aktar
+                Tam Yedek İndir
               </button>
               <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                JSON İçe Aktar
-                <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+                Yedekten Geri Yükle
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
               </label>
+              <p class="w-full text-[10px] text-amber-700">Tam yedek; ilanları ve bağlantı doğrulama durumlarını, notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, kayıtlı aramaları ve bildirimlerini içerir. Ad, e-posta, telefon ve özel notlar bulunabilir. Dosyayı herkese açık alanlara yüklemeyin. CV dosyası ve API anahtarı yedeğe eklenmez (en fazla 8 MB).</p>
             </div>
           </div>
         </div>
@@ -362,16 +365,33 @@
                 <h2 class="text-base font-bold text-slate-900">GitHub Deposu &amp; Otomasyon Durumu</h2>
                 <p class="text-xs text-slate-500">Günde 3 kez (TSİ 09:00, 15:00, 21:00) tarama planı</p>
               </div>
-              <a href="https://github.com/halukcansarioz/is-bulucu" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shrink-0">
+              <a href="https://github.com/halukcansarioz/Job-Finder-Radar" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shrink-0">
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 Repoyu Aç
               </a>
             </div>
-            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-              <p><strong>Son Actions durumu:</strong> GitHub hesabınızda faturalandırma / harcama limiti uyarısı nedeniyle Private repo iş akışı başlatılamadı.</p>
-              <p>Private repoda devam etmek için <em>Settings → Billing &amp; plans</em> kontrol edilmeli; aksi halde yerel tarama veya Public repo seçeneği kullanılabilir.</p>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-3" aria-live="polite">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-semibold text-slate-900">Canlı GitHub Actions durumu</p>
+                <button id="btnRefreshActions" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Durumu Yenile</button>
+              </div>
+              <div class="space-y-2">
+                <div>
+                  <p class="font-semibold text-slate-800">İlan tarama otomasyonu</p>
+                  <p id="scannerWorkflowStatus" class="font-semibold text-slate-600" role="status">Kontrol ediliyor…</p>
+                  <p id="scannerWorkflowMeta" class="text-[11px] text-slate-500">Son çalıştırma bilgisi GitHub'dan alınıyor.</p>
+                  <a id="scannerWorkflowLink" href="#" target="_blank" rel="noopener noreferrer" hidden class="inline-block mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Son tarama çalışmasını aç</a>
+                </div>
+                <div class="border-t border-slate-200 pt-2">
+                  <p class="font-semibold text-slate-800">Test otomasyonu</p>
+                  <p id="testsWorkflowStatus" class="font-semibold text-slate-600" role="status">Kontrol ediliyor…</p>
+                  <p id="testsWorkflowMeta" class="text-[11px] text-slate-500">Son test çalıştırması GitHub'dan alınıyor.</p>
+                  <a id="testsWorkflowLink" href="#" target="_blank" rel="noopener noreferrer" hidden class="inline-block mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Son test çalışmasını aç</a>
+                </div>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-500 mt-2">Not: Bu web önizlemesi doğrudan özel sunucunuza/yerel makinenize bağlanamaz; kayıtlarınızı JSON olarak dışa aktarıp GitHub deponuzla senkronize edebilirsiniz.</p>
+            <p class="text-[11px] text-slate-500 mt-2">Zamanlanmış tarama hedefi Türkiye saatiyle 09:00, 15:00 ve 21:00'dır. Durum bilgisi herkese açık GitHub Actions API'sinden okunur; API erişilemezse son çalıştırma bilgisi gösterilemeyebilir. Manuel çalıştırma ve geçmiş için Actions sayfasını açın.</p>
+            <a href="https://github.com/halukcansarioz/Job-Finder-Radar/actions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-sky-700 hover:underline">Tüm Actions çalıştırmalarını görüntüle</a>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
@@ -2132,35 +2152,143 @@
       ta.remove();
     }
 
+
+    function readCompanyApplicationsForBackup() {
+      try {
+        const value = JSON.parse(localStorage.getItem('is_bulucu_company_applied_v1') || '{}');
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function readStoredArrayForBackup(key) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      let value;
+      try { value = JSON.parse(raw); } catch (_) {
+        throw new Error('Kayıtlı arama veya bildirim verisi okunamadı; yedek oluşturulmadı.');
+      }
+      if (!Array.isArray(value)) {
+        throw new Error('Kayıtlı arama veya bildirim verisi geçersiz; yedek oluşturulmadı.');
+      }
+      return value;
+    }
+
+    function persistImportedValues(values) {
+      const previous = new Map();
+      for (const [key] of values) previous.set(key, localStorage.getItem(key));
+      try {
+        for (const [key, value] of values) localStorage.setItem(key, value);
+      } catch (error) {
+        for (const [key] of values) {
+          try {
+            const oldValue = previous.get(key);
+            if (oldValue === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, oldValue);
+          } catch (_) {}
+        }
+        throw new Error('Tarayıcı depolama alanına yedek yazılamadı. Mevcut veriler korunmaya çalışıldı; boş alan açıp tekrar deneyin.');
+      }
+    }
+
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const payload = JSON.stringify({ config, jobs }, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `is-bulucu-yedek-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON yedeği indirildi.', 'success');
+      try {
+        if (!window.ApplicationBackup) throw new Error('Tam yedekleme modülü yüklenemedi.');
+        const backup = window.ApplicationBackup.createExport({
+          jobs,
+          config,
+          profile,
+          prepItems,
+          companyApplications: window.CompanyDirectory && window.CompanyDirectory.getApplied
+            ? window.CompanyDirectory.getApplied()
+            : readCompanyApplicationsForBackup(),
+          savedSearches: readStoredArrayForBackup(STORAGE_KEY_SAVED_SEARCHES),
+          searchNotifications: readStoredArrayForBackup(STORAGE_KEY_SEARCH_NOTIFICATIONS)
+        });
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'is-bulucu-tam-yedek-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Tam uygulama yedeği indirildi. Dosyayı gizli tutun.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Tam yedek oluşturulamadı.', 'error');
+      }
     });
 
-    document.getElementById('inputImportJson').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
+    document.getElementById('inputImportJson').addEventListener('change', async (event) => {
+      const input = event.target;
+      const file = input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed.jobs)) jobs = parsed.jobs;
-          if (parsed.config && Array.isArray(parsed.config.keywords)) config = parsed.config;
-          saveState();
-          renderAll();
-          showToast('JSON verileri başarıyla yüklendi.', 'success');
-        } catch (_) {
-          showToast('Geçersiz JSON dosyası.', 'error');
+      try {
+        if (!window.ApplicationBackup) throw new Error('Tam yedekleme modülü yüklenemedi.');
+        if (file.size > window.ApplicationBackup.MAX_FILE_BYTES) {
+          throw new Error('Yedek dosyası 8 MB sınırını aşıyor.');
         }
-      };
-      reader.readAsText(file);
+        const imported = window.ApplicationBackup.parseImport(await file.text());
+        if (imported.legacy) {
+          const accepted = window.confirm(
+            'Bu, eski biçimli bir JSON yedeği. ' + imported.state.jobs.length +
+            ' ilan ve eşleşme ayarları geri yüklenecek. Profiliniz, hazırlık listeniz, şirket başvuru işaretleriniz, kayıtlı aramalarınız ve bildirimleriniz korunacak. Devam edilsin mi?'
+          );
+          if (!accepted) return;
+          persistImportedValues([
+            [STORAGE_KEY_JOBS, JSON.stringify(imported.state.jobs)],
+            [STORAGE_KEY_CFG, JSON.stringify(imported.state.config)]
+          ]);
+          jobs = imported.state.jobs;
+          config = imported.state.config;
+        } else {
+          const state = imported.state;
+          const accepted = window.confirm(
+            'Tam yedek geri yüklenecek: ' + state.jobs.length + ' ilan, ' +
+            state.jobs.reduce((total, job) => total + job.history.length, 0) +
+            ' geçmiş kaydı ve ' + state.prepItems.length +
+            ' hazırlık maddesi, ' + state.savedSearches.length + ' kayıtlı arama ve ' +
+            state.searchNotifications.length + ' arama bildirimi. Mevcut ilanlar, profil, ayarlar, geçmiş, hazırlık listeniz ve kayıtlı arama verileriniz yedek dosyasında bu alanlar varsa değiştirilecek. Devam edilsin mi?'
+          );
+          if (!accepted) return;
+          const values = [
+            [STORAGE_KEY_JOBS, JSON.stringify(state.jobs)],
+            [STORAGE_KEY_CFG, JSON.stringify(state.config)],
+            [STORAGE_KEY_PROFILE, JSON.stringify(state.profile)],
+            [STORAGE_KEY_PREP, JSON.stringify(state.prepItems)],
+            ['is_bulucu_company_applied_v1', JSON.stringify(state.companyApplications)]
+          ];
+          if (imported.includesSearchData) {
+            values.push(
+              [STORAGE_KEY_SAVED_SEARCHES, JSON.stringify(state.savedSearches)],
+              [STORAGE_KEY_SEARCH_NOTIFICATIONS, JSON.stringify(state.searchNotifications)]
+            );
+          }
+          persistImportedValues(values);
+          jobs = state.jobs;
+          config = state.config;
+          profile = state.profile;
+          prepItems = state.prepItems;
+          if (imported.includesSearchData) {
+            savedSearches = state.savedSearches;
+            savedSearchNotifications = state.searchNotifications;
+          }
+          if (window.CompanyDirectory && window.CompanyDirectory.setApplied) {
+            window.CompanyDirectory.setApplied(state.companyApplications);
+          }
+        }
+        saveState();
+        renderAll();
+        showToast(imported.legacy
+          ? 'Eski biçimli JSON yedeği geri yüklendi.'
+          : 'Tam uygulama yedeği geri yüklendi.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Yedek içe aktarılamadı.', 'error');
+      } finally {
+        input.value = '';
+      }
     });
 
     function renderCharts() {
@@ -3025,6 +3153,7 @@
       const newlyAddedJobs = jobs.filter(function (job) { return !jobIdsBeforeFeedSync.has(String(job.id)); });
       evaluateSavedSearchMatches(newlyAddedJobs);
     });
+    if (window.AutomationStatus) window.AutomationStatus.init();
   </script>
 </body>
 </html>
