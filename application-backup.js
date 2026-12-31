@@ -14,6 +14,10 @@
   const MAX_JOBS = 5000;
   const MAX_PREP_ITEMS = 500;
   const MAX_COMPANY_APPLICATIONS = 1000;
+  const MAX_SAVED_SEARCHES = 100;
+  const MAX_KNOWN_JOB_IDS = 10000;
+  const MAX_SEARCH_TERMS = 12;
+  const MAX_SEARCH_NOTIFICATIONS = 100;
   const JOB_STATUSES = new Set([
     "yeni", "incelendi", "kaydedildi", "basvuruldu",
     "mulakat", "teklif", "kabul", "red"
@@ -221,6 +225,130 @@
     return result;
   }
 
+
+  function normalizeSearchTerms(value, field) {
+    if (value == null) return [];
+    if (!Array.isArray(value)) throw new Error(field + " bir metin listesi olmalıdır.");
+    if (value.length > MAX_SEARCH_TERMS) {
+      throw new Error(field + " en fazla " + MAX_SEARCH_TERMS + " terim içerebilir.");
+    }
+    const result = [];
+    const seen = new Set();
+    for (const item of value) {
+      const clean = cleanString(item, field, 80);
+      if (!clean) continue;
+      const key = clean.toLocaleLowerCase("tr-TR");
+      if (!seen.has(key)) { seen.add(key); result.push(clean); }
+    }
+    return result;
+  }
+
+  function normalizeKnownJobIds(value) {
+    if (value == null) return [];
+    if (!Array.isArray(value)) throw new Error("Kayıtlı arama ilan kimlikleri bir liste olmalıdır.");
+    if (value.length > MAX_KNOWN_JOB_IDS) {
+      throw new Error("Bir kayıtlı arama en fazla " + MAX_KNOWN_JOB_IDS + " bilinen ilan kimliği saklayabilir.");
+    }
+    const result = [];
+    const seen = new Set();
+    for (const item of value) {
+      const id = cleanString(item, "Bilinen ilan kimliği", 180);
+      if (id && !seen.has(id)) { seen.add(id); result.push(id); }
+    }
+    return result;
+  }
+
+  function normalizeTimestamp(value, field) {
+    const timestamp = cleanString(value, field, 64);
+    if (!timestamp || !Number.isFinite(Date.parse(timestamp))) {
+      throw new Error(field + " geçerli bir tarih/saat olmalıdır.");
+    }
+    return timestamp;
+  }
+
+  function normalizeHttpUrl(value, field) {
+    const url = cleanString(value, field, 2048);
+    if (!url || url === "#") return url;
+    let parsed;
+    try { parsed = new URL(url); } catch (_) {
+      throw new Error(field + " geçerli bir bağlantı değil.");
+    }
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error(field + " yalnızca HTTP/HTTPS bağlantısı olabilir.");
+    }
+    return url;
+  }
+
+  function normalizeSavedSearches(value) {
+    if (value == null) return [];
+    if (!Array.isArray(value)) throw new Error("Kayıtlı aramalar bir liste olmalıdır.");
+    if (value.length > MAX_SAVED_SEARCHES) {
+      throw new Error("En fazla " + MAX_SAVED_SEARCHES + " kayıtlı arama yedeklenebilir.");
+    }
+    const ids = new Set();
+    return value.map((item, index) => {
+      if (!isObject(item)) throw new Error((index + 1) + ". kayıtlı arama geçersiz.");
+      const id = cleanString(item.id, "Kayıtlı arama kimliği", 100);
+      const name = cleanString(item.name, "Kayıtlı arama adı", 60);
+      const company = cleanString(item.company, "Aranan şirket", 100);
+      const location = cleanString(item.location, "Aranan konum", 100);
+      const positionTerms = normalizeSearchTerms(item.positionTerms, "Pozisyon terimleri");
+      const skillTerms = normalizeSearchTerms(item.skillTerms, "Beceri terimleri");
+      if (!id || !name) throw new Error((index + 1) + ". kayıtlı aramada kimlik ve ad zorunludur.");
+      if (ids.has(id)) throw new Error("Kayıtlı aramalarda yinelenen kimlik var.");
+      ids.add(id);
+      if (!company && !location && !positionTerms.length && !skillTerms.length) {
+        throw new Error((index + 1) + ". kayıtlı aramada en az bir arama ölçütü bulunmalıdır.");
+      }
+      if (item.enabled != null && typeof item.enabled !== "boolean") {
+        throw new Error((index + 1) + ". kayıtlı aramanın etkinlik durumu geçersiz.");
+      }
+      if (item.browserNotifications != null && typeof item.browserNotifications !== "boolean") {
+        throw new Error((index + 1) + ". kayıtlı aramanın tarayıcı bildirim ayarı geçersiz.");
+      }
+      return {
+        id, name, company, location, positionTerms, skillTerms,
+        enabled: item.enabled !== false,
+        browserNotifications: item.browserNotifications === true,
+        knownJobIds: normalizeKnownJobIds(item.knownJobIds),
+        createdAt: normalizeTimestamp(item.createdAt, "Kayıtlı arama oluşturulma zamanı")
+      };
+    });
+  }
+
+  function normalizeSearchNotifications(value) {
+    if (value == null) return [];
+    if (!Array.isArray(value)) throw new Error("Arama bildirimleri bir liste olmalıdır.");
+    if (value.length > MAX_SEARCH_NOTIFICATIONS) {
+      throw new Error("En fazla " + MAX_SEARCH_NOTIFICATIONS + " arama bildirimi yedeklenebilir.");
+    }
+    const ids = new Set();
+    return value.map((item, index) => {
+      if (!isObject(item)) throw new Error((index + 1) + ". arama bildirimi geçersiz.");
+      const id = cleanString(item.id, "Bildirim kimliği", 300);
+      const searchId = cleanString(item.searchId, "Bildirim arama kimliği", 100);
+      const jobId = cleanString(item.jobId, "Bildirim ilan kimliği", 180);
+      if (!id || !searchId || !jobId) {
+        throw new Error((index + 1) + ". bildirimde kimlik, arama ve ilan kimliği zorunludur.");
+      }
+      if (ids.has(id)) throw new Error("Arama bildirimlerinde yinelenen kimlik var.");
+      ids.add(id);
+      if (typeof item.read !== "boolean") {
+        throw new Error((index + 1) + ". bildirimin okunma durumu geçersiz.");
+      }
+      return {
+        id, searchId,
+        searchName: cleanString(item.searchName, "Bildirim arama adı", 60, "Kayıtlı arama"),
+        jobId,
+        jobTitle: cleanString(item.jobTitle, "Bildirim ilan başlığı", 160, "Pozisyon"),
+        company: cleanString(item.company, "Bildirim şirketi", 120),
+        url: normalizeHttpUrl(item.url, "Bildirim ilan bağlantısı"),
+        createdAt: normalizeTimestamp(item.createdAt, "Bildirim oluşturulma zamanı"),
+        read: item.read
+      };
+    });
+  }
+
   function normalizeState(value) {
     if (!isObject(value)) throw new Error("Yedek içeriği geçerli bir nesne değil.");
     return {
@@ -228,7 +356,9 @@
       config: normalizeConfig(value.config),
       profile: normalizeProfile(value.profile),
       prepItems: normalizePrepItems(value.prepItems),
-      companyApplications: normalizeCompanyApplications(value.companyApplications)
+      companyApplications: normalizeCompanyApplications(value.companyApplications),
+      savedSearches: normalizeSavedSearches(value.savedSearches),
+      searchNotifications: normalizeSearchNotifications(value.searchNotifications)
     };
   }
 
@@ -269,17 +399,22 @@
         state: {
           jobs: normalizeJobs(parsed.jobs),
           config: normalizeConfig(parsed.config)
-        }
+        },
+        includesSearchData: false
       };
     }
 
     if (parsed.format !== FORMAT || parsed.version !== VERSION) {
       throw new Error("Dosya tanınan İş Bulucu tam yedeği değil veya sürümü desteklenmiyor.");
     }
+    const includesSearchData = isObject(parsed.state) &&
+      Object.prototype.hasOwnProperty.call(parsed.state, "savedSearches") &&
+      Object.prototype.hasOwnProperty.call(parsed.state, "searchNotifications");
     return {
       format: FORMAT,
       version: VERSION,
       legacy: false,
+      includesSearchData,
       exportedAt: cleanString(parsed.exportedAt, "Yedek tarihi", 64),
       state: normalizeState(parsed.state)
     };
@@ -291,6 +426,8 @@
     MAX_FILE_BYTES,
     MAX_JOBS,
     MAX_PREP_ITEMS,
+    MAX_SAVED_SEARCHES,
+    MAX_SEARCH_NOTIFICATIONS,
     normalizeJob,
     normalizeJobs,
     normalizeState,
