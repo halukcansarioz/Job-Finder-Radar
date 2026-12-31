@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 from datetime import datetime, timezone
 from .models import JobPosting
+from .deduplication import are_duplicate_postings, build_duplicate_key
 
 VALID_STATUSES = ("yeni", "incelendi", "basvuruldu", "mulakat", "red", "kaydedildi")
 
@@ -23,6 +24,7 @@ PUBLIC_JOB_FIELDS = (
     "availability",
     "availability_checked_at",
     "availability_http_status",
+    "source_links",
 )
 
 
@@ -58,7 +60,21 @@ class JobStorage:
                     availability_checked_at TEXT,
                     availability_http_status INTEGER,
                     availability_not_found_count INTEGER NOT NULL DEFAULT 0,
+                    dedupe_key TEXT,
                     discovered_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS job_sources (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    job_id TEXT NOT NULL,
+                    source TEXT NOT NULL DEFAULT '',
+                    url TEXT NOT NULL,
+                    first_seen_at TEXT NOT NULL,
+                    last_seen_at TEXT NOT NULL,
+                    UNIQUE(job_id, url)
                 )
                 """
             )
@@ -83,46 +99,83 @@ class JobStorage:
                 "availability_checked_at": "TEXT",
                 "availability_http_status": "INTEGER",
                 "availability_not_found_count": "INTEGER NOT NULL DEFAULT 0",
+                "dedupe_key": "TEXT",
             }
             for column, definition in migrations.items():
                 if column not in columns:
                     conn.execute(f"ALTER TABLE jobs ADD COLUMN {column} {definition}")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dedupe_key ON jobs(dedupe_key)")
+
+            # Backfill keys and primary source links for databases created by older versions.
+            for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key FROM jobs").fetchall():
+                key = row["dedupe_key"] or build_duplicate_key(dict(row))
+                if key and not row["dedupe_key"]:
+                    conn.execute("UPDATE jobs SET dedupe_key = ? WHERE job_id = ?", (key, row["job_id"]))
+                self._record_source_link(
+                    conn, row["job_id"], row["source"], row["url"],
+                    row["discovered_at"], row["discovered_at"],
+                )
+
+    @staticmethod
+    def _record_source_link(conn, job_id: str, source: str, url: str, first_seen_at: str, last_seen_at: str) -> None:
+        if not url:
+            return
+        conn.execute(
+            """
+            INSERT INTO job_sources(job_id, source, url, first_seen_at, last_seen_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(job_id, url) DO UPDATE SET
+                source = excluded.source,
+                last_seen_at = excluded.last_seen_at
+            """,
+            (job_id, source or "", url, first_seen_at, last_seen_at),
+        )
+
+    @staticmethod
+    def _attach_source_links(conn, rows):
+        jobs = [dict(row) for row in rows]
+        if not jobs:
+            return jobs
+        job_ids = [job["job_id"] for job in jobs]
+        placeholders = ",".join("?" for _ in job_ids)
+        links = conn.execute(
+            f"SELECT job_id, source, url, first_seen_at, last_seen_at FROM job_sources WHERE job_id IN ({placeholders}) ORDER BY source, url",
+            job_ids,
+        ).fetchall()
+        grouped = {}
+        for link in links:
+            grouped.setdefault(link["job_id"], []).append({
+                "source": link["source"],
+                "url": link["url"],
+                "first_seen_at": link["first_seen_at"],
+                "last_seen_at": link["last_seen_at"],
+            })
+        for job in jobs:
+            job["source_links"] = grouped.get(job["job_id"], [])
+        return jobs
 
     def upsert_jobs(self, jobs: List[JobPosting]) -> List[JobPosting]:
+        """Insert new postings and attach conservative cross-source duplicates."""
         new_jobs: List[JobPosting] = []
         with self._connect() as conn:
             for job in jobs:
-                cur = conn.execute(
+                job_data = {
+                    "company": job.company,
+                    "title": job.title,
+                    "location": job.location,
+                    "summary": job.summary,
+                }
+                dedupe_key = build_duplicate_key(job_data)
+                current = conn.execute(
                     "SELECT job_id FROM jobs WHERE job_id = ?", (job.job_id,)
-                )
-                if cur.fetchone() is None:
-                    conn.execute(
-                        """
-                        INSERT INTO jobs (
-                            job_id, title, company, source, url, location,
-                            category, summary, score, status, discovered_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            job.job_id,
-                            job.title,
-                            job.company,
-                            job.source,
-                            job.url,
-                            job.location,
-                            job.category,
-                            job.summary,
-                            job.score,
-                            job.status,
-                            job.discovered_at,
-                        ),
-                    )
-                    new_jobs.append(job)
-                else:
+                ).fetchone()
+
+                if current is not None:
                     conn.execute(
                         """
                         UPDATE jobs
                         SET score = ?,
+                            dedupe_key = ?,
                             availability = CASE
                                 WHEN availability IN ('closed', 'suspected_closed') THEN 'unknown'
                                 ELSE availability
@@ -141,8 +194,69 @@ class JobStorage:
                             END
                         WHERE job_id = ?
                         """,
-                        (job.score, job.job_id),
+                        (job.score, dedupe_key, job.job_id),
                     )
+                    self._record_source_link(
+                        conn, job.job_id, job.source, job.url,
+                        job.discovered_at, job.discovered_at,
+                    )
+                    continue
+
+                canonical = None
+                if dedupe_key:
+                    candidates = conn.execute(
+                        """
+                        SELECT job_id, company, title, location, summary
+                        FROM jobs
+                        WHERE dedupe_key = ?
+                        ORDER BY discovered_at ASC
+                        """,
+                        (dedupe_key,),
+                    ).fetchall()
+                    for candidate in candidates:
+                        if are_duplicate_postings(dict(candidate), job_data):
+                            canonical = candidate
+                            break
+
+                if canonical is not None:
+                    canonical_id = canonical["job_id"]
+                    self._record_source_link(
+                        conn, canonical_id, job.source, job.url,
+                        job.discovered_at, job.discovered_at,
+                    )
+                    conn.execute(
+                        "UPDATE jobs SET score = MAX(score, ?) WHERE job_id = ?",
+                        (job.score, canonical_id),
+                    )
+                    continue
+
+                conn.execute(
+                    """
+                    INSERT INTO jobs (
+                        job_id, title, company, source, url, location,
+                        category, summary, score, status, dedupe_key, discovered_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        job.job_id,
+                        job.title,
+                        job.company,
+                        job.source,
+                        job.url,
+                        job.location,
+                        job.category,
+                        job.summary,
+                        job.score,
+                        job.status,
+                        dedupe_key,
+                        job.discovered_at,
+                    ),
+                )
+                self._record_source_link(
+                    conn, job.job_id, job.source, job.url,
+                    job.discovered_at, job.discovered_at,
+                )
+                new_jobs.append(job)
         return new_jobs
 
     def log_scan(self, total_found: int, new_added: int, errors: List[str]) -> None:
@@ -179,7 +293,7 @@ class JobStorage:
                 """,
                 (safe_limit,),
             ).fetchall()
-        return [dict(row) for row in rows]
+            return self._attach_source_links(conn, rows)
 
     def list_jobs(
         self,
@@ -208,7 +322,8 @@ class JobStorage:
         query += " ORDER BY score DESC, discovered_at DESC LIMIT ?"
         params.append(limit)
         with self._connect() as conn:
-            return [dict(r) for r in conn.execute(query, params).fetchall()]
+            rows = conn.execute(query, params).fetchall()
+            return self._attach_source_links(conn, rows)
 
     def list_jobs_needing_availability_check(
         self, limit: int = 15, checked_before: str = ""

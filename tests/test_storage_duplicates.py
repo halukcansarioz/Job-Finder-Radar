@@ -1,0 +1,130 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.models import JobPosting
+from src.storage import JobStorage
+
+
+DESCRIPTION = (
+    "Backend platform services development with Python, PostgreSQL, Docker "
+    "and Kubernetes. The engineer will maintain APIs, write automated tests, "
+    "review code and collaborate with product teams."
+)
+
+
+def posting(source, url, *, location="İstanbul", summary=DESCRIPTION, score=70):
+    return JobPosting(
+        title="Backend Developer",
+        company="Example Teknoloji A.Ş.",
+        source=source,
+        url=url,
+        location=location,
+        summary=summary,
+        score=score,
+    )
+
+
+class TestCrossSourceDeduplication(unittest.TestCase):
+    def test_same_opening_from_two_sources_is_one_job_with_two_source_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            first = posting("Company Careers", "https://company.example/jobs/123")
+            second = posting("Remote Board", "https://board.example/roles/987", score=88)
+
+            inserted_first = storage.upsert_jobs([first])
+            inserted_second = storage.upsert_jobs([second])
+
+            self.assertEqual(len(inserted_first), 1)
+            self.assertEqual(inserted_second, [])
+            jobs = storage.list_jobs()
+            self.assertEqual(len(jobs), 1)
+            self.assertEqual(jobs[0]["job_id"], first.job_id)
+            self.assertEqual(jobs[0]["score"], 88)
+            self.assertEqual(
+                {link["url"] for link in jobs[0]["source_links"]},
+                {first.url, second.url},
+            )
+            self.assertEqual(len(storage.list_unnotified_jobs()), 1)
+
+    def test_different_locations_are_kept_as_separate_openings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            storage.upsert_jobs([posting("Source A", "https://a.example/1")])
+            inserted = storage.upsert_jobs([
+                posting("Source B", "https://b.example/2", location="Ankara")
+            ])
+            self.assertEqual(len(inserted), 1)
+            self.assertEqual(len(storage.list_jobs()), 2)
+
+    def test_different_descriptions_are_kept_as_separate_openings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            storage.upsert_jobs([posting("Source A", "https://a.example/1")])
+            other = posting(
+                "Source B",
+                "https://b.example/2",
+                summary=(
+                    "We are hiring a database administrator to manage Oracle "
+                    "clusters, backup policies, replication and data recovery."
+                ),
+            )
+            self.assertEqual(len(storage.upsert_jobs([other])), 1)
+            self.assertEqual(len(storage.list_jobs()), 2)
+
+    def test_public_feed_keeps_all_application_source_links_without_private_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            first = posting("Company Careers", "https://company.example/jobs/123")
+            second = posting("Remote Board", "https://board.example/roles/987")
+            storage.upsert_jobs([first, second])
+            storage.update_status(first.job_id, "basvuruldu", "kişisel not")
+
+            output = storage.export_json(Path(tmp) / "jobs.json")
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            item = payload["jobs"][0]
+            self.assertEqual(len(item["source_links"]), 2)
+            self.assertNotIn("status", item)
+            self.assertNotIn("notes", item)
+            self.assertNotIn("notified", item)
+            self.assertNotIn("dedupe_key", item)
+
+    def test_legacy_database_backfills_primary_source_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "legacy.db"
+            with sqlite3.connect(db_path) as conn:
+                conn.execute(
+                    """
+                    CREATE TABLE jobs (
+                        job_id TEXT PRIMARY KEY, title TEXT NOT NULL,
+                        company TEXT NOT NULL, source TEXT NOT NULL,
+                        url TEXT NOT NULL, location TEXT, category TEXT,
+                        summary TEXT, score INTEGER DEFAULT 0,
+                        status TEXT DEFAULT 'yeni', notes TEXT DEFAULT '',
+                        notified INTEGER DEFAULT 0, discovered_at TEXT NOT NULL
+                    )
+                    """
+                )
+                conn.execute(
+                    """
+                    INSERT INTO jobs(job_id,title,company,source,url,location,summary,discovered_at)
+                    VALUES(?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        "legacy-1", "Backend Developer", "Example",
+                        "Legacy Source", "https://legacy.example/job/1",
+                        "İstanbul", DESCRIPTION, "2026-12-01T00:00:00+00:00",
+                    ),
+                )
+
+            storage = JobStorage(db_path)
+            job = storage.list_jobs()[0]
+            self.assertEqual(len(job["source_links"]), 1)
+            self.assertEqual(job["source_links"][0]["source"], "Legacy Source")
+            self.assertEqual(job["source_links"][0]["url"], "https://legacy.example/job/1")
+
+
+if __name__ == "__main__":
+    unittest.main()
