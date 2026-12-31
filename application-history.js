@@ -115,8 +115,10 @@
       if (updated.status !== "red") updated.status = "mulakat";
     } else if (normalized.type === "offer") {
       updated.offerDate = normalized.date;
+      updated.status = "teklif";
       updated.resultNote = normalized.note;
     } else if (normalized.type === "accepted") {
+      updated.status = "kabul";
       updated.result = "accepted";
       updated.resultNote = normalized.note;
     } else if (normalized.type === "rejected") {
@@ -147,7 +149,7 @@
       const milestones = getMilestones(job);
 
       if (types.has("applied") || isValidDateOnly(job.applicationDate) ||
-          ["basvuruldu", "mulakat", "red"].includes(job.status)) summary.applied += 1;
+          ["basvuruldu", "mulakat", "teklif", "kabul", "red"].includes(job.status)) summary.applied += 1;
       if (types.has("interview") || types.has("technical_interview") || types.has("hr_interview") ||
           isValidDateOnly(job.interviewDate) || job.status === "mulakat") summary.interviewed += 1;
       if (types.has("offer") || Boolean(milestones.offerDate)) summary.offers += 1;
