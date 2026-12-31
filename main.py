@@ -78,13 +78,18 @@ def cmd_scan(notify: bool = False) -> None:
     if not (notify and cfg["notifications"].get("email_enabled", True)):
         return
 
-    # CV_SKILLS tanımlıysa yalnızca uyan ilanlar gönderilir. Bu içerik kişiseldir:
+    # CV_TEXT (veya CV_SKILLS) tanımlıysa yalnızca uyan ilanlar gönderilir. Bu içerik kişiseldir:
     # dosyaya kaydedilmez ve loga yazılmaz.
-    skills = extract_profile_skills({"skills": os.getenv("CV_SKILLS", "")})
+    cv_text = os.getenv("CV_TEXT", "")
+    skills = extract_profile_skills(
+        {"skills": cv_mail.extract_skills(cv_text) + os.getenv("CV_SKILLS", "").split(",")}
+    )
+    if cv_text.strip() and not skills:
+        print("::warning::CV_TEXT içinde tanınan beceri bulunamadı.")
     mail_items, mail_html, label = report_items, html_report, "Yeni İş İlanı"
     if skills:
         mail_items = cv_mail.select(storage.list_unnotified_jobs(limit=5000), skills, max_email_items)
-        mail_html = cv_mail.build_email(mail_items, skills, os.getenv("CV_NAME", ""))
+        mail_html = cv_mail.build_email(mail_items, skills, os.getenv("CV_NAME") or cv_mail.extract_name(cv_text))
         label = "CV'ne Uyan İlan"
 
     if not mail_items:
