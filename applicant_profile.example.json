@@ -1,0 +1,11 @@
+{
+  "first_name": "Adınız",
+  "last_name": "Soyadınız",
+  "email": "ornek@gmail.com",
+  "phone": "+90 5XX XXX XX XX",
+  "linkedin_url": "https://www.linkedin.com/in/kullanici-adiniz",
+  "github_url": "https://github.com/halukcansarioz",
+  "education": "Üniversite / Bölüm",
+  "skills": "Python, C++, yazılım geliştirme, gömülü sistemler, Docker",
+  "cv_pdf_path": "C:/Users/KULLANICI/Desktop/CV.pdf"
+}
