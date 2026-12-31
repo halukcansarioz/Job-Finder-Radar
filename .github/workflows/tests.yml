@@ -61,6 +61,11 @@ jobs:
           node --check application-assistant.js
           node --test tests/test_application_assistant.cjs
       
+      - name: İlan takip tarihi yardımcılarını test et
+        run: |
+          node --check follow-up-tracker.js
+          node --test tests/test_follow_up_tracker.cjs
+
       - name: Yerel AI başlatıcısı testleri
         run: python -m pytest tests/test_ai_server.py -q
 
