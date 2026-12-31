@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:38:19.076133+00:00",
+  "generated_at": "2026-12-31T13:45:17.784990+00:00",
   "stats": {
     "total": 80
   },
@@ -14,7 +14,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:56.475095+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475095+00:00",
+      "availability": "unknown",
+      "availability_checked_at": "2026-12-31T13:45:15+00:00",
+      "availability_http_status": 403,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/ilkisim",
+          "first_seen_at": "2026-12-31T07:24:56.475095+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475095+00:00"
+        }
+      ]
     },
     {
       "job_id": "f8bacc4d7275b42d",
@@ -26,7 +37,18 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:54.708716+00:00"
+      "discovered_at": "2026-12-31T07:24:54.708716+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:14+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Togg",
+          "url": "https://www.kariyer.net/ilkisim",
+          "first_seen_at": "2026-12-31T07:24:54.708716+00:00",
+          "last_seen_at": "2026-12-31T07:24:54.708716+00:00"
+        }
+      ]
     },
     {
       "job_id": "8a2d56a6a3d5738b",
@@ -38,7 +60,18 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:53.426168+00:00"
+      "discovered_at": "2026-12-31T07:24:53.426168+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:13+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Ford Otosan",
+          "url": "https://www.kariyer.net/ilkisim",
+          "first_seen_at": "2026-12-31T07:24:53.426168+00:00",
+          "last_seen_at": "2026-12-31T07:24:53.426168+00:00"
+        }
+      ]
     },
     {
       "job_id": "95deaa78038d2a99",
@@ -50,7 +83,18 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:51.781266+00:00"
+      "discovered_at": "2026-12-31T07:24:51.781266+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "FNSS",
+          "url": "https://www.fnss.com.tr/tr/kariyer/isbirliklerimiz#aday_muhendislik",
+          "first_seen_at": "2026-12-31T07:24:51.781266+00:00",
+          "last_seen_at": "2026-12-31T07:24:51.781266+00:00"
+        }
+      ]
     },
     {
       "job_id": "bfcfb10f0973cd70",
@@ -62,7 +106,18 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:51.781249+00:00"
+      "discovered_at": "2026-12-31T07:24:51.781249+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:10+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "FNSS",
+          "url": "https://www.fnss.com.tr/tr/kariyer/isbirliklerimiz",
+          "first_seen_at": "2026-12-31T07:24:51.781249+00:00",
+          "last_seen_at": "2026-12-31T07:24:51.781249+00:00"
+        }
+      ]
     },
     {
       "job_id": "3bcfdfcbc31e45bf",
@@ -74,7 +129,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:46.703262+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703262+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:09+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/xt8bd7haarlsybuqlybjpccle3.job",
+          "first_seen_at": "2026-12-31T07:24:46.703262+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703262+00:00"
+        }
+      ]
     },
     {
       "job_id": "d8922496f733d59e",
@@ -86,7 +152,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:45.453194+00:00"
+      "discovered_at": "2026-12-31T07:24:45.453194+00:00",
+      "availability": "unreachable",
+      "availability_checked_at": "2026-12-31T13:45:16+00:00",
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/paydas-muhendislik-icin-seni-bekliyoruz",
+          "first_seen_at": "2026-12-31T07:24:45.453194+00:00",
+          "last_seen_at": "2026-12-31T07:24:45.453194+00:00"
+        }
+      ]
     },
     {
       "job_id": "64933c51badf87c1",
@@ -98,7 +175,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:45.453181+00:00"
+      "discovered_at": "2026-12-31T07:24:45.453181+00:00",
+      "availability": "unreachable",
+      "availability_checked_at": "2026-12-31T13:45:16+00:00",
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/aday-muhendislik",
+          "first_seen_at": "2026-12-31T07:24:45.453181+00:00",
+          "last_seen_at": "2026-12-31T07:24:45.453181+00:00"
+        }
+      ]
     },
     {
       "job_id": "3087c3de3e8788aa",
@@ -110,7 +198,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:45.453166+00:00"
+      "discovered_at": "2026-12-31T07:24:45.453166+00:00",
+      "availability": "unreachable",
+      "availability_checked_at": "2026-12-31T13:45:16+00:00",
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/hit-staj-programi",
+          "first_seen_at": "2026-12-31T07:24:45.453166+00:00",
+          "last_seen_at": "2026-12-31T07:24:45.453166+00:00"
+        }
+      ]
     },
     {
       "job_id": "d0c24cf2d1d6c76b",
@@ -122,7 +221,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 45,
-      "discovered_at": "2026-12-31T07:24:45.452989+00:00"
+      "discovered_at": "2026-12-31T07:24:45.452989+00:00",
+      "availability": "unreachable",
+      "availability_checked_at": "2026-12-31T13:45:16+00:00",
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/havelsan-muhendis-cocuk-dergisi",
+          "first_seen_at": "2026-12-31T07:24:45.452989+00:00",
+          "last_seen_at": "2026-12-31T07:24:45.452989+00:00"
+        }
+      ]
     },
     {
       "job_id": "9038877f08f6b842",
@@ -134,7 +244,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475721+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475721+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-inceleme-uzman-yardimcisi-4615417",
+          "first_seen_at": "2026-12-31T07:24:56.475721+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475721+00:00"
+        }
+      ]
     },
     {
       "job_id": "53311d6948a37204",
@@ -146,7 +267,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475703+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475703+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-fraud-operasyonlari-uzmani-4585059",
+          "first_seen_at": "2026-12-31T07:24:56.475703+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475703+00:00"
+        }
+      ]
     },
     {
       "job_id": "74687b98986b320e",
@@ -158,7 +290,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475641+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475641+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-kidemli-tahsilat-uzmani-4568870",
+          "first_seen_at": "2026-12-31T07:24:56.475641+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475641+00:00"
+        }
+      ]
     },
     {
       "job_id": "5d3f919ae76e51dc",
@@ -170,7 +313,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475619+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475619+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:17+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-idari-isler-uzmani-4616447",
+          "first_seen_at": "2026-12-31T07:24:56.475619+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475619+00:00"
+        }
+      ]
     },
     {
       "job_id": "93396945c8dfdbed",
@@ -182,7 +336,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475596+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475596+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:17+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-genel-basvuru-engelli-personel-trump-ofis-4606899",
+          "first_seen_at": "2026-12-31T07:24:56.475596+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475596+00:00"
+        }
+      ]
     },
     {
       "job_id": "3bed656d3b5acb06",
@@ -194,7 +359,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475572+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475572+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:17+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-egitim-uzman-yardimcisi-4615407",
+          "first_seen_at": "2026-12-31T07:24:56.475572+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475572+00:00"
+        }
+      ]
     },
     {
       "job_id": "acb6473cf81db316",
@@ -206,7 +382,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:56.475547+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475547+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:17+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-ihtilaf-destek-uzman-yardimcisi-4294265",
+          "first_seen_at": "2026-12-31T07:24:56.475547+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475547+00:00"
+        }
+      ]
     },
     {
       "job_id": "94306bd3e9f3c6f3",
@@ -218,7 +405,18 @@
       "category": "savunma",
       "summary": "Baykar resmi açık pozisyonlar sayfası.",
       "score": 40,
-      "discovered_at": "2026-12-31T07:24:47.737894+00:00"
+      "discovered_at": "2026-12-31T07:24:47.737894+00:00",
+      "availability": "active",
+      "availability_checked_at": "2026-12-31T13:45:16+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Baykar Kariyer",
+          "url": "https://kariyer.baykartech.com/tr/open-positions/",
+          "first_seen_at": "2026-12-31T07:24:47.737894+00:00",
+          "last_seen_at": "2026-12-31T07:24:47.737894+00:00"
+        }
+      ]
     },
     {
       "job_id": "d1310ae177ea326c",
@@ -230,7 +428,18 @@
       "category": "remote",
       "summary": "Yayın: 2026-12-14 | Kategori: Software Development",
       "score": 38,
-      "discovered_at": "2026-12-31T07:24:56.586153+00:00"
+      "discovered_at": "2026-12-31T07:24:56.586153+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remotive",
+          "url": "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
+          "first_seen_at": "2026-12-31T07:24:56.586153+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.586153+00:00"
+        }
+      ]
     },
     {
       "job_id": "474ddae9d50a1508",
@@ -242,7 +451,18 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587149+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587149+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Youthall",
+          "url": "https://www.youthall.com/tr/jobs/?q=frontend",
+          "first_seen_at": "2026-12-31T07:24:56.587149+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587149+00:00"
+        }
+      ]
     },
     {
       "job_id": "6234814459a012f8",
@@ -254,7 +474,18 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587145+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587145+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Youthall",
+          "url": "https://www.youthall.com/tr/jobs/?q=backend",
+          "first_seen_at": "2026-12-31T07:24:56.587145+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587145+00:00"
+        }
+      ]
     },
     {
       "job_id": "dceb820f6675745d",
@@ -266,7 +497,18 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587141+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587141+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Youthall",
+          "url": "https://www.youthall.com/tr/jobs/?q=python",
+          "first_seen_at": "2026-12-31T07:24:56.587141+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587141+00:00"
+        }
+      ]
     },
     {
       "job_id": "e7dbaaa4bf001f42",
@@ -278,7 +520,18 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587137+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587137+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Youthall",
+          "url": "https://www.youthall.com/tr/jobs/?q=software",
+          "first_seen_at": "2026-12-31T07:24:56.587137+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587137+00:00"
+        }
+      ]
     },
     {
       "job_id": "00c26f4ffe25e80e",
@@ -290,7 +543,18 @@
       "category": "platform",
       "summary": "Youthall üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587133+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587133+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Youthall",
+          "url": "https://www.youthall.com/tr/jobs/?q=yaz%C4%B1l%C4%B1m",
+          "first_seen_at": "2026-12-31T07:24:56.587133+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587133+00:00"
+        }
+      ]
     },
     {
       "job_id": "740077005b6a01f5",
@@ -302,7 +566,18 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587126+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587126+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Indeed Türkiye",
+          "url": "https://tr.indeed.com/jobs?q=frontend&l=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587126+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587126+00:00"
+        }
+      ]
     },
     {
       "job_id": "4a3a70a5544910bb",
@@ -314,7 +589,18 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587122+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587122+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Indeed Türkiye",
+          "url": "https://tr.indeed.com/jobs?q=backend&l=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587122+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587122+00:00"
+        }
+      ]
     },
     {
       "job_id": "357f92edc387b79d",
@@ -326,7 +612,18 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587118+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587118+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Indeed Türkiye",
+          "url": "https://tr.indeed.com/jobs?q=python&l=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587118+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587118+00:00"
+        }
+      ]
     },
     {
       "job_id": "4cbf11a57557841a",
@@ -338,7 +635,18 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587113+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587113+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Indeed Türkiye",
+          "url": "https://tr.indeed.com/jobs?q=software&l=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587113+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587113+00:00"
+        }
+      ]
     },
     {
       "job_id": "fed3ae62582be485",
@@ -350,7 +658,18 @@
       "category": "platform",
       "summary": "Indeed Türkiye üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587108+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587108+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Indeed Türkiye",
+          "url": "https://tr.indeed.com/jobs?q=yaz%C4%B1l%C4%B1m&l=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587108+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587108+00:00"
+        }
+      ]
     },
     {
       "job_id": "b714429b95bfcf7c",
@@ -362,7 +681,18 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587101+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587101+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Kariyer.net",
+          "url": "https://www.kariyer.net/is-ilanlari?kw=frontend",
+          "first_seen_at": "2026-12-31T07:24:56.587101+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587101+00:00"
+        }
+      ]
     },
     {
       "job_id": "11eb76e8ce1c5b45",
@@ -374,7 +704,18 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587096+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587096+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Kariyer.net",
+          "url": "https://www.kariyer.net/is-ilanlari?kw=backend",
+          "first_seen_at": "2026-12-31T07:24:56.587096+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587096+00:00"
+        }
+      ]
     },
     {
       "job_id": "3546b52e0948c7da",
@@ -386,7 +727,18 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587092+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587092+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Kariyer.net",
+          "url": "https://www.kariyer.net/is-ilanlari?kw=python",
+          "first_seen_at": "2026-12-31T07:24:56.587092+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587092+00:00"
+        }
+      ]
     },
     {
       "job_id": "cf958ae96ac11599",
@@ -398,7 +750,18 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587087+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587087+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Kariyer.net",
+          "url": "https://www.kariyer.net/is-ilanlari?kw=software",
+          "first_seen_at": "2026-12-31T07:24:56.587087+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587087+00:00"
+        }
+      ]
     },
     {
       "job_id": "4495784edbbf97e7",
@@ -410,7 +773,18 @@
       "category": "platform",
       "summary": "Kariyer.net üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587082+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587082+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Kariyer.net",
+          "url": "https://www.kariyer.net/is-ilanlari?kw=yaz%C4%B1l%C4%B1m",
+          "first_seen_at": "2026-12-31T07:24:56.587082+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587082+00:00"
+        }
+      ]
     },
     {
       "job_id": "ce767bf23e6d15f3",
@@ -422,7 +796,18 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587074+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587074+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "LinkedIn İş İlanları",
+          "url": "https://www.linkedin.com/jobs/search/?keywords=frontend&location=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587074+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587074+00:00"
+        }
+      ]
     },
     {
       "job_id": "2ea77bc26ab28c11",
@@ -434,7 +819,18 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587069+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587069+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "LinkedIn İş İlanları",
+          "url": "https://www.linkedin.com/jobs/search/?keywords=backend&location=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587069+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587069+00:00"
+        }
+      ]
     },
     {
       "job_id": "b8c0180130803a48",
@@ -446,7 +842,18 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587064+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587064+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "LinkedIn İş İlanları",
+          "url": "https://www.linkedin.com/jobs/search/?keywords=python&location=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587064+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587064+00:00"
+        }
+      ]
     },
     {
       "job_id": "f57bb8974f3707f2",
@@ -458,7 +865,18 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587058+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587058+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "LinkedIn İş İlanları",
+          "url": "https://www.linkedin.com/jobs/search/?keywords=software&location=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587058+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587058+00:00"
+        }
+      ]
     },
     {
       "job_id": "c69b90e4f1058d18",
@@ -470,7 +888,18 @@
       "category": "platform",
       "summary": "LinkedIn İş İlanları üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
-      "discovered_at": "2026-12-31T07:24:56.587043+00:00"
+      "discovered_at": "2026-12-31T07:24:56.587043+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "LinkedIn İş İlanları",
+          "url": "https://www.linkedin.com/jobs/search/?keywords=yaz%C4%B1l%C4%B1m&location=T%C3%BCrkiye",
+          "first_seen_at": "2026-12-31T07:24:56.587043+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.587043+00:00"
+        }
+      ]
     },
     {
       "job_id": "48d9fa4d15161d5b",
@@ -482,7 +911,18 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:15.829483+00:00"
+      "discovered_at": "2026-12-31T12:38:15.829483+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Togg",
+          "url": "https://www.kariyer.net/firma-profil/togg-201193-230593",
+          "first_seen_at": "2026-12-31T12:38:15.829483+00:00",
+          "last_seen_at": "2026-12-31T12:38:15.829483+00:00"
+        }
+      ]
     },
     {
       "job_id": "9275661acdf0c547",
@@ -494,7 +934,18 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:14.509052+00:00"
+      "discovered_at": "2026-12-31T12:38:14.509052+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Ford Otosan",
+          "url": "https://www.kariyer.net/firma-profil/ford-otosan-1003-33",
+          "first_seen_at": "2026-12-31T12:38:14.509052+00:00",
+          "last_seen_at": "2026-12-31T12:38:14.509052+00:00"
+        }
+      ]
     },
     {
       "job_id": "867e1ccc5253c8f5",
@@ -506,7 +957,18 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:13.585035+00:00"
+      "discovered_at": "2026-12-31T12:38:13.585035+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "FNSS",
+          "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+          "first_seen_at": "2026-12-31T12:38:13.585035+00:00",
+          "last_seen_at": "2026-12-31T12:38:13.585035+00:00"
+        }
+      ]
     },
     {
       "job_id": "1aea68dfadb1044f",
@@ -518,7 +980,18 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:12.091218+00:00"
+      "discovered_at": "2026-12-31T12:38:12.091218+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "TUSAŞ",
+          "url": "https://kariyer.tusas.com/acik-pozisyonlarimiz",
+          "first_seen_at": "2026-12-31T12:38:12.091218+00:00",
+          "last_seen_at": "2026-12-31T12:38:12.091218+00:00"
+        }
+      ]
     },
     {
       "job_id": "7ffdf967090f4ec6",
@@ -530,7 +1003,18 @@
       "category": "savunma",
       "summary": "Baykar resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:10.370055+00:00"
+      "discovered_at": "2026-12-31T12:38:10.370055+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Baykar",
+          "url": "https://kariyer.baykartech.com/tr/open-positions/",
+          "first_seen_at": "2026-12-31T12:38:10.370055+00:00",
+          "last_seen_at": "2026-12-31T12:38:10.370055+00:00"
+        }
+      ]
     },
     {
       "job_id": "2e8570c126f0b537",
@@ -542,7 +1026,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T12:38:07.945096+00:00"
+      "discovered_at": "2026-12-31T12:38:07.945096+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/alim-sureci",
+          "first_seen_at": "2026-12-31T12:38:07.945096+00:00",
+          "last_seen_at": "2026-12-31T12:38:07.945096+00:00"
+        }
+      ]
     },
     {
       "job_id": "2a2fe79f7b253cff",
@@ -554,7 +1049,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:56.475885+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475885+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/kariyer-patikasi",
+          "first_seen_at": "2026-12-31T07:24:56.475885+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475885+00:00"
+        }
+      ]
     },
     {
       "job_id": "c83b9305c99761a5",
@@ -566,7 +1072,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:56.475303+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475303+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/pozisyonlar",
+          "first_seen_at": "2026-12-31T07:24:56.475303+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475303+00:00"
+        }
+      ]
     },
     {
       "job_id": "1ff12f963e9822b7",
@@ -578,7 +1095,18 @@
       "category": "savunma",
       "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:56.475197+00:00"
+      "discovered_at": "2026-12-31T07:24:56.475197+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/kariyer-rehberi/",
+          "first_seen_at": "2026-12-31T07:24:56.475197+00:00",
+          "last_seen_at": "2026-12-31T07:24:56.475197+00:00"
+        }
+      ]
     },
     {
       "job_id": "e40c51111bc18c6b",
@@ -590,7 +1118,18 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:55.010955+00:00"
+      "discovered_at": "2026-12-31T07:24:55.010955+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Trendyol",
+          "url": "https://jobs.lever.co/trendyol",
+          "first_seen_at": "2026-12-31T07:24:55.010955+00:00",
+          "last_seen_at": "2026-12-31T07:24:55.010955+00:00"
+        }
+      ]
     },
     {
       "job_id": "80cd2c5bf231c3e9",
@@ -602,7 +1141,18 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:55.010879+00:00"
+      "discovered_at": "2026-12-31T07:24:55.010879+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Trendyol",
+          "url": "https://jobs.lever.co/trendyol?department=Core%20Commerce&lever-source%5B%5D=%5corecommerce_organic%5",
+          "first_seen_at": "2026-12-31T07:24:55.010879+00:00",
+          "last_seen_at": "2026-12-31T07:24:55.010879+00:00"
+        }
+      ]
     },
     {
       "job_id": "a4e92cda628451d9",
@@ -614,7 +1164,18 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:55.010860+00:00"
+      "discovered_at": "2026-12-31T07:24:55.010860+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Trendyol",
+          "url": "https://jobs.lever.co/trendyol?department=Growth&lever-source%5B%5D=%5growth_organic%5",
+          "first_seen_at": "2026-12-31T07:24:55.010860+00:00",
+          "last_seen_at": "2026-12-31T07:24:55.010860+00:00"
+        }
+      ]
     },
     {
       "job_id": "5bd7748a25da8a24",
@@ -626,7 +1187,18 @@
       "category": "savunma",
       "summary": "Trendyol resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:55.010797+00:00"
+      "discovered_at": "2026-12-31T07:24:55.010797+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Trendyol",
+          "url": "https://jobs.lever.co/trendyol?department=Engineering%2C%20Technology%20%26%20Product&lever-source%5B%5D=%5tech_organic%5",
+          "first_seen_at": "2026-12-31T07:24:55.010797+00:00",
+          "last_seen_at": "2026-12-31T07:24:55.010797+00:00"
+        }
+      ]
     },
     {
       "job_id": "deb96f9cfe98f675",
@@ -638,7 +1210,18 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:54.709149+00:00"
+      "discovered_at": "2026-12-31T07:24:54.709149+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Togg",
+          "url": "https://www.kariyer.net/kariyer-patikasi",
+          "first_seen_at": "2026-12-31T07:24:54.709149+00:00",
+          "last_seen_at": "2026-12-31T07:24:54.709149+00:00"
+        }
+      ]
     },
     {
       "job_id": "295cc0dbb7c1eff0",
@@ -650,7 +1233,18 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:54.708916+00:00"
+      "discovered_at": "2026-12-31T07:24:54.708916+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Togg",
+          "url": "https://www.kariyer.net/pozisyonlar",
+          "first_seen_at": "2026-12-31T07:24:54.708916+00:00",
+          "last_seen_at": "2026-12-31T07:24:54.708916+00:00"
+        }
+      ]
     },
     {
       "job_id": "222e773d8270544a",
@@ -662,7 +1256,18 @@
       "category": "savunma",
       "summary": "Togg resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:54.708804+00:00"
+      "discovered_at": "2026-12-31T07:24:54.708804+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Togg",
+          "url": "https://www.kariyer.net/kariyer-rehberi/",
+          "first_seen_at": "2026-12-31T07:24:54.708804+00:00",
+          "last_seen_at": "2026-12-31T07:24:54.708804+00:00"
+        }
+      ]
     },
     {
       "job_id": "cfc79dfe6277ed02",
@@ -674,7 +1279,18 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:53.426744+00:00"
+      "discovered_at": "2026-12-31T07:24:53.426744+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Ford Otosan",
+          "url": "https://www.kariyer.net/kariyer-patikasi",
+          "first_seen_at": "2026-12-31T07:24:53.426744+00:00",
+          "last_seen_at": "2026-12-31T07:24:53.426744+00:00"
+        }
+      ]
     },
     {
       "job_id": "c6b23d18c47edd9e",
@@ -686,7 +1302,18 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:53.426404+00:00"
+      "discovered_at": "2026-12-31T07:24:53.426404+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Ford Otosan",
+          "url": "https://www.kariyer.net/pozisyonlar",
+          "first_seen_at": "2026-12-31T07:24:53.426404+00:00",
+          "last_seen_at": "2026-12-31T07:24:53.426404+00:00"
+        }
+      ]
     },
     {
       "job_id": "cf19579cd2df1baf",
@@ -698,7 +1325,18 @@
       "category": "savunma",
       "summary": "Ford Otosan resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:53.426280+00:00"
+      "discovered_at": "2026-12-31T07:24:53.426280+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Ford Otosan",
+          "url": "https://www.kariyer.net/kariyer-rehberi/",
+          "first_seen_at": "2026-12-31T07:24:53.426280+00:00",
+          "last_seen_at": "2026-12-31T07:24:53.426280+00:00"
+        }
+      ]
     },
     {
       "job_id": "e24280ec03c5659e",
@@ -710,7 +1348,18 @@
       "category": "savunma",
       "summary": "FNSS resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:51.781020+00:00"
+      "discovered_at": "2026-12-31T07:24:51.781020+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "FNSS",
+          "url": "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz",
+          "first_seen_at": "2026-12-31T07:24:51.781020+00:00",
+          "last_seen_at": "2026-12-31T07:24:51.781020+00:00"
+        }
+      ]
     },
     {
       "job_id": "66cff2351cab92fc",
@@ -722,7 +1371,18 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:50.938810+00:00"
+      "discovered_at": "2026-12-31T07:24:50.938810+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "TUSAŞ",
+          "url": "https://kariyer.tusas.com/ise-alim",
+          "first_seen_at": "2026-12-31T07:24:50.938810+00:00",
+          "last_seen_at": "2026-12-31T07:24:50.938810+00:00"
+        }
+      ]
     },
     {
       "job_id": "94621b9d0a908272",
@@ -734,7 +1394,18 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:50.938775+00:00"
+      "discovered_at": "2026-12-31T07:24:50.938775+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "TUSAŞ",
+          "url": "https://kariyer.tusas.com/acik-pozisyonlarimiz",
+          "first_seen_at": "2026-12-31T07:24:50.938775+00:00",
+          "last_seen_at": "2026-12-31T07:24:50.938775+00:00"
+        }
+      ]
     },
     {
       "job_id": "9f99096236e82f54",
@@ -746,7 +1417,18 @@
       "category": "savunma",
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:50.938578+00:00"
+      "discovered_at": "2026-12-31T07:24:50.938578+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "TUSAŞ",
+          "url": "https://kariyer.tusas.com/",
+          "first_seen_at": "2026-12-31T07:24:50.938578+00:00",
+          "last_seen_at": "2026-12-31T07:24:50.938578+00:00"
+        }
+      ]
     },
     {
       "job_id": "e4233486d924e455",
@@ -758,7 +1440,18 @@
       "category": "savunma",
       "summary": "Savunma Kariyer (HAVELSAN) resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:47.738170+00:00"
+      "discovered_at": "2026-12-31T07:24:47.738170+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Savunma Kariyer (HAVELSAN)",
+          "url": "https://savunmakariyer.com/firmalar/havelsan",
+          "first_seen_at": "2026-12-31T07:24:47.738170+00:00",
+          "last_seen_at": "2026-12-31T07:24:47.738170+00:00"
+        }
+      ]
     },
     {
       "job_id": "939acf44f8b2113d",
@@ -770,7 +1463,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703305+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703305+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/29bq7bj5jttg63mnk7jv3sll4a.job",
+          "first_seen_at": "2026-12-31T07:24:46.703305+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703305+00:00"
+        }
+      ]
     },
     {
       "job_id": "e0a8c7672b8bd18f",
@@ -782,7 +1486,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703293+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703293+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/kxxbwnw6blwyx9lqye49nvu34w.job",
+          "first_seen_at": "2026-12-31T07:24:46.703293+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703293+00:00"
+        }
+      ]
     },
     {
       "job_id": "dc982efdf3225a84",
@@ -794,7 +1509,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703275+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703275+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/6duttwlr59vywgc85ythe9brza.job",
+          "first_seen_at": "2026-12-31T07:24:46.703275+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703275+00:00"
+        }
+      ]
     },
     {
       "job_id": "1f93e7fdf15bcfaa",
@@ -806,7 +1532,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703250+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703250+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/2c7fwdpe2m5zrgg9gmu9q7t5hs.job",
+          "first_seen_at": "2026-12-31T07:24:46.703250+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703250+00:00"
+        }
+      ]
     },
     {
       "job_id": "902debc725f7b6e4",
@@ -818,7 +1555,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703223+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703223+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/yrkpnvvg7vehbqmvx6mkymt2rs.job",
+          "first_seen_at": "2026-12-31T07:24:46.703223+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703223+00:00"
+        }
+      ]
     },
     {
       "job_id": "5532894ca011f1ad",
@@ -830,7 +1578,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703208+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703208+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/8agx6up5uvgll358f8lep3hqas.job",
+          "first_seen_at": "2026-12-31T07:24:46.703208+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703208+00:00"
+        }
+      ]
     },
     {
       "job_id": "9d329484e7039de9",
@@ -842,7 +1601,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703190+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703190+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/hzbargmgkgqz872xf4qjnt5bfx.job",
+          "first_seen_at": "2026-12-31T07:24:46.703190+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703190+00:00"
+        }
+      ]
     },
     {
       "job_id": "1f2b65afabb11ee3",
@@ -854,7 +1624,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703170+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703170+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/6ny5xckybt8n4jn8f4prqdsljx.job",
+          "first_seen_at": "2026-12-31T07:24:46.703170+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703170+00:00"
+        }
+      ]
     },
     {
       "job_id": "d3595ca3cc4e7ef4",
@@ -866,7 +1647,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703150+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703150+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/2nrtle2fwmrcuy6ef4pwvum23w.job",
+          "first_seen_at": "2026-12-31T07:24:46.703150+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703150+00:00"
+        }
+      ]
     },
     {
       "job_id": "a24f333a7b51d8d6",
@@ -878,7 +1670,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703130+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703130+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/emczlkm2ncdh4lzd22cu5g4nna.job",
+          "first_seen_at": "2026-12-31T07:24:46.703130+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703130+00:00"
+        }
+      ]
     },
     {
       "job_id": "661371bbc802572f",
@@ -890,7 +1693,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703108+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703108+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/v3x2vgcythstq66nf6qs46svgw.job",
+          "first_seen_at": "2026-12-31T07:24:46.703108+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703108+00:00"
+        }
+      ]
     },
     {
       "job_id": "f91e7ec5441871b8",
@@ -902,7 +1716,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703088+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703088+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/4smlqatv6uh6qjnxf2q3qsnjjw.job",
+          "first_seen_at": "2026-12-31T07:24:46.703088+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703088+00:00"
+        }
+      ]
     },
     {
       "job_id": "5fbd0912e477b124",
@@ -914,7 +1739,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.703068+00:00"
+      "discovered_at": "2026-12-31T07:24:46.703068+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/mflnbmg2262j7u2tbenrewgvn3.job",
+          "first_seen_at": "2026-12-31T07:24:46.703068+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.703068+00:00"
+        }
+      ]
     },
     {
       "job_id": "8f9524d7a2bbc1e2",
@@ -926,7 +1762,18 @@
       "category": "savunma",
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:46.702979+00:00"
+      "discovered_at": "2026-12-31T07:24:46.702979+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ROKETSAN",
+          "url": "https://kariyer.roketsan.com.tr/jobs",
+          "first_seen_at": "2026-12-31T07:24:46.702979+00:00",
+          "last_seen_at": "2026-12-31T07:24:46.702979+00:00"
+        }
+      ]
     },
     {
       "job_id": "899a3f2151c73f33",
@@ -938,7 +1785,18 @@
       "category": "savunma",
       "summary": "HAVELSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:45.453114+00:00"
+      "discovered_at": "2026-12-31T07:24:45.453114+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "HAVELSAN",
+          "url": "https://www.havelsan.com/tr/alim-sureci",
+          "first_seen_at": "2026-12-31T07:24:45.453114+00:00",
+          "last_seen_at": "2026-12-31T07:24:45.453114+00:00"
+        }
+      ]
     },
     {
       "job_id": "8c12ccf1835308ab",
@@ -950,7 +1808,18 @@
       "category": "savunma",
       "summary": "ASELSANNet resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:42.276660+00:00"
+      "discovered_at": "2026-12-31T07:24:42.276660+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ASELSANNet",
+          "url": "https://kariyerportal.aselsannet.com.tr/",
+          "first_seen_at": "2026-12-31T07:24:42.276660+00:00",
+          "last_seen_at": "2026-12-31T07:24:42.276660+00:00"
+        }
+      ]
     },
     {
       "job_id": "360c554574a0459c",
@@ -962,7 +1831,18 @@
       "category": "savunma",
       "summary": "ASELSAN resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
-      "discovered_at": "2026-12-31T07:24:41.500767+00:00"
+      "discovered_at": "2026-12-31T07:24:41.500767+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "ASELSAN",
+          "url": "https://www.aselsan.com/tr/kariyer",
+          "first_seen_at": "2026-12-31T07:24:41.500767+00:00",
+          "last_seen_at": "2026-12-31T07:24:41.500767+00:00"
+        }
+      ]
     }
   ]
 }
