@@ -68,6 +68,22 @@
     return summary;
   }
 
+  function filterJobsByFollowUp(jobs, filter, today, windowDays) {
+    const supportedFilters = new Set(["overdue", "today", "upcoming", "unscheduled"]);
+    if (!supportedFilters.has(filter)) return Array.isArray(jobs) ? jobs.slice() : [];
+    const horizon = Number.isFinite(windowDays) ? Math.max(0, Math.floor(windowDays)) : 7;
+
+    return (Array.isArray(jobs) ? jobs : []).filter(function (job) {
+      const status = classifyDate(job && job.followUpDate, today);
+      if (filter === "unscheduled") return status === "none";
+      if (filter === "upcoming") {
+        const remaining = daysUntil(job && job.followUpDate, today);
+        return remaining !== null && remaining > 0 && remaining <= horizon;
+      }
+      return status === filter;
+    });
+  }
+
   function getDueJobs(jobs, today, windowDays) {
     const horizon = Number.isFinite(windowDays) ? Math.max(0, Math.floor(windowDays)) : 7;
     return (Array.isArray(jobs) ? jobs : [])
@@ -92,6 +108,7 @@
     daysUntil: daysUntil,
     classifyDate: classifyDate,
     getSummary: getSummary,
-    getDueJobs: getDueJobs
+    getDueJobs: getDueJobs,
+    filterJobsByFollowUp: filterJobsByFollowUp
   });
 });
