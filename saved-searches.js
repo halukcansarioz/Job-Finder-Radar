@@ -108,25 +108,33 @@
     safeSearches.forEach(function (original) {
       if (!original || typeof original !== "object" || !original.id) return;
       const search = Object.assign({}, original);
+      const enabled = search.enabled !== false;
+      const matchingCriteria = enabled ? search : Object.assign({}, search, { enabled: true });
       const known = new Set(Array.isArray(search.knownJobIds) ? search.knownJobIds.map(String) : []);
-      const currentMatches = safeJobs.filter(function (job) { return matchesSearch(job, search); });
+      const currentMatches = safeJobs.filter(function (job) {
+        return matchesSearch(job, matchingCriteria);
+      });
 
       currentMatches.forEach(function (job) {
         const jobId = getId(job);
         if (!jobId) return;
         if (!known.has(jobId)) {
-          const notificationId = String(search.id) + ":" + jobId;
-          added.push({
-            id: notificationId,
-            searchId: String(search.id),
-            searchName: String(search.name || "Kayıtlı arama"),
-            jobId: jobId,
-            jobTitle: String(job.title || "Pozisyon").slice(0, 160),
-            company: String(job.company || "").slice(0, 120),
-            url: String(job.url || ""),
-            createdAt: timestamp,
-            read: false
-          });
+          // Duraklatılmış aramalar yeni eşleşmeleri sessizce başlangıç listesine alır.
+          // Böylece yeniden etkinleştirmede eski ilanlar için geriye dönük bildirim üretilmez.
+          if (enabled) {
+            const notificationId = String(search.id) + ":" + jobId;
+            added.push({
+              id: notificationId,
+              searchId: String(search.id),
+              searchName: String(search.name || "Kayıtlı arama"),
+              jobId: jobId,
+              jobTitle: String(job.title || "Pozisyon").slice(0, 160),
+              company: String(job.company || "").slice(0, 120),
+              url: String(job.url || ""),
+              createdAt: timestamp,
+              read: false
+            });
+          }
           known.add(jobId);
         }
       });
