@@ -107,6 +107,8 @@ test("offer and acceptance events retain result notes and milestones", () => {
   const accepted = history.applyEvent(offered, {
     id: "event-6", type: "accepted", date: "2027-01-16", note: "Teklif kabul edildi"
   });
+  assert.equal(offered.status, "teklif");
+  assert.equal(accepted.status, "kabul");
   assert.equal(accepted.offerDate, "2027-01-15");
   assert.equal(accepted.result, "accepted");
   assert.equal(accepted.resultNote, "Teklif kabul edildi");
