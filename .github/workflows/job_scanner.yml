@@ -22,12 +22,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: ZIP arşivini aç (ilk çalıştırmada)
+      - name: Proje dosyalarını oluştur (ilk çalıştırmada)
         run: |
-          if [ -f is-bulucu-github-repo.zip ] && [ ! -f main.py ]; then
-            unzip -o is-bulucu-github-repo.zip -d /tmp/unpack
-            cp -rn /tmp/unpack/is-bulucu/. . || true
-            rm -f is-bulucu-github-repo.zip
+          if [ -f setup_repo.py ]; then
+            python setup_repo.py
+            rm -f setup_repo.py
           fi
 
       - name: Bağımlılıkları Yükle
