@@ -177,3 +177,24 @@ class TestCareerAI(unittest.TestCase):
                 post=Mock(return_value=response),
             )
         self.assertEqual(context.exception.status_code, 502)
+    def test_contact_details_are_redacted_from_all_prompt_fields(self):
+        payload = build_candidate_payload(
+            {
+                'title': 'Engineer candidate@example.com',
+                'company': 'Example +90 555 123 45 67',
+                'location': 'https://profile.example/me',
+                'summary': 'Contact candidate@example.com or +90 555 123 45 67. Apply at https://example.com/apply',
+            },
+            {
+                'skills': ['Python', 'person@example.com', '+90 555 111 22 33'],
+                'education': 'Computer Science - person@example.com',
+                'experience_summary': 'Built an API. Contact person@example.com',
+            },
+        )
+        all_sent_text = json.dumps(payload, ensure_ascii=False)
+        self.assertNotIn('candidate@example.com', all_sent_text)
+        self.assertNotIn('person@example.com', all_sent_text)
+        self.assertNotIn('+90 555 123 45 67', all_sent_text)
+        self.assertNotIn('+90 555 111 22 33', all_sent_text)
+        self.assertNotIn('https://profile.example/me', all_sent_text)
+        self.assertNotIn('https://example.com/apply', all_sent_text)
