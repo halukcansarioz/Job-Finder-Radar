@@ -214,9 +214,48 @@ def analyse_with_openai(
 
     try:
         response_body = response.json()
+        if response_body.get("status") == "incomplete":
+            raise AIProviderError(502, "AI yanıtı tamamlanmadı. Daha kısa bir ilan metniyle tekrar deneyin.")
+        for item in response_body.get("output", []) or []:
+            if not isinstance(item, dict) or item.get("type") != "message":
+                continue
+            if any(isinstance(part, dict) and part.get("type") == "refusal" for part in item.get("content", []) or []):
+                raise AIProviderError(422, "AI bu isteği güvenlik kuralları nedeniyle yanıtlayamadı.")
         output_text = extract_output_text(response_body)
+        if not output_text:
+            raise AIProviderError(502, "AI yanıtında okunabilir metin bulunamadı.")
         decoded = json.loads(output_text)
+    except AIProviderError:
+        raise
     except (ValueError, TypeError, KeyError) as exc:
         raise AIProviderError(502, "AI yanıtı okunamadı. Bir kez daha deneyin.") from exc
 
     return _normalise_result(decoded)
+    def test_refused_model_output_returns_safe_message(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {
+            "status": "completed",
+            "output": [{"type": "message", "content": [{"type": "refusal", "refusal": "I cannot help."}]}],
+        }
+        with self.assertRaises(AIProviderError) as context:
+            analyse_with_openai(
+                {"title": "Python Developer"},
+                {"skills": ["Python"]},
+                api_key="test-key",
+                post=Mock(return_value=response),
+            )
+        self.assertEqual(context.exception.status_code, 422)
+
+    def test_incomplete_model_output_returns_retry_message(self):
+        response = Mock()
+        response.status_code = 200
+        response.json.return_value = {"status": "incomplete", "output": []}
+        with self.assertRaises(AIProviderError) as context:
+            analyse_with_openai(
+                {"title": "Python Developer"},
+                {"skills": ["Python"]},
+                api_key="test-key",
+                post=Mock(return_value=response),
+            )
+        self.assertEqual(context.exception.status_code, 502)
