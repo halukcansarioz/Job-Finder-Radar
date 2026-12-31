@@ -86,26 +86,37 @@
       .trim();
   }
 
-  function hasPhrase(text, phrase) {
-    if (!phrase) return false;
+  function findPhraseIndex(text, phrase) {
+    if (!phrase) return -1;
     const regexSpecials = new Set(["\\", ".", "^", "$", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|"]);
     const escaped = Array.from(phrase).map(function (character) {
       return regexSpecials.has(character) ? "\\" + character : character;
     }).join("");
-    const pattern = new RegExp("(^|[^a-z0-9+#./-])" + escaped + "(?=$|[^a-z0-9+#./-])");
-    return pattern.test(text);
+    const pattern = new RegExp("(^|[^a-z0-9+#])(" + escaped + ")(?=$|[^a-z0-9+#])");
+    const match = pattern.exec(text);
+    return match ? match.index + match[1].length : -1;
+  }
+
+  function hasPhrase(text, phrase) {
+    return findPhraseIndex(text, phrase) >= 0;
   }
 
   function extractSkills(text) {
     const normalizedText = normalise(text);
     if (!normalizedText) return [];
-    return SKILL_CATALOG
-      .filter(function (skill) {
-        return skill.aliases.some(function (alias) {
-          return hasPhrase(normalizedText, alias);
-        });
-      })
-      .map(function (skill) { return skill.name; });
+    const found = [];
+
+    for (const skill of SKILL_CATALOG) {
+      const positions = skill.aliases
+        .map(function (alias) { return findPhraseIndex(normalizedText, alias); })
+        .filter(function (position) { return position >= 0; });
+      if (positions.length) {
+        found.push({ name: skill.name, position: Math.min.apply(null, positions) });
+      }
+    }
+
+    found.sort(function (left, right) { return left.position - right.position; });
+    return found.map(function (item) { return item.name; });
   }
 
   function extractEmail(text) {
