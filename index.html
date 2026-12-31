@@ -10,6 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js" referrerpolicy="no-referrer"></script>
   <script src="./cv-parser.js"></script>
   <script src="./application-assistant.js"></script>
+  <script src="./application-history.js"></script>
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,6 +144,8 @@
             <option value="kaydedildi">Kaydedildi</option>
             <option value="basvuruldu">Başvuruldu</option>
             <option value="mulakat">Mülakat</option>
+            <option value="teklif">Teklif</option>
+            <option value="kabul">Kabul</option>
             <option value="red">Red</option>
           </select>
           <select id="filterSort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
@@ -198,6 +201,7 @@
           <div class="relative h-60"><canvas id="chartCompany"></canvas></div>
         </div>
       </div>
+      <div id="applicationHistoryOverview" class="mb-4"></div>
       <div id="followUpOverview" class="mb-4"></div>
       <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
     </section>
@@ -414,6 +418,10 @@
               <option value="yeni">Yeni</option>
               <option value="kaydedildi">Kaydedildi</option>
               <option value="basvuruldu">Başvuruldu</option>
+              <option value="mulakat">Mülakat</option>
+              <option value="teklif">Teklif</option>
+              <option value="kabul">Kabul</option>
+              <option value="red">Red</option>
             </select>
           </div>
         </div>
@@ -446,6 +454,60 @@
           <button type="button" data-close="modalNote" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 cursor-pointer">Kapat</button>
           <button id="btnSaveNote" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Notu Kaydet</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Başvuru Geçmişi -->
+  <div id="modalHistory" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-sm">Başvuru Geçmişi</h3>
+          <p id="historyJobLabel" class="text-[11px] text-slate-300 mt-1"></p>
+        </div>
+        <button data-close="modalHistory" class="text-slate-300 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-xs font-bold text-slate-900">Zaman çizelgesi</h4>
+            <span id="historyEventCount" class="text-[10px] text-slate-500"></span>
+          </div>
+          <div id="historyTimeline" class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-64 overflow-y-auto">
+            <p class="p-4 text-xs text-slate-500">Henüz geçmiş kaydı yok.</p>
+          </div>
+        </div>
+        <form id="formAddHistory" class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-bold text-slate-900">Yeni geçmiş kaydı ekle</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="historyType" class="block text-[11px] font-semibold text-slate-700 mb-1">Aşama / Kayıt türü</label>
+              <select id="historyType" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="note">Genel not</option>
+                <option value="applied">Başvuru gönderildi</option>
+                <option value="interview">Mülakat</option>
+                <option value="technical_interview">Teknik görüşme</option>
+                <option value="hr_interview">İK görüşmesi</option>
+                <option value="offer">İş teklifi</option>
+                <option value="accepted">Teklif kabul edildi</option>
+                <option value="rejected">Olumsuz sonuç</option>
+              </select>
+            </div>
+            <div>
+              <label for="historyDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Tarih</label>
+              <input id="historyDate" type="date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label for="historyNote" class="block text-[11px] font-semibold text-slate-700 mb-1">Görüşme / sonuç notu</label>
+            <textarea id="historyNote" rows="3" maxlength="2000" placeholder="Görüşülen konular, geri bildirim, teklif koşulları veya sonraki adımlar..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Geçmişe Ekle</button>
+          </div>
+        </form>
+        <p class="text-[10px] text-slate-500">Geçmiş kayıtları yalnızca bu tarayıcıda saklanır. Kişisel veya hassas mülakat bilgilerini paylaşmadan önce dikkatli olun.</p>
       </div>
     </div>
   </div>
@@ -1004,6 +1066,8 @@
       kaydedildi: { label: 'Kaydedildi', bg: 'bg-amber-50 text-amber-800 border-amber-200' },
       basvuruldu: { label: 'Başvuruldu', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
       mulakat: { label: 'Mülakat', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
+      teklif: { label: 'Teklif', bg: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+      kabul: { label: 'Kabul', bg: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
       red: { label: 'Red', bg: 'bg-rose-50 text-rose-700 border-rose-200' }
     };
 
@@ -1014,6 +1078,7 @@
     let activeChip = 'all';
     let editingNoteJobId = null;
     let editingFollowUpJobId = null;
+    let editingHistoryJobId = null;
     let deletingJobId = null;
     let coverJobId = null;
     let coverLang = 'tr';
@@ -1172,7 +1237,7 @@
       else if (activeChip === 'savunma') list = list.filter(j => j.category === 'savunma');
       else if (activeChip === 'staj') list = list.filter(j => `${j.title} ${j.summary}`.toLowerCase().includes('staj'));
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
-      else if (activeChip === 'unapplied') list = list.filter(j => j.status !== 'basvuruldu' && j.status !== 'mulakat' && j.status !== 'red');
+      else if (activeChip === 'unapplied') list = list.filter(j => !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
       else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
 
       if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
@@ -1212,6 +1277,8 @@
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
         const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
+        const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
+        const historyCount = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).length : 0;
         return `
           <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
@@ -1228,6 +1295,8 @@
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
               ${followUpDateText ? `<p class="text-[11px] text-sky-700 mt-1.5"><strong>Takip tarihi:</strong> ${escapeHtml(followUpDateText)}</p>` : ''}
+              ${milestones.applicationDate || milestones.interviewDate || milestones.offerDate ? `<p class="text-[11px] text-slate-500 mt-1.5">${milestones.applicationDate ? 'Başvuru: ' + escapeHtml(formatHistoryDate(milestones.applicationDate)) : ''}${milestones.interviewDate ? (milestones.applicationDate ? ' · ' : '') + 'Mülakat: ' + escapeHtml(formatHistoryDate(milestones.interviewDate)) : ''}${milestones.offerDate ? ((milestones.applicationDate || milestones.interviewDate) ? ' · ' : '') + 'Teklif: ' + escapeHtml(formatHistoryDate(milestones.offerDate)) : ''}</p>` : ''}
+              ${milestones.resultNote ? `<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Sonuç:</strong> ${escapeHtml(milestones.resultNote)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <select data-status-id="${escapeHtml(j.id)}" class="status-select px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white cursor-pointer">
@@ -1241,6 +1310,7 @@
                 <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
                 Not
               </button>
+              <button data-history-id="${escapeHtml(j.id)}" class="btn-history px-2.5 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-50 text-xs font-medium text-indigo-800 inline-flex items-center gap-1 cursor-pointer" title="Başvuru geçmişini görüntüle">${historyCount ? 'Geçmiş (' + historyCount + ')' : 'Geçmiş'}</button>
               <button data-followup-id="${escapeHtml(j.id)}" class="btn-followup px-2.5 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-50 text-xs font-medium text-sky-800 inline-flex items-center gap-1 cursor-pointer" title="Takip tarihini düzenle">
                 <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
                 ${followUpDateText ? escapeHtml(followUpDateText) : 'Takip tarihi'}
@@ -1266,7 +1336,7 @@
         { key: 'yeni', title: 'Yeni', statuses: ['yeni'], accent: 'border-t-sky-500' },
         { key: 'kayit', title: 'İncelendi / Kaydedildi', statuses: ['incelendi', 'kaydedildi'], accent: 'border-t-amber-500' },
         { key: 'basvuru', title: 'Başvuruldu', statuses: ['basvuruldu'], accent: 'border-t-emerald-500' },
-        { key: 'sonuc', title: 'Mülakat / Red', statuses: ['mulakat', 'red'], accent: 'border-t-purple-500' }
+        { key: 'sonuc', title: 'Mülakat / Teklif / Sonuç', statuses: ['mulakat', 'teklif', 'kabul', 'red'], accent: 'border-t-purple-500' }
       ];
 
       document.getElementById('kanbanBoard').innerHTML = cols.map(col => {
@@ -1282,6 +1352,8 @@
                 <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
                   <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</p>
                   <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(j.company)} · ${escapeHtml(j.location)}</p>
+                  ${(() => { const m = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : {}; return m.applicationDate || m.interviewDate || m.offerDate ? '<p class="text-[10px] text-slate-500 mt-1">' + [m.applicationDate ? 'Başvuru ' + formatHistoryDate(m.applicationDate) : '', m.interviewDate ? 'Mülakat ' + formatHistoryDate(m.interviewDate) : '', m.offerDate ? 'Teklif ' + formatHistoryDate(m.offerDate) : ''].filter(Boolean).map(escapeHtml).join(' · ') + '</p>' : ''; })()}
+                  <div class="mt-2 flex justify-end"><button type="button" data-history-id="${escapeHtml(j.id)}" class="btn-history text-[10px] font-semibold text-indigo-700 hover:underline">Geçmişi aç</button></div>
                    ${j.followUpDate && window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? `<p class="text-[10px] text-sky-700 mt-1">Takip: ${escapeHtml(formatFollowUpDate(j.followUpDate))}</p>` : ''}
                   <div class="mt-2.5 flex items-center justify-between gap-2">
                     <select data-status-id="${escapeHtml(j.id)}" class="status-select text-[11px] px-2 py-1 border border-slate-200 rounded-md bg-white cursor-pointer">
@@ -1307,6 +1379,61 @@
       if (!window.FollowUpTracker || !window.FollowUpTracker.isValidDateOnly(value)) return '';
       const [year, month, day] = value.split('-');
       return `${day}.${month}.${year}`;
+    }
+
+
+    function formatHistoryDate(value) {
+      if (!window.ApplicationHistory || !window.ApplicationHistory.isValidDateOnly(value)) return '';
+      const [year, month, day] = value.split('-');
+      return day + '.' + month + '.' + year;
+    }
+
+    function createHistoryEventId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return 'history-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function renderHistoryTimeline(job) {
+      const container = document.getElementById('historyTimeline');
+      const events = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(job.history) : [];
+      document.getElementById('historyEventCount').textContent = events.length + ' kayıt';
+      container.innerHTML = events.length ? events.map(event => {
+        const note = event.note ? '<p class="text-[11px] text-slate-600 mt-1 whitespace-pre-wrap">' + escapeHtml(event.note) + '</p>' : '';
+        return '<div class="p-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-900">' +
+          escapeHtml(event.label) + '</span><time class="text-[10px] text-slate-500">' +
+          escapeHtml(formatHistoryDate(event.date)) + '</time></div>' + note + '</div>';
+      }).join('') : '<p class="p-4 text-xs text-slate-500">Henüz geçmiş kaydı yok. İlk başvuru veya görüşme adımını buradan ekleyebilirsiniz.</p>';
+    }
+
+    function renderApplicationHistorySummary() {
+      const container = document.getElementById('applicationHistoryOverview');
+      if (!container || !window.ApplicationHistory) return;
+      const summary = window.ApplicationHistory.summarizeJobs(jobs);
+      const cards = [
+        { label: 'Başvurulan', value: summary.applied, tone: 'bg-sky-50 text-sky-800 border-sky-100' },
+        { label: 'Mülakat', value: summary.interviewed, tone: 'bg-violet-50 text-violet-800 border-violet-100' },
+        { label: 'Teklif', value: summary.offers, tone: 'bg-cyan-50 text-cyan-800 border-cyan-100' },
+        { label: 'Kabul', value: summary.accepted, tone: 'bg-emerald-50 text-emerald-800 border-emerald-100' },
+        { label: 'Olumsuz', value: summary.rejected, tone: 'bg-rose-50 text-rose-800 border-rose-100' }
+      ];
+      container.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="text-sm font-bold text-slate-900">Başvuru süreci özeti</h3>' +
+        '<span class="text-[10px] text-slate-500">' + summary.events + ' geçmiş kaydı</span></div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">' +
+        cards.map(card => '<div class="rounded-lg border px-3 py-2 ' + card.tone + '"><p class="text-[10px] font-medium">' +
+          card.label + '</p><p class="text-lg font-extrabold tabular-nums">' + card.value + '</p></div>').join('') +
+        '</div></div>';
+    }
+
+    function openHistoryModal(job) {
+      if (!job || !window.ApplicationHistory) return;
+      editingHistoryJobId = job.id;
+      document.getElementById('historyJobLabel').textContent = job.company + ' · ' + job.title;
+      document.getElementById('historyDate').value = getLocalDateOnly();
+      document.getElementById('historyType').value = 'note';
+      document.getElementById('historyNote').value = '';
+      renderHistoryTimeline(job);
+      openModal('modalHistory');
     }
 
     function renderFollowUps() {
@@ -1441,6 +1568,7 @@
       renderKPIs();
       renderJobList();
       renderKanban();
+      renderApplicationHistorySummary();
       renderFollowUps();
       renderPlatforms();
       renderPrep();
@@ -1524,10 +1652,33 @@
         const id = e.target.dataset.statusId;
         const job = jobs.find(j => j.id === id);
         if (job) {
-          job.status = e.target.value;
-          saveState();
-          renderAll();
-          showToast(`Durum "${STATUS_META[job.status].label}" olarak güncellendi.`, 'success');
+          const previousStatus = job.status;
+          const nextStatus = e.target.value;
+          if (previousStatus !== nextStatus) {
+            if (window.ApplicationHistory) {
+              const eventType = {
+                basvuruldu: 'applied',
+                mulakat: 'interview',
+                teklif: 'offer',
+                kabul: 'accepted',
+                red: 'rejected'
+              }[nextStatus] || 'status';
+              const eventNote = eventType === 'status'
+                ? 'Durum ' + (STATUS_META[previousStatus] || STATUS_META.yeni).label + ' → ' + (STATUS_META[nextStatus] || STATUS_META.yeni).label + ' olarak değiştirildi.'
+                : 'Durum "' + (STATUS_META[nextStatus] || STATUS_META.yeni).label + '" olarak güncellendi.';
+              const updated = window.ApplicationHistory.applyEvent(job, {
+                id: createHistoryEventId(),
+                type: eventType,
+                date: getLocalDateOnly(),
+                note: eventNote
+              });
+              Object.assign(job, updated);
+            }
+            job.status = nextStatus;
+            saveState();
+            renderAll();
+            showToast('Durum "' + (STATUS_META[job.status] || STATUS_META.yeni).label + '" olarak güncellendi ve geçmişe kaydedildi.', 'success');
+          }
         }
       }
     });
@@ -1543,6 +1694,11 @@
           document.getElementById('noteInput').value = job.notes || '';
           openModal('modalNote');
         }
+      }
+      const historyBtn = e.target.closest('.btn-history');
+      if (historyBtn) {
+        const job = jobs.find(item => item.id === historyBtn.dataset.historyId);
+        if (job) openHistoryModal(job);
       }
       const followUpBtn = e.target.closest('.btn-followup');
       if (followUpBtn) {
@@ -1638,6 +1794,34 @@
       showToast('Takip tarihi kaldırıldı.', 'success');
     });
 
+    document.getElementById('formAddHistory').addEventListener('submit', event => {
+      event.preventDefault();
+      const index = jobs.findIndex(item => item.id === editingHistoryJobId);
+      if (index < 0 || !window.ApplicationHistory) return;
+      const entry = {
+        id: createHistoryEventId(),
+        type: document.getElementById('historyType').value,
+        date: document.getElementById('historyDate').value,
+        note: document.getElementById('historyNote').value.trim()
+      };
+      if (!window.ApplicationHistory.isValidDateOnly(entry.date)) {
+        showToast('Geçerli bir geçmiş tarihi seçin.', 'error');
+        return;
+      }
+      try {
+        jobs[index] = window.ApplicationHistory.applyEvent(jobs[index], entry);
+        saveState();
+        renderAll();
+        renderHistoryTimeline(jobs[index]);
+        document.getElementById('historyDate').value = getLocalDateOnly();
+        document.getElementById('historyType').value = 'note';
+        document.getElementById('historyNote').value = '';
+        showToast('Başvuru geçmişine yeni kayıt eklendi.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Geçmiş kaydı eklenemedi.', 'error');
+      }
+    });
+
     document.getElementById('btnSaveConfig').addEventListener('click', () => {
       const parse = (val) => val.split(',').map(s => s.trim()).filter(Boolean);
       config.keywords = parse(document.getElementById('cfgKeywords').value);
@@ -1708,12 +1892,14 @@
       const compEl = document.getElementById('chartCompany');
       if (!statusEl || !compEl) return;
 
-      const sLabels = ['Yeni', 'İncelendi / Kaydedildi', 'Başvuruldu', 'Mülakat', 'Red'];
+      const sLabels = ['Yeni', 'İncelendi / Kaydedildi', 'Başvuruldu', 'Mülakat', 'Teklif', 'Kabul', 'Red'];
       const sData = [
         jobs.filter(j => j.status === 'yeni').length,
         jobs.filter(j => j.status === 'incelendi' || j.status === 'kaydedildi').length,
         jobs.filter(j => j.status === 'basvuruldu').length,
         jobs.filter(j => j.status === 'mulakat').length,
+        jobs.filter(j => j.status === 'teklif').length,
+        jobs.filter(j => j.status === 'kabul').length,
         jobs.filter(j => j.status === 'red').length
       ];
       if (statusChart) statusChart.destroy();
@@ -1721,7 +1907,7 @@
         type: 'doughnut',
         data: {
           labels: sLabels,
-          datasets: [{ data: sData, backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#f43f5e'], borderWidth: 0 }]
+          datasets: [{ data: sData, backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#059669', '#f43f5e'], borderWidth: 0 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
@@ -2306,7 +2492,7 @@
     }
 
     function exportJobsCsv() {
-      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'İlan Tarihi', 'Takip Tarihi', 'Link', 'Not'];
+      const headers = ['Şirket', 'Pozisyon', 'Kaynak', 'Konum', 'Skor', 'Durum', 'İlan Tarihi', 'Başvuru Tarihi', 'Mülakat Tarihi', 'Teklif Tarihi', 'Takip Tarihi', 'Sonuç Notu', 'Geçmiş Kayıtları', 'Link', 'Not'];
       const rows = jobs.map(j => [
         j.company,
         j.title,
@@ -2315,7 +2501,12 @@
         computeScore(j),
         (STATUS_META[j.status] || STATUS_META.yeni).label,
         j.date || '',
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).applicationDate : (j.applicationDate || ''),
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).interviewDate : (j.interviewDate || ''),
+        window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j).offerDate : (j.offerDate || ''),
         j.followUpDate || '',
+        j.resultNote || '',
+        window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).map(item => item.date + ' ' + item.label + (item.note ? ': ' + item.note : '')).join(' | ') : '',
         j.url,
         j.notes || ''
       ]);
