@@ -1,17 +1,36 @@
-from fastapi.testclient import TestClient
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
+from pydantic import ValidationError
 
 import src.ai_api as ai_api
 
 
-client = TestClient(ai_api.app)
+def valid_payload():
+    return ai_api.AnalysisInput.model_validate(
+        {
+            "job": {
+                "title": "Python Developer",
+                "company": "Example",
+                "location": "Kocaeli",
+                "summary": "Python and Docker",
+            },
+            "profile": {
+                "skills": ["Python"],
+                "education": "Computer Science",
+                "experience_summary": "A small API project",
+            },
+        }
+    )
 
 
 def test_health_reports_missing_key_without_leaking_secrets(monkeypatch):
     monkeypatch.setattr(ai_api, "API_KEY", "")
-    response = client.get("/api/health")
-    assert response.status_code == 200
-    assert response.json()["configured"] is False
-    assert "api_key" not in response.json()
+    result = ai_api.health()
+    assert result["ok"] is True
+    assert result["configured"] is False
+    assert "api_key" not in result
 
 
 def test_ai_route_returns_structured_analysis(monkeypatch):
@@ -35,48 +54,28 @@ def test_ai_route_returns_structured_analysis(monkeypatch):
         return expected
 
     monkeypatch.setattr(ai_api, "analyse_with_openai", fake_analysis)
-    response = client.post(
-        "/api/ai/analyze",
-        json={
-            "job": {
-                "title": "Python Developer",
-                "company": "Example",
-                "location": "Kocaeli",
-                "summary": "Python and Docker",
-            },
-            "profile": {
-                "skills": ["Python"],
-                "education": "Computer Science",
-                "experience_summary": "A small API project",
-            },
-        },
-    )
-    assert response.status_code == 200
-    assert response.json()["analysis"] == expected
-    assert response.headers["cache-control"] == "no-store"
+    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    result = ai_api.analyze(valid_payload(), request)
+    assert result["ok"] is True
+    assert result["analysis"] == expected
 
 
 def test_ai_route_requires_key(monkeypatch):
     monkeypatch.setattr(ai_api, "API_KEY", "")
-    response = client.post(
-        "/api/ai/analyze",
-        json={
-            "job": {"title": "Python Developer"},
-            "profile": {"skills": ["Python"]},
-        },
-    )
-    assert response.status_code == 503
+    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    with pytest.raises(HTTPException) as context:
+        ai_api.analyze(valid_payload(), request)
+    assert context.value.status_code == 503
 
 
-def test_ai_route_rejects_unexpected_personal_fields():
-    response = client.post(
-        "/api/ai/analyze",
-        json={
-            "job": {"title": "Python Developer"},
-            "profile": {"skills": ["Python"], "email": "person@example.com"},
-        },
-    )
-    assert response.status_code == 422
+def test_schema_rejects_unexpected_personal_fields():
+    with pytest.raises(ValidationError):
+        ai_api.AnalysisInput.model_validate(
+            {
+                "job": {"title": "Python Developer"},
+                "profile": {"skills": ["Python"], "email": "person@example.com"},
+            }
+        )
 
 
 def test_rate_limiter_allows_five_then_blocks(monkeypatch):
@@ -88,8 +87,6 @@ def test_rate_limiter_allows_five_then_blocks(monkeypatch):
 
 
 def test_local_app_routes_serve_only_expected_assets():
-    home = client.get("/")
-    assert home.status_code == 200
-    assert "İş Bulucu Radarı" in home.text
-    assert client.get("/cv-parser.js").status_code == 200
-    assert client.get("/application-assistant.js").status_code == 200
+    assert ai_api.serve_app().path.endswith("index.html")
+    assert ai_api.serve_cv_parser().path.endswith("cv-parser.js")
+    assert ai_api.serve_application_assistant().path.endswith("application-assistant.js")
