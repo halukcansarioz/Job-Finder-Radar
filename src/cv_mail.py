@@ -6,6 +6,8 @@ veya loga yazılmaz; yalnızca gönderilen e-postada bulunur.
 from __future__ import annotations
 
 import html
+import re
+from pathlib import Path
 from typing import Dict, List
 
 from .notifier import _safe_http_url
@@ -25,6 +27,34 @@ FIELDS = (
     (("solidworks", "catia", "ansys", "autocad", "cnc", "imalat"),
      ("mekanik", "imalat", "üretim", "cnc")),
 )
+
+
+def extract_skills(cv_text: str) -> List[str]:
+    """CV metninden becerileri çıkarır.
+
+    Web uygulamasıyla aynı katalog (cv-parser.js) ve FIELDS terimleri kullanılır.
+    """
+    text = _normalise(cv_text)
+    if not text:
+        return []
+    source = (Path(__file__).resolve().parent.parent / "cv-parser.js").read_text(encoding="utf-8")
+    catalog = [(name, re.findall(r'"([^"]+)"', aliases))
+               for name, aliases in re.findall(r'\["([^"]+)", \[([^\]]*)\]\]', source)]
+    catalog += [(term, [term]) for field_skills, _ in FIELDS for term in field_skills]
+
+    found: Dict[str, str] = {}
+    for name, aliases in catalog:
+        if any(re.search(rf"(?<![\w+#]){re.escape(_normalise(a))}(?![\w+#])", text) for a in aliases):
+            found.setdefault(_normalise(name), name)
+    return list(found.values())
+
+
+def extract_name(cv_text: str) -> str:
+    """İlk satır 2-4 kelimelik bir ad gibi görünüyorsa döndürür."""
+    first = next((line.strip() for line in cv_text.splitlines() if line.strip()), "")
+    words = first.split()
+    looks_like_name = 2 <= len(words) <= 4 and all(w.isalpha() for w in words)
+    return first if looks_like_name and _normalise(first) != "curriculum vitae" else ""
 
 
 def match(job: Dict, skills: List[str]) -> int:

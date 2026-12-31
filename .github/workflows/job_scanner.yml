@@ -50,6 +50,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          CV_TEXT: ${{ secrets.CV_TEXT }}
           CV_SKILLS: ${{ secrets.CV_SKILLS }}
           CV_NAME: ${{ secrets.CV_NAME }}
           EMAIL_FROM_NAME: "İş Bulucu Radarı"

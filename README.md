@@ -79,12 +79,12 @@ GitHub Actions için aynı değerleri **Settings → Secrets and variables → A
 
 ## CV'ye uyan ilanları e-postayla alma
 
-Aynı yerden iki secret daha ekleyin:
+CV'nizi açın, tüm metni seçip kopyalayın ve aynı yerden `CV_TEXT` adlı secret'a yapıştırın (en fazla 48 KB).
+Beceriler her taramada bu metinden çıkarılır; CV değişince secret'ı güncelleyin.
 
-- `CV_SKILLS`: virgülle ayrılmış beceriler, örn. `Python, C++, gömülü, Docker`
-- `CV_NAME` (isteğe bağlı): ön yazı imzasındaki adınız
+İsteğe bağlı: `CV_NAME` (ön yazı imzası), `CV_SKILLS` (tanınmayan ek beceriler, virgülle).
 
-`CV_SKILLS` tanımlıysa e-postaya yalnızca uyan ilanlar, hazır ön yazı ve başvuru bağlantısıyla gelir.
+E-postaya yalnızca uyan ilanlar, hazır ön yazı ve başvuru bağlantısıyla gelir.
 Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Başvuruyu siz gönderirsiniz.
 
 ## Ayarlar ve yeni kaynak ekleme

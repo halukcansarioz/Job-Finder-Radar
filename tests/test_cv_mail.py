@@ -35,3 +35,12 @@ def test_scan_sends_matches_without_leaking_them(tmp_path, monkeypatch, capsys):
     assert "Gizli Aday" in sent[0]
     public = capsys.readouterr().out + "".join(p.read_text(encoding="utf-8") for p in tmp_path.glob("*.[hj]*"))
     assert "Gizli" not in public
+
+
+def test_skills_and_name_come_from_cv_text():
+    text = "Test Aday\nPython ve C++ ile gömülü sistemler. STM32, JavaScript, makine öğrenmesi."
+    skills = cv_mail.extract_skills(text)
+    assert {"Python", "C++", "JavaScript", "gömülü", "stm32", "Machine Learning"} <= set(skills)
+    assert "Java" not in skills
+    assert cv_mail.extract_name(text) == "Test Aday"
+    assert cv_mail.extract_name("ÖZGEÇMİŞ\nTest Aday") == ""
