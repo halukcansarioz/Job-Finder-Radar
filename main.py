@@ -56,8 +56,14 @@ def cmd_scan(notify: bool = False) -> None:
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
-    report_items = [j.__dict__ for j in new_jobs] if cfg["notifications"].get("send_only_new", True) else storage.list_jobs(limit=cfg["notifications"].get("max_items_per_email", 40))
-    report_items = report_items[: cfg["notifications"].get("max_items_per_email", 40)]
+    max_email_items = int(cfg["notifications"].get("max_items_per_email", 40))
+    if cfg["notifications"].get("send_only_new", True):
+        # Yalnızca yeni eklenenleri değil, daha önce e-postası gönderilememiş
+        # tüm ilanları seç. Gönderim başarısızsa notified=0 kalır ve sonraki
+        # taramada yeniden denenir.
+        report_items = storage.list_unnotified_jobs(limit=max_email_items)
+    else:
+        report_items = storage.list_jobs(limit=max_email_items)
 
     report_path = DATA_DIR / "latest_report.html"
     html_report = build_html_report(report_items, title="İş Bulucu Radarı — Günlük Rapor")
