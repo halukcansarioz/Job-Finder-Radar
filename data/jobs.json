@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T14:17:17.860922+00:00",
+  "generated_at": "2027-01-01T23:04:58.764205+00:00",
   "stats": {
     "total": 80
   },
@@ -1372,9 +1372,9 @@
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:50.938810+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:58+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "TUSAŞ",
@@ -1395,9 +1395,9 @@
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:50.938775+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:58+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "TUSAŞ",
@@ -1418,9 +1418,9 @@
       "summary": "TUSAŞ resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:50.938578+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:58+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "TUSAŞ",
@@ -1441,9 +1441,9 @@
       "summary": "Savunma Kariyer (HAVELSAN) resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:47.738170+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:58+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Savunma Kariyer (HAVELSAN)",
@@ -1464,9 +1464,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703305+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1487,9 +1487,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703293+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1510,9 +1510,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703275+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1533,9 +1533,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703250+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1556,9 +1556,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703223+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1579,9 +1579,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703208+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:57+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1602,9 +1602,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703190+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:56+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1625,9 +1625,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703170+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:56+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1648,9 +1648,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703150+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:56+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1671,9 +1671,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703130+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:56+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
@@ -1694,9 +1694,9 @@
       "summary": "ROKETSAN resmi kariyer sayfasından algılanan bağlantı.",
       "score": 25,
       "discovered_at": "2026-12-31T07:24:46.703108+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-01T23:04:56+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "ROKETSAN",
