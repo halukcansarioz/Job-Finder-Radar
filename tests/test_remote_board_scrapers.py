@@ -305,5 +305,33 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertIn("AI platform 🚀", jobs[0].summary)
 
+
+
+    def test_repairs_nonbreaking_space_before_whitespace_normalization(self):
+        legacy_description = (
+            "GasBuddy." + "\u00c2\u00a0" + "We"
+            + "\u00e2\u0080\u0099" + "re a global team."
+        )
+        payload = [
+            {
+                "position": "Senior Director of Engineering",
+                "company": "PDI Technologies",
+                "url": "https://remoteok.com/remote-jobs/director-1",
+                "location": "US Only",
+                "description": legacy_description,
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("GasBuddy. We’re a global team.", jobs[0].summary)
+        self.assertNotIn("Â", jobs[0].summary)
+        self.assertNotIn("â", jobs[0].summary)
+
 if __name__ == "__main__":
     unittest.main()
