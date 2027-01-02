@@ -1271,9 +1271,15 @@
         if (titleLow.includes(k)) { score += 20; matched++; }
         else if (text.includes(k)) { score += 8; matched++; }
       }
-      if ((config.locations || []).some(loc => loc && text.includes(loc.toLowerCase()))) {
-        score += 15;
-      }
+      const preferredLocations = config.locations || [];
+      const locationMatches = preferredLocations.some(
+        loc => loc && String(job.location || '').toLowerCase().includes(loc.toLowerCase())
+      );
+      const prefersRemote = preferredLocations.some(
+        loc => loc && /remote|uzaktan|anywhere|worldwide|global/i.test(loc)
+      );
+      const remoteMatches = job.category === 'remote' && prefersRemote;
+      if (locationMatches || remoteMatches) score += 15;
       if (job.category === 'savunma') score += 25;
       if (matched >= 2) score += 10;
       return Math.min(score, 100);
