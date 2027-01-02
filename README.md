@@ -85,13 +85,14 @@ Checks only target HTTP/HTTPS and public addresses; local/private network addres
 
 ## Listing freshness and retention
 
-Whenever a source returns a listing again, the scanner updates the listing and source link `last_seen_at` timestamps to the actual scan time. This is separate from `discovered_at`, which represents the listing's publication/discovery date.
+Whenever a source returns a listing again, the scanner updates the listing and source link `last_seen_at` timestamps to the actual scan time. `discovered_at` is the time the record was first stored locally; it is not a substitute for the source's own publication date. The new `published_at` and `expires_at` fields preserve source-provided dates separately.
 
 - Listings not seen again by any source within the last 30 days are excluded from the public `data/jobs.json` feed and new email notifications.
-- The same freshness filter applies to CV-matching email selection and profile-based recommendations.
+- Listings older than `search.max_listing_age_days` (default: 90 days) are excluded using the source publication date. Known expired listings are excluded immediately, even when the source continues returning them.
+- The same checks apply to the public feed, new email notifications, CV-matching email selection, profile-based recommendations, and scheduled availability checks.
+- A missing publication date is not treated as an old listing: it is kept and counted as `yayın tarihi yok` in per-source quality diagnostics. Future-dated entries are retained but counted for review.
 - Old records are not deleted from SQLite. They remain available in the local dashboard with application history, status, and personal notes intact.
-- The 30-day threshold can be changed with the `FRESH_LISTING_DAYS` constant in `src/storage.py`.
-- A source's limited feed or a temporary scanning outage may cause a still-open listing to disappear from the public feed. Its local record is retained and it returns to the current feed if a source reports it again.
+- The 30-day observation threshold can be changed with the `FRESH_LISTING_DAYS` constant in `src/storage.py`; the source publication-age threshold is configured in `config.yaml`.
 
 ## Duplicate listings across different sources
 
@@ -282,7 +283,7 @@ The "Platform Search" tab includes career pages across industries (`data/compani
 
 ## Remote job listing sources
 
-The scanner combines six public remote-job feeds. Each source can be enabled or disabled independently in `config.yaml`; one source failing does not stop the others.
+The scanner combines six public remote-job feeds. Each source can be enabled or disabled independently in `config.yaml`; one source failing does not stop the others. Recognized source publication and expiry dates are normalized to UTC and stored separately from the first-seen timestamp. The daily scan prints per-source counts for kept, stale, expired, undated, and future-dated listings.
 
 - **Remotive:** Public software-development jobs JSON feed.
 - **Jobicy:** Public jobs JSON feed. The default `geo=anywhere,europe` query requests worldwide and Europe listings; the source applies its own publication delay.
@@ -291,12 +292,13 @@ The scanner combines six public remote-job feeds. Each source can be enabled or 
 - **We Work Remotely:** Official public RSS feed for remote programming jobs. Links point to the original We Work Remotely job pages; expired and malformed records are discarded.
 - **Arbeitnow:** Public jobs JSON API. The default `arbeitnow_remote_only: true` setting admits only records that the source explicitly marks as remote. The scanner follows the API's `links.next` pagination URL after validating its HTTPS host and endpoint path; `arbeitnow_max_pages` caps requests per scan. Set remote-only to `false` to include other locations.
 
-Source labels are retained on job cards and source links are stored separately so a merged listing can still expose links from multiple sources. Descriptions are converted from HTML to plain text and bounded before storage. Records with a missing title/company, an unsafe URL, expired status where available, or invalid API structure are skipped or reported as source warnings.
+Source labels are retained on job cards and source links are stored separately so a merged listing can still expose links from multiple sources. Descriptions are converted from HTML to plain text and bounded before storage. The date fields are populated from Remotive `publication_date`, Jobicy `pubDate`, Remote OK `date`, Himalayas `pubDate`/`expiryDate`, We Work Remotely `pubDate`/`expires_at`, and Arbeitnow `created_at`. Other sources without a trustworthy publication field remain undated and are not automatically discarded. Records with a missing title/company, an unsafe URL, expired status where available, or invalid API structure are skipped or reported as source warnings.
 
 You can manage feeds in `sources.remote_apis`:
 
 | Setting | Purpose |
 |---|---|
+| `search.max_listing_age_days` | Maximum source publication age in days (default 90; missing publication dates are retained) |
 | `remotive_enabled`, `jobicy_enabled`, `remoteok_enabled` | Toggle the original JSON feeds |
 | `himalayas_enabled`, `weworkremotely_enabled`, `arbeitnow_enabled` | Toggle the additional feeds |
 | `jobicy_geo`, `remoteok_tags`, `himalayas_queries` | Source-specific query filters |
