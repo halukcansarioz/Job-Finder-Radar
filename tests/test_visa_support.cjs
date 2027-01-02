@@ -69,3 +69,16 @@ test('standard existing work-authorisation requirements are detected', () => {
   assert.equal(visa.classify({ summary: 'Candidates must be authorized to work in the United States.' }).status, 'authorization_required');
   assert.equal(visa.classify({ summary: 'Applicants must be legally entitled to work.' }).status, 'authorization_required');
 });
+
+test('tentative can/may sponsor wording is not treated as a firm offer', () => {
+  for (const summary of [
+    'The company may sponsor visas.',
+    'We can sponsor work visas.',
+    'The employer might sponsor a visa.',
+    'Visa sponsorship could be offered.',
+    'Visa sponsorship may be provided.'
+  ]) {
+    assert.equal(visa.classify({ summary }).status, 'verify', summary);
+  }
+  assert.equal(visa.classify({ summary: 'The company will sponsor work visas.' }).status, 'available');
+});
