@@ -38,6 +38,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          OPEN_PR_COUNT="$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100" \
+            | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')"
+          if [[ "$OPEN_PR_COUNT" -ne 0 ]]; then
+            echo "::error::There are $OPEN_PR_COUNT open pull request(s). Close or merge them before rewriting history."
+            exit 1
+          fi
+
           AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
           git clone --mirror "$AUTH_URL" repository.git
 
