@@ -11,8 +11,8 @@ venv/
 applicant_profile.json
 browser_profile/
 
-# Tarama veritabanı: GitHub Actions cache üzerinden saklanır.
-# Mevcut takip verisini korumak için depodaki ilk kopya geçiş süresince tutulur.
+# Tarama veritabanı: yalnızca GitHub Actions cache içinde saklanır; Git'e eklemeyin.
+# Eski takip veritabanı kopyası main dalının güncel ağacından kaldırılmıştır.
 /data/jobs.db
 
 # Geçici çıktılar
