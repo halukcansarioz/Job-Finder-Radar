@@ -89,6 +89,32 @@ class TestEmailNotifications(unittest.TestCase):
         self.assertIn("&lt;img src=x onerror=alert(1)&gt;", report)
         self.assertIn('href="#"', report)
 
+    def test_email_report_rejects_credentials_and_malformed_http_urls(self):
+        unsafe_urls = (
+            "https://user:secret@example.com/jobs/1",
+            "https://@example.com/jobs/1",
+            "https:///jobs/1",
+            "https://example.com:invalid/jobs/1",
+            "https://example.com:99999/jobs/1",
+            "https://bad host.example/jobs/1",
+            "mailto:jobs@example.com",
+        )
+        for url in unsafe_urls:
+            with self.subTest(url=url):
+                report = build_html_report(
+                    [{
+                        "listing_type": "job",
+                        "title": "Backend Engineer",
+                        "company": "Example",
+                        "location": "Remote",
+                        "source": "Example",
+                        "score": 50,
+                        "url": url,
+                    }]
+                )
+                self.assertIn('href="#"', report)
+                self.assertNotIn("secret", report)
+
 
 if __name__ == "__main__":
     unittest.main()

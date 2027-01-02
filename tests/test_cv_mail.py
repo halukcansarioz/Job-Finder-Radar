@@ -44,3 +44,17 @@ def test_skills_and_name_come_from_cv_text():
     assert "Java" not in skills
     assert cv_mail.extract_name(text) == "Test Aday"
     assert cv_mail.extract_name("ÖZGEÇMİŞ\nTest Aday") == ""
+
+def test_personalized_email_rejects_credential_bearing_job_links():
+    jobs = [{
+        "match": 80,
+        "title": "Python Developer",
+        "company": "Example",
+        "location": "Remote",
+        "url": "https://user:secret@example.com/jobs/1",
+    }]
+
+    body = cv_mail.build_email(jobs, ["Python"], "Test Aday")
+
+    assert 'href="#"' in body
+    assert "user:secret" not in body

@@ -9,13 +9,22 @@ from typing import Dict, List, Tuple
 
 
 def _safe_http_url(value: object) -> str:
-    """E-posta bağlantısında yalnızca mutlak HTTP(S) URL'lerine izin verir."""
+    """Reject unsafe or malformed destinations before placing links in emails."""
     candidate = str(value or "").strip()
     try:
         parsed = urlsplit(candidate)
-        if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
-            return "#"
+        # Accessing .port validates malformed and out-of-range port values.
+        parsed.port
     except ValueError:
+        return "#"
+    if (
+        parsed.scheme.lower() not in {"http", "https"}
+        or not parsed.netloc
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or any(char.isspace() for char in parsed.hostname)
+    ):
         return "#"
     return html.escape(candidate, quote=True)
 
