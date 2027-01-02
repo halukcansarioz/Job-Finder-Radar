@@ -8,6 +8,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Kaynak bazlı tarama tanıları:** Actions günlüğünde her kaynak için bulunan ilan adedi ve kaynak adı yazılır; ilan başlığı, URL veya kişisel veri yazılmaz.
 - **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
 - **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
+- **Kayıt türleri:** Gerçek açık pozisyonlar, şirket kariyer portalı kısayolları ve platform arama bağlantıları birbirinden ayrılır. Portal kısayolları ilan puanına, e-posta bildirimlerine ve otomatik başvuru kuyruğuna dahil edilmez.
 - **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
 - **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
@@ -135,6 +136,7 @@ Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Baş
 - Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
 - Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır. Her kaynağa `category: "savunma"` veya `category: "genel"` ekleyerek sektörünü belirtin; alan eksikse ilan güvenli varsayılan olarak genel sınıflanır. Savunma bonusu ve minimum puan istisnası yalnızca açıkça savunma olarak etiketlenen kaynaklara uygulanır.
 - Uzaktan iş API'si `sources.remote_apis` altında açılıp kapatılabilir.
+- Lever ve Greenhouse panoları `sources.ats_boards.lever` ve `sources.ats_boards.greenhouse` altında tanımlanır. Lever için `name` ve `slug`; Greenhouse için `name` ve `board_token` alanları gerekir. Slug/token değerlerini resmi kariyer sayfasından doğrulayın.
 - Yeni bir özel scraper, `src/scrapers/base.py` sınıfından türetilerek `src/scrapers/` altına eklenebilir.
 
 ## Gizlilik ve veri saklama
