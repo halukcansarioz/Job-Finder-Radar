@@ -218,12 +218,13 @@ class RemoteOkApiScraper(BaseScraper):
             return [], []
         jobs: List[JobPosting] = []
         errors: List[str] = []
-        params = {"tags": ",".join(self.tags)} if self.tags else None
+        # Remote OK's public JSON endpoint does not reliably support tag query parameters.
+        # Fetch the feed once, then apply the configured tags locally.
+        tag_filters = [tag.lower() for tag in self.tags if tag.strip()]
 
         try:
             resp = requests.get(
                 self.endpoint,
-                params=params,
                 headers=HEADERS,
                 timeout=self.timeout,
             )
@@ -250,6 +251,10 @@ class RemoteOkApiScraper(BaseScraper):
                 published = str(item.get("date") or "")[:10]
                 tags_text = _join_value(item.get("tags"))
                 description = _plain_text(item.get("description"))
+                if tag_filters:
+                    searchable = f"{title} {tags_text} {description}".lower()
+                    if not any(tag in searchable for tag in tag_filters):
+                        continue
                 details = [f"Yayın: {published}" if published else "", tags_text]
                 summary = " | ".join(part for part in details if part)
                 if description:
