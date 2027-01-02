@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from urllib.parse import urlunparse
 
 from src.scrapers.ats import GreenhouseApiScraper, LeverApiScraper
+from src.scrapers.ats import _safe_http_url
 
 
 def _sample_url(host: str, path: str) -> str:
@@ -104,6 +105,17 @@ class TestGreenhouseApiScraper(unittest.TestCase):
 
         self.assertEqual(lever_jobs[0].category, "genel")
         self.assertEqual(greenhouse_jobs[0].category, "genel")
+
+
+
+class TestSafeHttpUrl(unittest.TestCase):
+    def test_rejects_credentials_and_unsupported_schemes(self):
+        self.assertEqual(_safe_http_url("https://user:secret@jobs.lever.co/acme/1"), "")
+        self.assertEqual(_safe_http_url("javascript:alert(1)"), "")
+
+    def test_accepts_http_and_https_urls_case_insensitively(self):
+        self.assertEqual(_safe_http_url("HTTPS://jobs.lever.co/acme/1"), "HTTPS://jobs.lever.co/acme/1")
+        self.assertEqual(_safe_http_url("http://boards.greenhouse.io/acme/jobs/1"), "http://boards.greenhouse.io/acme/jobs/1")
 
 
 if __name__ == "__main__":
