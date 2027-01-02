@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import tempfile
 import unittest
@@ -200,6 +201,100 @@ class TestStorage(unittest.TestCase):
             ]
             storage.upsert_jobs(jobs)
             self.assertEqual(len(storage.list_unnotified_jobs(limit=2)), 2)
+
+    def test_last_seen_uses_scan_time_and_survives_database_reopen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "jobs.db"
+            storage = JobStorage(path)
+            job = JobPosting(
+                title="Backend Engineer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/backend",
+                discovered_at="2020-01-01T00:00:00+00:00",
+            )
+            storage.upsert_jobs([job])
+            saved = storage.list_jobs()[0]
+            observed = datetime.fromisoformat(saved["last_seen_at"])
+            self.assertGreater(observed, datetime.now(timezone.utc) - timedelta(minutes=5))
+            self.assertNotEqual(saved["last_seen_at"], job.discovered_at)
+
+            # Existing source history must not be reset to the publication date
+            # just because the database is opened again.
+            with storage._connect() as conn:
+                conn.execute(
+                    "UPDATE job_sources SET first_seen_at = ?, last_seen_at = ? WHERE job_id = ?",
+                    ("2019-01-01T00:00:00+00:00", "2019-01-02T00:00:00+00:00", job.job_id),
+                )
+                conn.execute(
+                    "UPDATE jobs SET last_seen_at = ? WHERE job_id = ?",
+                    ("2019-01-02T00:00:00+00:00", job.job_id),
+                )
+            reopened = JobStorage(path)
+            reopened_job = reopened.list_jobs()[0]
+            self.assertEqual(reopened_job["last_seen_at"], "2019-01-02T00:00:00+00:00")
+            self.assertEqual(
+                reopened_job["source_links"][0]["first_seen_at"],
+                "2019-01-01T00:00:00+00:00",
+            )
+            reopened.upsert_jobs([job])
+            refreshed = reopened.list_jobs()[0]
+            self.assertGreater(
+                datetime.fromisoformat(refreshed["last_seen_at"]),
+                datetime.now(timezone.utc) - timedelta(minutes=5),
+            )
+            self.assertEqual(
+                refreshed["source_links"][0]["first_seen_at"],
+                "2019-01-01T00:00:00+00:00",
+            )
+
+    def test_stale_jobs_are_hidden_from_public_and_new_email_lists_but_retained_locally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            recent = JobPosting(
+                title="Current Developer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/current",
+                score=80,
+            )
+            stale = JobPosting(
+                title="Older Developer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/older",
+                score=90,
+            )
+            storage.upsert_jobs([recent, stale])
+            storage.update_status(stale.job_id, "basvuruldu", "Takip notu korunmalı")
+            stale_at = (datetime.now(timezone.utc) - timedelta(days=45)).isoformat()
+            with storage._connect() as conn:
+                conn.execute(
+                    "UPDATE jobs SET last_seen_at = ? WHERE job_id = ?",
+                    (stale_at, stale.job_id),
+                )
+                conn.execute(
+                    "UPDATE job_sources SET last_seen_at = ? WHERE job_id = ?",
+                    (stale_at, stale.job_id),
+                )
+
+            self.assertEqual(
+                [job["job_id"] for job in storage.list_recent_jobs()],
+                [recent.job_id],
+            )
+            self.assertEqual(
+                [job["job_id"] for job in storage.list_unnotified_jobs()],
+                [recent.job_id],
+            )
+            out = storage.export_json(Path(tmp) / "jobs.json")
+            exported = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual([job["job_id"] for job in exported["jobs"]], [recent.job_id])
+
+            # Local application records remain available and unchanged.
+            retained = {job["job_id"]: job for job in storage.list_jobs()}
+            self.assertIn(stale.job_id, retained)
+            self.assertEqual(retained[stale.job_id]["status"], "basvuruldu")
+            self.assertEqual(retained[stale.job_id]["notes"], "Takip notu korunmalı")
 
 
 class TestDefenseScraper(unittest.TestCase):
