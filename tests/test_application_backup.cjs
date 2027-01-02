@@ -100,11 +100,11 @@ test('dışa aktarma yalnızca izin verilen alanları korur; API anahtarı ve CV
   const state = sampleState();
   state.profile.apiKey = 'secret-key';
   state.profile.cvText = 'private CV text';
-  state.jobs[0].privateInternalToken = 'hidden';
+  state.jobs[0].privateInternalToken = 'private-internal-value';
   const serialized = JSON.stringify(Backup.createExport(state));
   assert.equal(serialized.includes('secret-key'), false);
   assert.equal(serialized.includes('private CV text'), false);
-  assert.equal(serialized.includes('hidden'), false);
+  assert.equal(serialized.includes('private-internal-value'), false);
 });
 
 test('eski { jobs, config } yedekleri geriye dönük desteklenir', () => {
