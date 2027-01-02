@@ -6,7 +6,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 
 - **Otomatik tarama:** GitHub Actions üzerinden günde üç kez çalışır (Türkiye saatiyle 09:00, 15:00 ve 21:00).
 - **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
-- **Remote ilanlar:** Remotive yazılım ilanları API üzerinden alınır.
+- **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
 - **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
 - **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
@@ -261,6 +261,20 @@ Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çal
 "Platform Arama" sekmesinde her sektörden kariyer sayfaları (`data/companies.json`) ve profil becerilerine göre
 hazır LinkedIn, Kariyer.net, Indeed ve Youthall aramaları bulunur. Yeni şirket eklemek için dosyaya
 `name`, `sector`, `city`, `url` alanlarını (varsa `email`) yazın. Başvurular otomatik gönderilmez.
+
+## Uzaktan iş ilanı kaynakları
+
+Tarayıcı, yapılandırmadan açılıp kapatılabilen üç herkese açık JSON kaynağını kullanır:
+
+- **Remotive:** Yazılım geliştirme kategorisindeki ilanları alır.
+- **Jobicy:** API anahtarı gerektirmeyen `https://jobicy.com/api/jobs` akışını kullanır. Varsayılan `geo=anywhere,europe` filtresi dünyanın her yerinden başvurulabilen ve Avrupa uygunluklu ilanları hedefler. Bu akış son 7 günde yayımlanan ilanları içerir; kaynak üç saatlik yayın gecikmesi uygular.
+- **Remote OK:** API anahtarı gerektirmeyen `https://remoteok.com/api` JSON akışını kullanır. Varsayılan etiketler `programming` ve `devops`'tur.
+
+Her kaynak ayrı `source` değeriyle gösterilir ve ilanın orijinal kaynak sayfasına bağlantı korunur. Remote OK'un kullanım koşullarındaki atıf gereği, arayüzde ve raporlarda kaynak adı **Remote OK** olarak belirtilir ve kayıt bağlantısı Remote OK ilanına gider. Jobicy kayıtları da Jobicy kaynak adı ve bağlantısıyla gösterilir. API yanıtlarındaki HTML açıklamalar düz metne çevrilir; eksik başlık/şirket/HTTP(S) bağlantısı olan kayıtlar atlanır.
+
+Kaynakları `config.yaml` içindeki `sources.remote_apis` bölümünden yönetebilirsiniz: `remotive_enabled`, `jobicy_enabled`, `remoteok_enabled` anahtarları ilgili kaynağı kapatır. `jobicy_limit` ve `remoteok_limit` her taramadaki üst sınırı, `jobicy_geo` ve `remoteok_tags` ise kaynak filtrelerini belirler. Kaynak hatası diğer tarayıcıları durdurmaz; hata tarama uyarılarına eklenir.
+
+Not: Bu kaynakların tamamı uzaktan çalışma ilanı sunar; her ilanın Türkiye'den başvuruya açık olduğu anlamına gelmez. İlanın ülke/çalışma izni koşullarını başvuru sayfasında kontrol edin.
 
 ## İlan filtreleri
 
