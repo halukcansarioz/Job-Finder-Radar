@@ -114,7 +114,7 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertEqual(jobs[0].source, "Remote OK")
         self.assertEqual(jobs[0].title, "Python Developer")
         self.assertIn("Write Python services", jobs[0].summary)
-        self.assertTrue(any("metadata kayıt atlandı" in item for item in errors))
+        self.assertTrue(any("geçersiz kayıt atlandı" in item for item in errors))
         self.assertEqual(get.call_args.kwargs["params"], {"tags": "programming,devops"})
 
     def test_handles_malformed_api_payload(self):
