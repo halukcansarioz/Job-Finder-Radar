@@ -57,6 +57,7 @@ def cmd_scan(notify: bool = False) -> None:
                 ["software engineer", "python engineer", "QA engineer", "embedded software"],
             ),
             live_scan=env["live_scan"],
+            max_pages_per_query=cfg["sources"]["remote_apis"].get("himalayas_max_pages_per_query", 2),
         ),
         WeWorkRemotelyRssScraper(
             enabled=cfg["sources"]["remote_apis"].get("weworkremotely_enabled", True),
@@ -69,6 +70,7 @@ def cmd_scan(notify: bool = False) -> None:
             limit=cfg["sources"]["remote_apis"].get("arbeitnow_limit", 50),
             remote_only=cfg["sources"]["remote_apis"].get("arbeitnow_remote_only", True),
             live_scan=env["live_scan"],
+            max_pages=cfg["sources"]["remote_apis"].get("arbeitnow_max_pages", 5),
         ),
         LeverApiScraper(
             companies=cfg["sources"].get("ats_boards", {}).get("lever", []),
