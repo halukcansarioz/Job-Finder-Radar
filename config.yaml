@@ -118,6 +118,16 @@ sources:
       - "programming"
       - "devops"
 
+  ats_boards:
+    lever:
+      - name: "Trendyol"
+        slug: "trendyol"
+        category: "genel"
+        default_location: "İstanbul / Türkiye"
+        limit: 40
+        enabled: true
+    greenhouse: []
+
   platform_watchlists:
     - name: "LinkedIn İş İlanları"
       query_template: "https://www.linkedin.com/jobs/search/?keywords={keyword}&location=T%C3%BCrkiye"
