@@ -195,6 +195,23 @@ python ai_server.py
 
 Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
 
+## GitHub Actions otomasyon görünümü
+
+Ayarlar sekmesindeki otomasyon paneli, herkese açık GitHub Actions API'sinden ilan tarama workflow'u ve test workflow'unun son çalıştırmasını ayrı ayrı okur. Durum, çalıştırma zamanı Türkiye saatine göre, tetikleme türü ve çalıştırma numarasıyla gösterilir. **Durumu Yenile** düğmesi iki workflow'u yeniden sorgular. API erişilemezse panel başarılıymış gibi bir durum üretmez; erişim sorununu açıkça gösterir. Manuel çalıştırma ve ayrıntılı geçmiş için Actions sayfasına bağlantı verir.
+
+## Tam uygulama yedekleme ve geri yükleme
+
+Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, tarayıcılar/cihazlar arasında başvuru verilerini taşımak ve yerel verilerin kaybolmasına karşı korumak için tasarlanmıştır. Sürümlü JSON yedeği ilanları, notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, kayıtlı aramaları, bildirimleri ve farklı kaynaklardaki alternatif başvuru bağlantılarını içerir.
+
+- Dışa aktarma yalnızca izin verilen alanları alır. API anahtarı, CV dosyası ve CV ham metni yedeğe eklenmez.
+- İçe aktarma öncesinde JSON biçimi, 8 MB dosya sınırı, ilan kimlikleri, durumlar, tarihler, bağlantı protokolleri ve alan uzunlukları doğrulanır.
+- Yalnızca HTTP/HTTPS bağlantıları kabul edilir. javascript: benzeri adresler, yinelenen kimlikler ve bozuk tarih alanları reddedilir.
+- Geri yükleme öncesinde mevcut verilerin değişeceği açıklanır ve kullanıcı onayı istenir. Tarayıcı depolamasına yazma başarısız olursa eski değerler geri yüklenmeye çalışılır.
+- Eski { jobs, config } JSON yedekleri de desteklenir. Bu biçimde profil, hazırlık listesi, şirket işaretleri, kayıtlı aramalar ve bildirimler korunur.
+- Daha önceki tam yedek sürümünde kayıtlı arama/bildirim alanları yoksa mevcut tarayıcıdaki bu veriler korunur.
+
+**Gizlilik:** Tam yedek ad, e-posta, telefon, kişisel notlar ve başvuru geçmişi içerebilir. Dosyayı GitHub'a, herkese açık bir kanala veya paylaşılan klasöre yüklemeyin. Yedek yerel olarak oluşturulur; uygulamanın sunucusuna gönderilmez. Yalnızca kendi güvendiğiniz cihazlarda saklayın.
+
 ### AI'ya hangi bilgiler gönderilir?
 
 Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi ayrı alanlar olarak isteğe dahil edilmez. Buna ek olarak modele giden tüm serbest metin alanlarındaki e-posta, telefon ve URL biçimleri gönderimden önce maskelenir; otomatik maskeleme her kimlik bilgisini yakalayamayabileceği için bu alanlara kişisel bilgi yazmayın.
