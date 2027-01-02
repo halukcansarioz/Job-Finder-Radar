@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from html import unescape
-from email.utils import parsedate_to_datetime
 import hashlib
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,6 +20,7 @@ from urllib.parse import urlparse
 import requests
 
 from .base import BaseScraper
+from ..dates import parse_source_datetime, source_datetime_iso
 from ..models import JobPosting
 from .remote_boards import HEADERS, _bounded_limit, _join_value, _plain_text, _response_json, _safe_http_url
 
@@ -33,27 +33,8 @@ def _stable_id(prefix: str, identity: Any) -> str:
 
 
 def _timestamp(value: Any) -> Optional[datetime]:
-    """Parse Unix seconds, ISO-8601, or an RFC-2822 date as UTC."""
-    if value is None or value == "":
-        return None
-    try:
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            stamp = float(value)
-            if stamp <= 0:
-                return None
-            return datetime.fromtimestamp(stamp, tz=timezone.utc)
-        text = str(value).strip()
-        if not text:
-            return None
-        try:
-            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        except ValueError:
-            parsed = parsedate_to_datetime(text)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except (OverflowError, OSError, TypeError, ValueError):
-        return None
+    """Backward-compatible alias for the shared source-date parser."""
+    return parse_source_datetime(value)
 
 
 def _html_text(value: Any, max_length: int = 5000) -> str:
@@ -190,6 +171,8 @@ class HimalayasApiScraper(BaseScraper):
             summary=summary[:6000],
             job_id=_stable_id("himalayas", guid or application_link),
             source_url=source_url,  # Visible source attribution link, separate from the Apply URL.
+            published_at=source_datetime_iso(item.get("pubDate")),
+            expires_at=source_datetime_iso(item.get("expiryDate")),
         )
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
@@ -399,6 +382,8 @@ class WeWorkRemotelyRssScraper(BaseScraper):
                         category="remote",
                         summary=summary[:6000],
                         job_id=job_id,
+                        published_at=source_datetime_iso(published),
+                        expires_at=source_datetime_iso(expiry),
                     )
                 )
                 seen_ids.add(job_id)
@@ -527,6 +512,7 @@ class ArbeitnowApiScraper(BaseScraper):
                             category="remote" if is_remote else "genel",
                             summary=summary[:6000],
                             job_id=job_id,
+                            published_at=source_datetime_iso(created),
                         )
                     )
                     seen_ids.add(job_id)
