@@ -1,7 +1,22 @@
+import json
 import unittest
 from unittest.mock import Mock, patch
 
 from src.scrapers.remote_boards import JobicyApiScraper, RemoteOkApiScraper
+
+
+class MislabelledUtf8Response:
+    """A JSON response whose HTTP charset wrongly claims Latin-1."""
+
+    def __init__(self, payload):
+        self.content = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.encoding = "latin-1"
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return json.loads(self.content.decode(self.encoding))
 
 
 class FakeResponse:
@@ -85,6 +100,30 @@ class TestJobicyApiScraper(unittest.TestCase):
 
 
 class TestRemoteOkApiScraper(unittest.TestCase):
+    def test_decodes_utf8_json_even_when_http_charset_is_mislabelled(self):
+        payload = [
+            {
+                "position": "AI Product Engineer",
+                "company": "NVIDIA",
+                "url": "https://remoteok.com/remote-jobs/ai-engineer-1",
+                "location": "Worldwide",
+                "tags": ["programming"],
+                "description": "NVIDIA’s team builds AI – cloud services.",
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=MislabelledUtf8Response(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("NVIDIA’s", jobs[0].summary)
+        self.assertIn("AI – cloud services", jobs[0].summary)
+        self.assertNotIn("â", jobs[0].summary)
+
+
     def test_skips_feed_metadata_and_maps_valid_jobs(self):
         payload = [
             {"last_updated": 1798749902, "legal": "Please link back to Remote OK."},

@@ -1,4 +1,5 @@
 from html import unescape
+import json
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -7,6 +8,18 @@ from bs4 import BeautifulSoup
 
 from .base import BaseScraper
 from ..models import JobPosting
+
+
+def _response_json(response: requests.Response) -> Any:
+    """Decode network JSON as UTF-8, independent of a misleading HTTP charset."""
+    content = getattr(response, "content", None)
+    if isinstance(content, (bytes, bytearray)):
+        try:
+            return json.loads(bytes(content).decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("API yanıtı geçerli UTF-8 JSON değil.") from exc
+    # Lightweight test doubles and compatible response objects may expose only json().
+    return response.json()
 
 
 HEADERS = {
@@ -71,7 +84,7 @@ class RemotiveApiScraper(BaseScraper):
                 timeout=15,
             )
             resp.raise_for_status()
-            payload = resp.json()
+            payload = _response_json(resp)
             data = payload.get("jobs", []) if isinstance(payload, dict) else []
             if not isinstance(data, list):
                 raise ValueError("API yanıtındaki jobs alanı liste değil.")
@@ -141,7 +154,7 @@ class JobicyApiScraper(BaseScraper):
                 timeout=self.timeout,
             )
             resp.raise_for_status()
-            payload = resp.json()
+            payload = _response_json(resp)
             if not isinstance(payload, dict):
                 raise ValueError("API yanıtı JSON nesnesi değil.")
             if payload.get("success") is False:
@@ -229,7 +242,7 @@ class RemoteOkApiScraper(BaseScraper):
                 timeout=self.timeout,
             )
             resp.raise_for_status()
-            data = resp.json()
+            data = _response_json(resp)
             if not isinstance(data, list):
                 raise ValueError("API yanıtı ilan listesi değil.")
 
