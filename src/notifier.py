@@ -21,6 +21,7 @@ def _safe_http_url(value: object) -> str:
 
 
 def build_html_report(jobs: List[Dict], title: str = "İş Bulucu Radarı Raporu") -> str:
+    jobs = [job for job in jobs if job.get("listing_type", "job") == "job"]
     defense = [j for j in jobs if j.get("category") == "savunma"]
     others = [j for j in jobs if j.get("category") != "savunma"]
 
