@@ -11,7 +11,8 @@ def test_explicit_required_skills_have_more_weight_than_preferred_skills():
     assert result["missing_required_skills"] == ["Docker"]
     assert result["missing_preferred_skills"] == ["PostgreSQL"]
     assert result["required_coverage"] == 50
-    assert result["score"] == 43
+    assert result["requirement_score"] == 43
+    assert result["score"] == 100
     assert result["confidence"] == "high"
 
 
@@ -21,8 +22,8 @@ def test_skill_aliases_are_canonicalised_in_the_candidate_profile():
         {"skills": "Postgres, cpp, K8s"},
     )
     assert result["matched_skills"] == ["PostgreSQL", "C++", "Kubernetes"]
-    assert result["missing_skills"] == []
-    assert result["score"] == 100
+    assert result["missing_requirement_skills"] == []
+    assert result["requirement_score"] == 100
 
 
 def test_sparse_job_text_does_not_invent_missing_requirements():
@@ -30,10 +31,10 @@ def test_sparse_job_text_does_not_invent_missing_requirements():
         {"title": "Project Coordinator", "summary": "Communication and planning"},
         {"skills": "Python, Docker"},
     )
-    assert result["method"] == "insufficient_job_evidence"
+    assert result["method"] == "profile_overlap"
     assert result["confidence"] == "low"
-    assert result["missing_skills"] == []
-    assert result["score"] is None
+    assert result["missing_requirement_skills"] == []
+    assert result["requirement_score"] is None
 
 
 def test_title_skill_matches_are_explicitly_prioritised():
@@ -43,4 +44,4 @@ def test_title_skill_matches_are_explicitly_prioritised():
     )
     assert result["matched_required_skills"] == ["Python"]
     assert result["required_coverage"] == 100
-    assert result["score"] == 100
+    assert result["requirement_score"] == 100

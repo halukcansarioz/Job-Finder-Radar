@@ -41,25 +41,19 @@ def _split_skills(value: Any) -> List[str]:
     return [item.strip() for item in values if item and item.strip()]
 
 
-def _catalogue_skills(text: str) -> List[str]:
-    normalized = _normalise(text)
-    found = []
+def _canonical_skill(value: str) -> str:
+    key = _normalise(value)
     for name, aliases in _skill_catalog():
-        positions = [
-            match.start() for alias in aliases
-            for match in re.finditer(rf"(?<![\w+#]){re.escape(alias)}(?![\w+#])", normalized)
-        ]
-        if positions:
-            found.append((min(positions), name))
-    return [name for _, name in sorted(found)]
+        if key == _normalise(name) or key in aliases:
+            return name
+    return value
 
 
 def extract_profile_skills(profile: Mapping[str, Any]) -> List[str]:
-    candidates = _split_skills(profile.get("skills", []))
-    candidates.extend(_catalogue_skills(", ".join(candidates)))
+    """Return de-duplicated profile skills with known aliases canonicalised."""
     skills, seen = [], set()
-    for candidate in candidates:
-        display = re.sub(r"\s+", " ", candidate).strip()
+    for candidate in _split_skills(profile.get("skills", [])):
+        display = re.sub(r"\s+", " ", _canonical_skill(candidate)).strip()
         key = _normalise(display)
         if key and key not in seen:
             seen.add(key)
@@ -97,7 +91,7 @@ def _job_requirements(job: Mapping[str, Any]) -> List[Dict[str, str]]:
     summary = str(job.get("summary", "") or "")
     normalized_title = _normalise(title)
     combined = _normalise(title + "\n" + summary)
-    requirements: Dict[str, Dict[str, str]] = {}
+    requirements: Dict[str, Dict[str, Any]] = {}
     priority = {"mentioned": 1, "preferred": 2, "required": 3, "core": 4}
 
     for name, aliases in _skill_catalog():
@@ -110,35 +104,53 @@ def _job_requirements(job: Mapping[str, Any]) -> List[Dict[str, str]]:
             context = _sentence_context(combined, position)
             level = "core" if source == "title" else _classify_requirement(context)
             key = _normalise(name)
-            item = {"name": name, "source": source, "level": level, "context": context[:240]}
+            item = {
+                "name": name, "source": source, "level": level,
+                "context": context[:240], "position": position,
+            }
             previous = requirements.get(key)
             if previous is None or priority[level] > priority[previous["level"]]:
                 requirements[key] = item
-    return list(requirements.values())
+
+    ordered = sorted(requirements.values(), key=lambda item: item["position"])
+    for item in ordered:
+        item.pop("position", None)
+    return ordered
 
 
 def score_profile_match(job: Mapping[str, Any], profile: Mapping[str, Any]) -> Dict[str, Any]:
-    candidate_skills = extract_profile_skills(profile)
-    candidate_keys = {_normalise(skill) for skill in candidate_skills}
+    """Return legacy profile overlap plus separate evidence-weighted job requirements.
+
+    The legacy score is kept for CV email ranking; requirement_score represents
+    weighted job requirement coverage. Neither metric is a hiring probability.
+    """
+    skills = extract_profile_skills(profile)
+    title = _normalise(job.get("title", ""))
+    summary = _normalise(job.get("summary", ""))
+    legacy_weight = 0
+    matched_profile: List[str] = []
+    missing_profile: List[str] = []
+    legacy_details = []
+
+    for skill in skills:
+        phrase = _normalise(skill)
+        in_title = _contains_phrase(title, phrase)
+        in_summary = _contains_phrase(summary, phrase)
+        if in_title:
+            legacy_weight += 3
+            matched_profile.append(skill)
+            legacy_details.append({"skill": skill, "where": "Başlık"})
+        elif in_summary:
+            legacy_weight += 2
+            matched_profile.append(skill)
+            legacy_details.append({"skill": skill, "where": "Açıklama"})
+        else:
+            missing_profile.append(skill)
+
+    legacy_score = round((legacy_weight / (3 * len(skills))) * 100) if skills else 0
     requirements = _job_requirements(job)
-
-    if not requirements:
-        title = _normalise(job.get("title", ""))
-        summary = _normalise(job.get("summary", ""))
-        matched = [
-            skill for skill in candidate_skills
-            if _contains_phrase(title, _normalise(skill)) or _contains_phrase(summary, _normalise(skill))
-        ]
-        return {
-            "score": None if candidate_skills else 0, "skills_count": 0,
-            "matched_skills": matched, "missing_skills": [],
-            "required_skills": [], "matched_required_skills": [], "missing_required_skills": [],
-            "preferred_skills": [], "matched_preferred_skills": [], "missing_preferred_skills": [],
-            "required_coverage": None, "confidence": "low",
-            "method": "insufficient_job_evidence", "details": [],
-        }
-
-    matched, missing = [], []
+    candidate_keys = {_normalise(skill) for skill in skills}
+    matched_requirements, missing_requirements = [], []
     matched_required, missing_required = [], []
     matched_preferred, missing_preferred = [], []
     details = []
@@ -149,7 +161,7 @@ def score_profile_match(job: Mapping[str, Any], profile: Mapping[str, Any]) -> D
         weight = 3.0 if level in {"core", "required"} else 1.0 if level == "preferred" else 1.5
         is_match = _normalise(requirement["name"]) in candidate_keys
         total_weight += weight
-        (matched if is_match else missing).append(requirement["name"])
+        (matched_requirements if is_match else missing_requirements).append(requirement["name"])
         if is_match:
             matched_weight += weight
         if level in {"core", "required"}:
@@ -165,16 +177,25 @@ def score_profile_match(job: Mapping[str, Any], profile: Mapping[str, Any]) -> D
             "context": requirement["context"], "matched": is_match,
         })
 
+    requirement_score = round((matched_weight / total_weight) * 100) if total_weight else None
     explicit = any(item["level"] in {"required", "preferred"} for item in requirements)
     return {
-        "score": round(matched_weight / total_weight * 100) if total_weight else 0,
-        "skills_count": len(requirements),
-        "matched_skills": matched, "missing_skills": missing,
+        "score": legacy_score,
+        "skills_count": len(skills),
+        "matched_skills": matched_profile,
+        "missing_skills": missing_profile,
+        "details": legacy_details,
+        "requirements": [item["name"] for item in requirements],
+        "matched_requirement_skills": matched_requirements,
+        "missing_requirement_skills": missing_requirements,
+        "requirement_score": requirement_score,
         "required_skills": [item["name"] for item in requirements if item["level"] in {"core", "required"}],
-        "matched_required_skills": matched_required, "missing_required_skills": missing_required,
+        "matched_required_skills": matched_required,
+        "missing_required_skills": missing_required,
         "preferred_skills": [item["name"] for item in requirements if item["level"] == "preferred"],
-        "matched_preferred_skills": matched_preferred, "missing_preferred_skills": missing_preferred,
-        "required_coverage": round(matched_required_weight / required_weight * 100) if required_weight else None,
-        "confidence": "high" if explicit else "medium",
-        "method": "job_requirements", "details": details,
+        "matched_preferred_skills": matched_preferred,
+        "missing_preferred_skills": missing_preferred,
+        "required_coverage": round((matched_required_weight / required_weight) * 100) if required_weight else None,
+        "confidence": "high" if explicit else "medium" if requirements else "low",
+        "method": "job_requirements" if requirements else "profile_overlap",
     }
