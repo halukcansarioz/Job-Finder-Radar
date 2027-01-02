@@ -97,7 +97,7 @@ test('loadLatestRuns degrades gracefully when one GitHub endpoint is unavailable
 test('workflow IDs point to the public repository automation workflows', () => {
   assert.equal(AutomationStatus.WORKFLOWS.scanner.id, 475234114);
   assert.equal(AutomationStatus.WORKFLOWS.tests.id, 475398136);
-  assert.match(AutomationStatus.WORKFLOWS.scanner.endpoint, /halukcansarioz\\/Job-Finder-Radar/);
+  assert.ok(AutomationStatus.WORKFLOWS.scanner.endpoint.includes("halukcansarioz/Job-Finder-Radar"));
 });
 
 test('init uses the ambient browser root for document and fetch defaults', async () => {
