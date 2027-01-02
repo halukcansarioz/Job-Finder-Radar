@@ -325,6 +325,12 @@ Bu özellik anahtar ifade tabanlı bir ön elemedir; işverenin güncel politika
 
 
 
+### Başvuru önerileri ve sonraki adım kuyruğu
+
+İlan kartları; başvuru geçmişini, takip tarihini, Türkiye'den çalışma kapsamı sinyallerini, vize/çalışma izni sınıflandırmasını ve son otomatik bağlantı kontrolünü birlikte değerlendirerek **önerilen sonraki adımı** gösterir. **Başvuru önerileri** hızlı filtresi; takip tarihi geciken/bugün gelen kayıtları, bağlantı sorunu olan ilanları, konum veya çalışma izni bilgisi doğrulanması gerekenleri ve başvuru takibi için tarih belirlenmesi gereken kayıtları önceliklendirir. Sıralama; aciliyet, takip tarihi ve eşleşme puanını kullanır.
+
+Bu liste otomatik başvuru yapmaz ve işe alınma olasılığı tahmini değildir. Kaynak URL'si bir ilan/kaynak bağlantısıdır; her kaynak bağlantısı işverenin resmi başvuru sayfası olarak doğrulanmış sayılmaz. Kapanmış veya erişilemeyen bağlantılar, ilan kesin olarak kapandı anlamına gelmeyebilir. Vize, çalışma izni ve Türkiye'den çalışma koşulları yalnızca ön eleme sinyalleridir; başvuru öncesinde işverenin güncel ilan koşullarını doğrulayın.
+
 ### İlan açıklamalarının kapsamı
 
 Remotive, Jobicy ve Remote OK kaynaklarından gelen ilanlarda mümkün olduğunda tam açıklamanın temizlenmiş ilk 5.000 karakteri saklanır (özet alanı en fazla 6.000 karakter). Jobicy kaynağında tam açıklama varsa kısa alıntı yerine tam açıklama tercih edilir. Böylece vize sponsorluğu, çalışma izni ve ülke koşulları gibi ilanın ilerleyen kısımlarında yer alan ifadelerin kaybolma olasılığı azaltılır. Kaynağın kendisi açıklamayı eksik veriyorsa uygulama eksik metni tamamladığını iddia etmez.
