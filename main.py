@@ -15,6 +15,7 @@ from src.scrapers.defense import DefenseCompanyScraper
 from src.scrapers.portals import PlatformWatchlistGenerator
 from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
 from src.storage import JobStorage
+from src.scan_metrics import format_source_counts
 
 
 def cmd_scan(notify: bool = False) -> None:
@@ -62,6 +63,11 @@ def cmd_scan(notify: bool = False) -> None:
     all_errors = []
     for scraper in scrapers:
         found, errs = scraper.fetch()
+        scraper_name = getattr(scraper, "name", scraper.__class__.__name__)
+        print(
+            f"Kaynak taraması | {scraper_name}: {len(found)} ilan | "
+            f"{format_source_counts(found)}"
+        )
         all_jobs.extend(found)
         all_errors.extend(errs)
 
