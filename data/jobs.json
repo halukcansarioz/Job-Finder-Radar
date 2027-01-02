@@ -1,10 +1,34 @@
 {
-  "generated_at": "2027-01-02T10:13:02.509800+00:00",
+  "generated_at": "2027-01-02T10:17:12.460898+00:00",
   "stats": {
-    "total": 41,
+    "total": 66,
     "career_portals": 10
   },
   "jobs": [
+    {
+      "job_id": "1b4d1d9244c1a325",
+      "title": "Cybersecurity AI Product Engineer, Software Enterprise Products",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-cybersecurity-ai-product-engineer-software-enterprise-products-nvidia-1139622",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-31 | devops | NVIDIAâs Enterprise Products Group (EPG) is looking for a Cybersecurity AI Product Software Engineer to turn advances in AI into valuable new cybersecurity products, research, and field initiatives. You will combine hands-on software engineering, deep cybersecurity expertise, and product judgment to identify important security problems, build new approaches, kickstart new efforts, and discover which ideas deserve further investment. You will help create an innovation hub for AI-powered cybersecurity, incubating ideas jointly with partners in industry, academia, government, and open-source communities. Working closely with NVIDIAâs applied research, engineering, field operations, and developer relations teams, you will connect emerging capabilities to real security needs. This role spans discovery, experimentation, product definition, and early delivery, turning promising concepts int",
+      "score": 100,
+      "discovered_at": "2027-01-02T10:17:10.739093+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-cybersecurity-ai-product-engineer-software-enterprise-products-nvidia-1139622",
+          "first_seen_at": "2027-01-02T10:17:10.739093+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.739093+00:00"
+        }
+      ]
+    },
     {
       "job_id": "89b345fb4e9f7405",
       "title": "Staff Software Engineer, AI – Post-Training, Inference & Full-Stack (Model Efficiency, XTM One)",
@@ -26,6 +50,54 @@
           "url": "https://jobicy.com/jobs/173807-staff-software-engineer-ai-post-training-inference-full-stack-model-efficiency-xtm-one",
           "first_seen_at": "2027-01-02T09:39:34.383864+00:00",
           "last_seen_at": "2027-01-02T09:39:34.383864+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "260630f19020387e",
+      "title": "Cloud Services Software Engineer",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-cloud-services-software-engineer-nvidia-1139558",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-28 | devops | Joining NVIDIA's DGX Cloud Team means contributing to the infrastructure that powers our innovative AI research. This team focuses on optimizing efficiency and resiliency of ML workloads, as well as developing scalable AI infrastructure tools and services. Our objective is to deliver a stable, scalable environment for AI researchers, providing them with the vital resources and scale to champion innovation. We are seeking a distributed software engineer to join our team! As a Senior engineer, you'll be instrumental in developing and optimizing AI infrastructure services to bring peak AI performance and high resiliency for DGX Cloud. Your expertise in cloud services software architecture that drives the full resilience stack that will deliver an AI platform that redefines what is possible. This is an exceptional opportunity to push the boundaries of technology and shape the future of AI an",
+      "score": 81,
+      "discovered_at": "2027-01-02T10:17:10.778670+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-cloud-services-software-engineer-nvidia-1139558",
+          "first_seen_at": "2027-01-02T10:17:10.778670+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.778670+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "85dd717c4bb7a580",
+      "title": "DevOps Engineer (US Remote)",
+      "company": "Motorola Solutions",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-devops-engineer-us-remote-motorola-solutions-1139601",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-30 | devops | Company Overview At Motorola Solutions, we believe that everything starts with our people. Weâre a global close-knit community, united by the relentless pursuit to help keep people safer everywhere. We build and connect technologies to help protect people, property and places. Our solutions foster the collaboration thatâs critical for safer communities, safer schools, safer hospitals, safer businesses, and ultimately, safer nations. Connect with a career that matters, and help us build a safer future. Department Overview The IT Product Enablement team serves as the engineering force multiplier for our global R&D organization, empowering over 8,000 multidisciplinary software and hardware engineers to innovate rapidly and ship with confidence. We eliminate friction from the developer experience by modernizing toolchains, streamlining agile workflows, and engineering scalable platform s",
+      "score": 81,
+      "discovered_at": "2027-01-02T10:17:10.753452+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-devops-engineer-us-remote-motorola-solutions-1139601",
+          "first_seen_at": "2027-01-02T10:17:10.753452+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.753452+00:00"
         }
       ]
     },
@@ -126,6 +198,126 @@
       ]
     },
     {
+      "job_id": "0a75cea25b22a2a9",
+      "title": "Professional Services Technical Operations Engineer- Agentic AI (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-professional-services-technical-operations-engineer-agentic-ai-remote-crowdstrike-1139534",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-26 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 73,
+      "discovered_at": "2027-01-02T10:17:10.790909+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-professional-services-technical-operations-engineer-agentic-ai-remote-crowdstrike-1139534",
+          "first_seen_at": "2027-01-02T10:17:10.790909+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.790909+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "bfe079a68d2205cd",
+      "title": "System Software Engineer",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-system-software-engineer-nvidia-1139573",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-29 | programming | NVIDIA has been transforming computer graphics, PC gaming, and accelerated computing for more than 25 years. Itâs a unique legacy of innovation thatâs fueled by great technologyâand amazing people. Today, weâre tapping into the unlimited potential of AI to define the next era of computing. An era in which our GPU acts as the brains of computers, robots, and self-driving cars that can understand the world. Doing whatâs never been done before takes vision, innovation, and the worldâs best talent. As an NVIDIAN, youâll be immersed in an inclusive, supportive environment where everyone is inspired to do their best work. Come join the team and see how you can make a lasting impact on the world. We are looking for a System Software Engineer to join our Linux kernel team and improve the performance, reliability, and scalability of GPU-accelerated computing. You will help develop k",
+      "score": 73,
+      "discovered_at": "2027-01-02T10:17:10.771097+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-system-software-engineer-nvidia-1139573",
+          "first_seen_at": "2027-01-02T10:17:10.771097+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.771097+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "d343464f0eb195ce",
+      "title": "Senior Software Engineer - Distributed Systems Engineer, EDA Infrastructure",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-software-engineer-distributed-systems-engineer-eda-infrastructure-nvidia-1139576",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-29 | devops | Sr Software Engineer - Distributed Systems Engineer, EDA Infrastructure NVIDIA is hiring engineers to build and scale the infrastructure that supports our Electronic Design Automation (EDA) workloads. We are looking for engineers with strong programming skills, a deep understanding of distributed systems, experience operating large-scale production infrastructure, and excellent communication and planning abilities. You will help design reliable automation and platform services that manage large fleets of GPU-based and CPU-based compute systems used by engineering teams across NVIDIA. The ideal candidate is comfortable working across software, operating systems, cluster schedulers, networking, storage, and physical hardware. You should enjoy solving complex operational problems, eliminating repetitive work through automation, and building systems that remain reliable as infrastructure gro",
+      "score": 73,
+      "discovered_at": "2027-01-02T10:17:10.768761+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-senior-software-engineer-distributed-systems-engineer-eda-infrastructure-nvidia-1139576",
+          "first_seen_at": "2027-01-02T10:17:10.768761+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.768761+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "9eec34cfffb90fe3",
+      "title": "Sr. Principal Engineer, Frontier Agentic AI (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-sr-principal-engineer-frontier-agentic-ai-remote-crowdstrike-1139602",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-30 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 73,
+      "discovered_at": "2027-01-02T10:17:10.752126+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-sr-principal-engineer-frontier-agentic-ai-remote-crowdstrike-1139602",
+          "first_seen_at": "2027-01-02T10:17:10.752126+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.752126+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "55d6bec251b9058e",
+      "title": "Senior Perception Software Engineer",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-perception-software-engineer-nvidia-1139621",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-31 | programming | NVIDIA has been transforming computer graphics, PC gaming, and accelerated computing for more than 25 years. Itâs a unique legacy of innovation thatâs fueled by great technologyâand amazing people. Today, weâre tapping into the unlimited potential of AI to define the next era of computing. An era in which our GPU acts as the brains of computers, robots, and self-driving cars that can understand the world. Doing whatâs never been done before takes vision, innovation, and the worldâs best talent. As an NVIDIAN, youâll be immersed in a diverse, supportive environment where everyone is inspired to do their best work. Come join the team and see how you can make a lasting impact on the world. Intelligent machines powered by Artificial Intelligence computers that can learn, reason and interact with people are no longer science fiction. GPU Deep Learning has provided the foundation",
+      "score": 73,
+      "discovered_at": "2027-01-02T10:17:10.739851+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:11+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-senior-perception-software-engineer-nvidia-1139621",
+          "first_seen_at": "2027-01-02T10:17:10.739851+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.739851+00:00"
+        }
+      ]
+    },
+    {
       "job_id": "b05bc51c6236a93b",
       "title": "Software Engineer - Mobile iOS (Remote Eligible in Bulgaria)",
       "company": "Smartsheet",
@@ -174,6 +366,30 @@
       ]
     },
     {
+      "job_id": "31c6826e85c9b5a2",
+      "title": "AI/ML Engineer",
+      "company": "Solvative",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-ai-ml-engineer-solvative-1139508",
+      "location": "Asia",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-24 | programming | AI/ML Engineer Company: Solvative Experience: 2â3 Years Employment Type: Full-Time Location: India-Remote About Solvative Solvative is looking for a hands-on AI/ML Engineer with 2â3 years of experience in developing and implementing production-grade AI/ML solutions. The ideal candidate should have strong fundamentals in Machine Learning, predictive analytics, and classification algorithms, along with practical experience building reliable, scalable AI systems. We are specifically looking for candidates who have implemented real-world AI solutions in production environments, beyond basic LLM API integrations or API wrapper development. Key Responsibilities Design, develop, train, and deploy machine learning models for real-world business problems. Implement predictive analytics and classification algorithms. Build production-ready AI applications using modern AI architectures. Develop",
+      "score": 65,
+      "discovered_at": "2027-01-02T10:17:10.812063+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-ai-ml-engineer-solvative-1139508",
+          "first_seen_at": "2027-01-02T10:17:10.812063+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.812063+00:00"
+        }
+      ]
+    },
+    {
       "job_id": "3a7cd85cae6d6d35",
       "title": "Senior Software Engineer, Windows/Enterprise",
       "company": "Mozilla",
@@ -218,6 +434,54 @@
           "url": "https://jobicy.com/jobs/174082-staff-software-engineer-windows-enterprise-2",
           "first_seen_at": "2027-01-02T09:39:34.383266+00:00",
           "last_seen_at": "2027-01-02T09:39:34.383266+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "95f1330639b9ad22",
+      "title": "Customer Reliability Engineer",
+      "company": "Vultr",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-customer-reliability-engineer-vultr-1139500",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-24 | programming | Who We Are Vultr is on a mission to make high-performance cloud infrastructure easy to use, affordable, and locally accessible for enterprises and AI innovators around the world. With 33 global cloud data center locations, Vultr is trusted by hundreds of thousands of active customers across 185 countries for its flexible, scalable, global Cloud Compute, Cloud GPU, Bare Metal, and Cloud Storage solutions. In December 2024 Vultr announced an equity financing at a $3.5 billion valuation. Founded by David Aninowsky and self-funded for over a decade, Vultr has grown to become the worldâs largest privately-held cloud infrastructure company. Vultr Cares 100% company-paid insurance premiums for employee medical, dental and vision plans. 401(k) plan that matches 100% up to 4%, with immediate vesting Professional Development Reimbursement of $2,500 each year 11 Holidays + Paid Time Off Accrual +",
+      "score": 61,
+      "discovered_at": "2027-01-02T10:17:10.818543+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-customer-reliability-engineer-vultr-1139500",
+          "first_seen_at": "2027-01-02T10:17:10.818543+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.818543+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "4e4e359154b14f34",
+      "title": "CUDA Python Technical Product Manager",
+      "company": "NVIDIA",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-cuda-python-technical-product-manager-nvidia-1139507",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-24 | product | Are you passionate as we are about distributing software and build system in production environments? CUDA Distribution makes NVIDIAâs CUDA Toolkit, libraries, and developer tools available across operating systems, CPU architectures, and package ecosystems! The work we focus on spans release strategy, packaging standards, and partner enablement, with a focus on making CUDA easier to install, validate, and adopt! As a Technical Product Manager for CUDA Distribution, you will work closely with internal engineering teams, the open-source community, and external developers to define and prioritize features, ensure compatibility with the CUDA ecosystem, and streamline GPU programming for millions of developers worldwide. What youâll be doing: Drive the CUDA distribution roadmap across Nix and NixOS, Python wheels and Conda, native platform installers, and emerging package channels. Trans",
+      "score": 61,
+      "discovered_at": "2027-01-02T10:17:10.812812+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-cuda-python-technical-product-manager-nvidia-1139507",
+          "first_seen_at": "2027-01-02T10:17:10.812812+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.812812+00:00"
         }
       ]
     },
@@ -290,6 +554,30 @@
           "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
           "first_seen_at": "2027-01-02T09:39:34.379806+00:00",
           "last_seen_at": "2027-01-02T09:39:34.379806+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "70274c52c4db09bf",
+      "title": "Staff DevOps Eng",
+      "company": "Ad Hoc",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-staff-devops-eng-ad-hoc-1139577",
+      "location": "Mc Lean",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-29 | design, ansible, sys admin, infosec, technical, customer support, dev, travel, devops, education, cloud, exec, ops, medical, recruiter, engineer, digital nomad | Ad Hoc is a technology company that empowers organizations to deliver scalable, impactful digital services. Using modern, agile methods, our team creates products that meet peopleâs needs and transform their experience of government. Work on things that matter Our collaborations have shaped some of the defining moments in public-sector service delivery. Weâve helped build products that connect Veterans to tailored services, help millions access affordable health care, and support important programs like Head Start. As we work with agencies to deliver critical services, weâre also changing how the government approaches technology. Built for a remote life Our culture, communications, and tools are built for remote work, enabling us to bring together top talent nationwide. At Ad Hoc, remote life empowers our teams to design work environments that fit their lives and that foster flexib",
+      "score": 53,
+      "discovered_at": "2027-01-02T10:17:10.766937+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-staff-devops-eng-ad-hoc-1139577",
+          "first_seen_at": "2027-01-02T10:17:10.766937+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.766937+00:00"
         }
       ]
     },
@@ -438,6 +726,30 @@
       ]
     },
     {
+      "job_id": "e99c9783ce21b869",
+      "title": "Engineering Manager, Trigger and Catalogue",
+      "company": "GitLab",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-engineering-manager-trigger-and-catalogue-gitlab-1139521",
+      "location": "UK Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-25 | programming | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our valuesÂ and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to so",
+      "score": 49,
+      "discovered_at": "2027-01-02T10:17:10.801835+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-engineering-manager-trigger-and-catalogue-gitlab-1139521",
+          "first_seen_at": "2027-01-02T10:17:10.801835+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.801835+00:00"
+        }
+      ]
+    },
+    {
       "job_id": "32762625d57b2fa8",
       "title": "Professional Services Technical Architect, EMEA",
       "company": "GitLab",
@@ -458,6 +770,246 @@
           "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
           "first_seen_at": "2027-01-02T09:39:34.381091+00:00",
           "last_seen_at": "2027-01-02T09:39:34.381091+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "1f88442be5f2317c",
+      "title": "Sr. Intel Public Relations Specialist (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-sr-intel-public-relations-specialist-remote-crowdstrike-1139502",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-24 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.816581+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-sr-intel-public-relations-specialist-remote-crowdstrike-1139502",
+          "first_seen_at": "2027-01-02T10:17:10.816581+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.816581+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "05932517edfe64b3",
+      "title": "Security Advisor II, Falcon Complete (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-security-advisor-ii-falcon-complete-remote-crowdstrike-1139504",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-24 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.815259+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-security-advisor-ii-falcon-complete-remote-crowdstrike-1139504",
+          "first_seen_at": "2027-01-02T10:17:10.815259+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.815259+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "12a4a558c0bff172",
+      "title": "Subcontractor Manager - Incident Response Services (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-subcontractor-manager-incident-response-services-remote-crowdstrike-1139525",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-25 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.798843+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-subcontractor-manager-incident-response-services-remote-crowdstrike-1139525",
+          "first_seen_at": "2027-01-02T10:17:10.798843+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.798843+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "4e90e31cfca6db04",
+      "title": "Platform Professional Services Architect (Remote, MEX)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-platform-professional-services-architect-remote-mex-crowdstrike-1139527",
+      "location": "North America",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-25 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.797817+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-platform-professional-services-architect-remote-mex-crowdstrike-1139527",
+          "first_seen_at": "2027-01-02T10:17:10.797817+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.797817+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "1dab291a88460072",
+      "title": "Professional Services Associate Project Manager (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-professional-services-associate-project-manager-remote-crowdstrike-1139535",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-26 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.789987+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-professional-services-associate-project-manager-remote-crowdstrike-1139535",
+          "first_seen_at": "2027-01-02T10:17:10.789987+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.789987+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "ad7e0ccc04e9faa7",
+      "title": "Director, Federal PPS & Partner Delivery (Remote)",
+      "company": "CrowdStrike",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-director-federal-pps-partner-delivery-remote-crowdstrike-1139536",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-26 | devops | As a global leader in cybersecurity, CrowdStrike protects the people, processes and technologies that drive modern organizations. Since 2011, our mission hasnât changed â weâre here to stop breaches, and weâve redefined modern security with the worldâs most advanced AI-native platform. We work on large scale distributed systems, processing almost 3 trillion events per day and this traffic is growing daily. Our customers span all industries, and they count on CrowdStrike to keep their businesses running, their communities safe and their lives moving forward. We're proud to work for a mission-driven company leveraging AI to transform the way we work. CrowdStrikers drive their careers through flexibility and autonomy while also being expected to contribute to a culture of responsible AI adoption, experimentation, and innovation. We use an AI-first mindset as a force multiplier to ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.789013+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-director-federal-pps-partner-delivery-remote-crowdstrike-1139536",
+          "first_seen_at": "2027-01-02T10:17:10.789013+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.789013+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "247bad4dee56a722",
+      "title": "Principal Enterprise Strategist - Services Engagement",
+      "company": "CDW",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-principal-enterprise-strategist-services-engagement-cdw-1139579",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-29 | devops | As a Principal Enterprise Strategist, you serve as the foremost authority in Pre-Sales - Services Engagement, defining strategic vision and advising senior leadership. This role engages executive clients to deliver high-impact solutions, while driving innovation and thought leadership across CDWâs technology portfolio. What you will do â¢ Act as a segment-wide evangelist for transformational technologies (cloud-native platforms, automation, AI/ML). â¢ Publish white papers, build reusable IP (frameworks, templates), and deliver external presentations. â¢ Provide non-billable advisory oversight during delivery of multi-practice solutions to ensure architectural integrity and alignment with intended outcomes. â¢ Conduct executive-level workshops and multi-practice technology visioning sessions. â¢ Provide strategic advisory consulting to clients, translating business objectives into ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.764590+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-principal-enterprise-strategist-services-engagement-cdw-1139579",
+          "first_seen_at": "2027-01-02T10:17:10.764590+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.764590+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "f1dcdb3d2b6460ce",
+      "title": "Sales Engineering Director - Emerging Markets",
+      "company": "Zscaler",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-sales-engineering-director-emerging-markets-zscaler-1139589",
+      "location": "EMEA",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-30 | programming | Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and data loss by securely connecting users, devices, and applications in any location. Distributed across 200+ public data centers globally and thousands of private sites at the edge, the SASE-based Zero Trust Exchange is the worldâs largest in-line cloud security platform. We believe the future of work is Human + AI and are building an AI-native enterprise where human potential is amplified by machine intelligence to solve the worldâs hardest security challenges. Driven by deep customer obsession, we are committed to the mission, outcome, and to each other. We bring these commitments to life through three core behaviors: ownership and collaboration, trust through outcomes a",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.758758+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-sales-engineering-director-emerging-markets-zscaler-1139589",
+          "first_seen_at": "2027-01-02T10:17:10.758758+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.758758+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "0447ec5cb7e3de24",
+      "title": "Senior COBOL Programmer, zOS Mainframe",
+      "company": "Unisys",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-cobol-programmer-zos-mainframe-unisys-1139594",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-30 | programming | What success looks like in this role: Senior COBOL developer supporting legacy manufacturing applications (AMAPS and MSS, including MSS Aftermarket) on IBM z/OS. The role is the most experienced technical voice on the Unisys team: it absorbs knowledge from long-tenured subject matter experts, captures it in code-level documentation, and supports and maintains the applications. Responsibilities Lead knowledge transfer for assigned application areas: work with SMEs, and capture program, batch-chain, data-flow and interface knowledge into runbooks and system documentation. Maintain AMAPS and MSS COBOL programs, including defect correction, root-cause analysis of abends and data issues, and small enhancements under change control. Support and troubleshoot batch job streams (JCL and scheduler dependencies), and coordinate with mainframe, DB2 and security teams. Design and build application ch",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.755859+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-senior-cobol-programmer-zos-mainframe-unisys-1139594",
+          "first_seen_at": "2027-01-02T10:17:10.755859+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.755859+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "10ba2206f7b3b86f",
+      "title": "Enterprise Account Director, Department of Defense",
+      "company": "Yubico Inc.",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-director-department-of-defense-yubico-inc-1139611",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-31 | devops | Meet Yubico Yubico is a global leader in identity security and creator of the YubiKey, the original hardware-backed passkey. We are publicly traded on Nasdaq Stockholm; our global footprint includes headquarters in Stockholm, Sweden, Silicon Valley, California; and Singapore. Why Join Our Mission? At Yubico, we are guided by a shared belief that your work matters. We operate under a cultural philosophy of Speed with Integrity , pushing the boundaries of technology to secure the AI frontierâprotecting both human and agentic AI interactionsâand leading the transition to post-quantum cryptography. In everything we do, we live by our core values: Battle Friction: We constantly look for new ways to simplify our products, our work, and the user experience. Inspire Higher: We think big, champion the open internet, and strive to do the right thing even when it is difficult. One Team: We are ",
+      "score": 41,
+      "discovered_at": "2027-01-02T10:17:10.745896+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T10:17:12+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-director-department-of-defense-yubico-inc-1139611",
+          "first_seen_at": "2027-01-02T10:17:10.745896+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.745896+00:00"
         }
       ]
     },
@@ -506,6 +1058,54 @@
           "url": "https://jobicy.com/jobs/174522-development-lead-2",
           "first_seen_at": "2027-01-02T09:39:34.379590+00:00",
           "last_seen_at": "2027-01-02T09:39:34.379590+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "22c8cabbd9229609",
+      "title": "Senior Director of Engineering, Security Solutions (AI-First)",
+      "company": "PDI Technologies",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-director-of-engineering-security-solutions-ai-first-pdi-technologies-1139541",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-28 | programming | At PDI Technologies, we empower some of the world's leading convenience retail and petroleum brands with cutting-edge technology solutions that drive growth and operational efficiency. By âConnecting Convenienceâ across the globe, we empower businesses to increase productivity, make more informed decisions, and engage faster with customers through loyalty programs, shopper insights, and unmatched real-time market intelligence via mobile applications, such as GasBuddy.Â Weâre a global team committed to excellence, collaboration, and driving real impact. Explore our opportunities and become part of a company that values diversity, integrity, and growth. We are looking for an AI-First Senior Director of Engineering to lead the engineering organization for our Security Solutions segment. You will set the segment's engineering strategy and roadmap, lead a multi-level organization of dir",
+      "score": 35,
+      "discovered_at": "2027-01-02T10:17:10.783515+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-senior-director-of-engineering-security-solutions-ai-first-pdi-technologies-1139541",
+          "first_seen_at": "2027-01-02T10:17:10.783515+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.783515+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "2499034e09c5f408",
+      "title": "Applied AI Solution Architect (Remote Opportunity)",
+      "company": "VetsEZ",
+      "source": "Remote OK",
+      "url": "https://remoteOK.com/remote-jobs/remote-applied-ai-solution-architect-remote-opportunity-vetsez-1139624",
+      "location": "US Only",
+      "category": "remote",
+      "listing_type": "job",
+      "summary": "Yayın: 2026-12-31 | programming | We are currently looking for an Applied AI Solution Architect for a 100% remote position supporting a large federal government healthcare modernization project. This role designs, develops, and operationalizes AI-powered solutions across the Department of Veterans Affairs (VA) CCDSO portfolio. The architect will leverage large language models (LLMs), retrieval-augmented generation (RAG), agentic AI, multimodal AI, and cloud-native technologies to address complex healthcare, claims processing, and operational challenges. This position combines hands-on AI engineering, enterprise solution architecture, and technical leadership across the entire AI solution lifecycle, from experimentation and rapid prototyping to production deployment, evaluation, and continuous improvement. The ideal candidate brings deep experience translating emerging AI technologies into secure, scalable, production-rea",
+      "score": 35,
+      "discovered_at": "2027-01-02T10:17:10.738174+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remote OK",
+          "url": "https://remoteOK.com/remote-jobs/remote-applied-ai-solution-architect-remote-opportunity-vetsez-1139624",
+          "first_seen_at": "2027-01-02T10:17:10.738174+00:00",
+          "last_seen_at": "2027-01-02T10:17:10.738174+00:00"
         }
       ]
     },
