@@ -44,30 +44,36 @@ sources:
   defense_companies:
     - name: "ASELSAN"
       category: "savunma"
+      category: "savunma"
       url: "https://www.aselsan.com/tr/kariyer"
       enabled: true
       parser: "generic"
     - name: "ASELSANNet"
+      category: "savunma"
       category: "savunma"
       url: "https://kariyerportal.aselsannet.com.tr/"
       enabled: true
       parser: "generic"
     - name: "HAVELSAN"
       category: "savunma"
+      category: "savunma"
       url: "https://www.havelsan.com/tr/alim-sureci"
       enabled: true
       parser: "generic"
     - name: "ROKETSAN"
+      category: "savunma"
       category: "savunma"
       url: "https://kariyer.roketsan.com.tr/jobs"
       enabled: true
       parser: "generic"
     - name: "Baykar"
       category: "savunma"
+      category: "savunma"
       url: "https://kariyer.baykartech.com/tr/open-positions/"
       enabled: true
       parser: "baykar"
     - name: "Savunma Kariyer (HAVELSAN)"
+      category: "savunma"
       category: "savunma"
       url: "https://savunmakariyer.com/firmalar/havelsan"
       enabled: true
@@ -75,30 +81,36 @@ sources:
 
     - name: "TUSAŞ"
       category: "savunma"
+      category: "savunma"
       url: "https://kariyer.tusas.com/acik-pozisyonlarimiz"
       enabled: true
       parser: "generic"
     - name: "FNSS"
+      category: "savunma"
       category: "savunma"
       url: "https://www.fnss.com.tr/tr/kariyer/basvuru-surecimiz"
       enabled: true
       parser: "generic"
     - name: "Ford Otosan"
       category: "genel"
+      category: "genel"
       url: "https://www.kariyer.net/firma-profil/ford-otosan-1003-33"
       enabled: true
       parser: "generic"
     - name: "Togg"
+      category: "genel"
       category: "genel"
       url: "https://www.kariyer.net/firma-profil/togg-201193-230593"
       enabled: true
       parser: "generic"
     - name: "Trendyol"
       category: "genel"
+      category: "genel"
       url: "https://careers.trendyol.com/join-us"
       enabled: true
       parser: "generic"
     - name: "Hepsiburada"
+      category: "genel"
       category: "genel"
       url: "https://www.kariyer.net/firma-profil/hepsiburada-65911-40619"
       enabled: true
