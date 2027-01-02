@@ -183,6 +183,15 @@
       throw new Error((index + 1) + ". ilanın kayıt türü desteklenmiyor.");
     }
 
+    const publishedAt = cleanString(
+      value.publishedAt ?? value.published_at,
+      "Yayın tarihi",
+      50
+    );
+    if (publishedAt && !Number.isFinite(Date.parse(publishedAt))) {
+      throw new Error((index + 1) + ". ilanın yayın tarihi geçerli değil.");
+    }
+
     const job = {
       id,
       title,
@@ -193,6 +202,7 @@
       location: cleanString(value.location, "Konum", 160),
       url,
       date: cleanDate(value.date, "İlan tarihi"),
+      publishedAt,
       summary: cleanString(value.summary, "İlan açıklaması", 8000),
       status,
       notes: cleanString(value.notes, "İlan notu", 5000),
