@@ -7,8 +7,10 @@ application's own interactions and does not depend on CDN availability.
 
 from __future__ import annotations
 
+import json
 import os
 import re
+from datetime import datetime, timezone
 
 import pytest
 
@@ -205,3 +207,75 @@ def test_kanban_status_change_is_persisted(page):
         f'#kanbanBoard select.status-select[data-status-id="{job_id}"]'
     )
     expect(restored_status).to_have_value(target_status)
+
+
+def test_scanned_publication_date_and_freshness_badge_are_visible(page):
+    published_at = datetime.now(timezone.utc).isoformat()
+    feed = {
+        "generated_at": published_at,
+        "stats": {"total": 2, "career_portals": 0},
+        "jobs": [
+            {
+                "job_id": "e2e-publication-current",
+                "title": "E2E Publication Freshness Python Engineer",
+                "company": "E2E Publication Company",
+                "source": "Remotive",
+                "url": "https://example.com/jobs/e2e-publication-current",
+                "location": "Worldwide",
+                "category": "remote",
+                "listing_type": "job",
+                "summary": "Python backend engineer.",
+                "score": 80,
+                "discovered_at": published_at,
+                "published_at": published_at,
+                "last_seen_at": published_at,
+                "availability": "unknown",
+                "source_links": []
+            },
+            {
+                "job_id": "e2e-publication-unknown",
+                "title": "E2E Publication Unknown Date QA Engineer",
+                "company": "E2E Undated Company",
+                "source": "Company careers",
+                "url": "https://example.com/jobs/e2e-publication-unknown",
+                "location": "Kocaeli",
+                "category": "genel",
+                "listing_type": "job",
+                "summary": "QA engineer with no source date.",
+                "score": 70,
+                "discovered_at": published_at,
+                "last_seen_at": published_at,
+                "availability": "unknown",
+                "source_links": []
+            }
+        ]
+    }
+
+    page.route(
+        "**/data/jobs.json",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json; charset=utf-8",
+            body=json.dumps(feed, ensure_ascii=False)
+        )
+    )
+    page.reload(wait_until="domcontentloaded")
+    expect(page.locator("#jobList")).to_contain_text("E2E Publication Freshness Python Engineer")
+
+    page.locator("#filterSearch").fill("E2E Publication Freshness Python Engineer")
+    current = page.locator("#jobList article")
+    expect(current).to_have_count(1)
+    expect(current.first.locator('[data-publication-freshness="new"]')).to_have_text("Yeni")
+    expected_date = page.evaluate(
+        "(value) => new Date(value).toLocaleDateString('tr-TR', "
+        "{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})",
+        published_at
+    )
+    expect(current.first).to_contain_text("Yayın: " + expected_date)
+    expect(current.first).to_contain_text("Eklendi:")
+
+    page.locator("#filterSearch").fill("E2E Publication Unknown Date QA Engineer")
+    undated = page.locator("#jobList article")
+    expect(undated).to_have_count(1)
+    expect(undated.first.locator("[data-publication-freshness]")).to_have_count(0)
+    expect(undated.first).not_to_contain_text("Yayın:")
