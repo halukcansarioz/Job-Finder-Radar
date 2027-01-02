@@ -10,6 +10,7 @@ from src.dashboard import run_dashboard
 from src.matcher import score_job
 from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.notifier import build_html_report, save_html_report, send_email_digest
+from src.scrapers.ats import GreenhouseApiScraper, LeverApiScraper
 from src.scrapers.defense import DefenseCompanyScraper
 from src.scrapers.portals import PlatformWatchlistGenerator
 from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
@@ -41,6 +42,14 @@ def cmd_scan(notify: bool = False) -> None:
             enabled=cfg["sources"]["remote_apis"].get("remoteok_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("remoteok_limit", 30),
             tags=cfg["sources"]["remote_apis"].get("remoteok_tags", ["programming", "devops"]),
+            live_scan=env["live_scan"],
+        ),
+        LeverApiScraper(
+            companies=cfg["sources"].get("ats_boards", {}).get("lever", []),
+            live_scan=env["live_scan"],
+        ),
+        GreenhouseApiScraper(
+            companies=cfg["sources"].get("ats_boards", {}).get("greenhouse", []),
             live_scan=env["live_scan"],
         ),
         PlatformWatchlistGenerator(
