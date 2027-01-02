@@ -264,5 +264,46 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertNotIn("â", jobs[0].summary)
         self.assertNotIn("Ã", jobs[0].summary)
 
+
+
+    def test_keeps_valid_unicode_in_remote_ok_descriptions(self):
+        payload = [
+            {
+                "position": "AI Engineer",
+                "company": "Example",
+                "url": "https://remoteok.com/remote-jobs/ai-engineer-unicode",
+                "description": "NVIDIA’s café team supports İstanbul — globally.",
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("NVIDIA’s café team", jobs[0].summary)
+        self.assertIn("İstanbul — globally", jobs[0].summary)
+
+    def test_repairs_four_byte_utf8_mojibake_sequences(self):
+        payload = [
+            {
+                "position": "AI Engineer",
+                "company": "Example",
+                "url": "https://remoteok.com/remote-jobs/ai-engineer-emoji",
+                "description": "AI platform " + "\u00f0\u009f\u009a\u0080",
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("AI platform 🚀", jobs[0].summary)
+
 if __name__ == "__main__":
     unittest.main()
