@@ -175,6 +175,7 @@ class JobStorage:
                         """
                         UPDATE jobs
                         SET score = ?,
+                            category = ?,
                             dedupe_key = ?,
                             availability = CASE
                                 WHEN availability IN ('closed', 'suspected_closed') THEN 'unknown'
@@ -194,7 +195,7 @@ class JobStorage:
                             END
                         WHERE job_id = ?
                         """,
-                        (job.score, dedupe_key, job.job_id),
+                        (job.score, job.category, dedupe_key, job.job_id),
                     )
                     self._record_source_link(
                         conn, job.job_id, job.source, job.url,
