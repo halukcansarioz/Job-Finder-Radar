@@ -2,6 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.models import JobPosting
@@ -15,15 +16,20 @@ DESCRIPTION = (
 )
 
 
-def posting(source, url, *, location="İstanbul", summary=DESCRIPTION, score=70):
+def posting(
+    source, url, *, title="Backend Developer", location="İstanbul", summary=DESCRIPTION,
+    score=70, published_at="", expires_at="",
+):
     return JobPosting(
-        title="Backend Developer",
+        title=title,
         company="Example Teknoloji A.Ş.",
         source=source,
         url=url,
         location=location,
         summary=summary,
         score=score,
+        published_at=published_at,
+        expires_at=expires_at,
     )
 
 
@@ -90,6 +96,7 @@ class TestCrossSourceDeduplication(unittest.TestCase):
             self.assertNotIn("notes", item)
             self.assertNotIn("notified", item)
             self.assertNotIn("dedupe_key", item)
+            self.assertIn("expires_at", item)
 
     def test_legacy_database_backfills_primary_source_link(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,6 +127,11 @@ class TestCrossSourceDeduplication(unittest.TestCase):
                 )
 
             storage = JobStorage(db_path)
+            with sqlite3.connect(db_path) as conn:
+                migrated_columns = {
+                    row[1] for row in conn.execute("PRAGMA table_info(jobs)").fetchall()
+                }
+            self.assertIn("expires_at", migrated_columns)
             job = storage.list_jobs()[0]
             self.assertEqual(len(job["source_links"]), 1)
             self.assertEqual(job["source_links"][0]["source"], "Legacy Source")
