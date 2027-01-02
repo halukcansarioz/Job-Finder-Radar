@@ -55,7 +55,21 @@ def score_job(job: JobPosting, search_cfg: Dict) -> int:
             matched_kw += 1
 
     locations: List[str] = [loc for loc in search_cfg.get("preferred_locations", [])]
-    if any(_contains_term(job.location, loc) or _contains_term(text_raw, loc) for loc in locations):
+    # Konum puanı yalnızca yapılandırılmış konum alanından kazanılmalı.
+    # Açıklamada/özet metninde bir şehrin geçmesi, ilanın o şehirde olduğu anlamına gelmez.
+    location_matches = any(_contains_term(job.location, loc) for loc in locations)
+
+    # Uzaktan çalışma tercihi, API'nin "Anywhere"/"Worldwide" gibi coğrafi
+    # uygunluk etiketleriyle "Remote"/"Uzaktan" tercihlerini de eşleştirir.
+    remote_preference_terms = ("remote", "uzaktan", "anywhere", "worldwide", "global")
+    prefers_remote = any(
+        _contains_term(preferred, term)
+        for preferred in locations
+        for term in remote_preference_terms
+    )
+    remote_matches = job.category == "remote" and prefers_remote
+
+    if location_matches or remote_matches:
         score += 15
 
     # Savunma sanayi ve öncelikli büyük şirketlere bonus
