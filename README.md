@@ -305,6 +305,20 @@ Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tama
 
 Radar filtresinden bu durumlar ayrı ayrı seçilebilir. Bu gösterge iş/oturum izni kararı değildir ve başvuru garantisi vermez. Özellikle çalışma izni, sponsorlu vize, ikamet ve işverenin ülke politikası her ilanın kendi başvuru sayfasında kontrol edilmelidir. Açıkça belirtilmeyen koşullar otomatik olarak uygun kabul edilmez.
 
+## Vize sponsorluğu ve çalışma izni sinyalleri
+
+İlan kartları, ilan başlığı/açıklaması içindeki açık ifadeleri tarayarak vize ve çalışma izni durumunu ayrı bir rozetle gösterir:
+
+- **Vize sponsorluğu belirtilmiş:** İşverenin vize/çalışma izni sponsorluğu veya desteği sunduğunu belirten açık ifade bulunur.
+- **Vize sponsorluğu sunulmuyor:** İşverenin sponsor olmadığını belirten açık ifade bulunur.
+- **Mevcut çalışma izni şartı:** Adayın önceden çalışma hakkına/iznine sahip olması istendiği yazılıdır; bu, işverenin sponsor olmadığını tek başına kanıtlamaz.
+- **Vize koşulunu doğrula:** Metin birbiriyle çelişen sinyaller içerir.
+- **Vize koşulu belirtilmemiş:** Metinde açık bir sinyal bulunmaz; bu, sponsorluğun olmadığı anlamına gelmez.
+
+Radar filtresinde bu sınıflar ayrı ayrı seçilebilir. **Türkiye + Vize + Profil Uyumu** sıralaması önce Türkiye konum sinyalini, sonra vize/izin sinyalini, ardından kayıtlı profil uyumunu ve ilan puanını dikkate alır. Var olan ilan puanı veya profil uyumu yüzdesi değiştirilmez.
+
+Bu özellik anahtar ifade tabanlı bir ön elemedir; işverenin güncel politikasını, kişinin hukuki çalışma hakkını veya sponsorluğun gerçekten sağlanacağını doğrulamaz. Otomatik olarak hiçbir vize/izin kararı verilmez. Başvurmadan önce ilanın resmi başvuru sayfasındaki koşulları kontrol edin.
+
 ## İlan filtreleri
 
 Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
