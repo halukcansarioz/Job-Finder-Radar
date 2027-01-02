@@ -122,6 +122,13 @@ class JobStorage:
                   AND (
                     title LIKE '%Açık Pozisyonlar Portalı%'
                     OR summary LIKE '%kariyer sayfasını doğrudan açıp başvurabilirsiniz%'
+                    OR (
+                      LOWER(TRIM(title)) = 'all positions'
+                      AND (
+                        LOWER(url) LIKE 'https://jobs.lever.co/%'
+                        OR LOWER(url) LIKE 'https://jobs.eu.lever.co/%'
+                      )
+                    )
                   )
                 """
             )
