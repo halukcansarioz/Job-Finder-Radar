@@ -79,9 +79,9 @@ test("forwards the auth event session without requesting another session", () =>
 });
 
 test("the UI uses the auth event session instead of calling getSession inside the listener", () => {
-  assert.match(indexHtml, /async function refreshCloudSession\\(eventSession,fromAuthEvent\\)/);
-  assert.match(indexHtml, /const session=fromAuthEvent\\?eventSession:await cloudSync\\.getSession\\(\\),signedIn=/);
-  assert.match(indexHtml, /cloudSync\\.onAuthStateChange\\(\\(_event,session\\)=>\\{refreshCloudSession\\(session,true\\);\\}\\)/);
+  assert.ok(indexHtml.includes("async function refreshCloudSession(eventSession,fromAuthEvent)"));
+  assert.ok(indexHtml.includes("const session=fromAuthEvent?eventSession:await cloudSync.getSession(),signedIn="));
+  assert.ok(indexHtml.includes("cloudSync.onAuthStateChange((_event,session)=>{refreshCloudSession(session,true);});"));
 });
 
 test("sends an email magic link to the configured return URL", async () => {
