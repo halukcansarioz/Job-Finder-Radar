@@ -2,12 +2,13 @@ import json
 import sqlite3
 from pathlib import Path
 from typing import Dict, List, Tuple
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from .models import JobPosting
 from .deduplication import are_duplicate_postings, build_duplicate_key
 from .text_normalization import repair_utf8_mojibake
 
 VALID_STATUSES = ("yeni", "incelendi", "kaydedildi", "basvuruldu", "mulakat", "teklif", "kabul", "red")
+FRESH_LISTING_DAYS = 30
 
 # Bu alanlar GitHub Pages tarafından herkese açık iş ilanı akışında kullanılır.
 # Kullanıcıya ait başvuru durumu, notlar ve bildirim bilgileri dışarı aktarılmaz.
@@ -23,6 +24,7 @@ PUBLIC_JOB_FIELDS = (
     "summary",
     "score",
     "discovered_at",
+    "last_seen_at",
     "availability",
     "availability_checked_at",
     "availability_http_status",
@@ -64,6 +66,7 @@ class JobStorage:
                     availability_http_status INTEGER,
                     availability_not_found_count INTEGER NOT NULL DEFAULT 0,
                     dedupe_key TEXT,
+                    last_seen_at TEXT NOT NULL DEFAULT '',
                     discovered_at TEXT NOT NULL
                 )
                 """
@@ -104,6 +107,7 @@ class JobStorage:
                 "availability_http_status": "INTEGER",
                 "availability_not_found_count": "INTEGER NOT NULL DEFAULT 0",
                 "dedupe_key": "TEXT",
+                "last_seen_at": "TEXT NOT NULL DEFAULT ''",
             }
             for column, definition in migrations.items():
                 if column not in columns:
@@ -146,10 +150,34 @@ class JobStorage:
                 key = row["dedupe_key"] or build_duplicate_key(dict(row))
                 if key and not row["dedupe_key"]:
                     conn.execute("UPDATE jobs SET dedupe_key = ? WHERE job_id = ?", (key, row["job_id"]))
-                self._record_source_link(
-                    conn, row["job_id"], row["source"], row["url"],
-                    row["discovered_at"], row["discovered_at"],
+                if row["url"]:
+                    # Legacy databases cannot recover the exact first scan time.
+                    # Keep existing source history intact; seed only missing links.
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO job_sources(
+                            job_id, source, url, first_seen_at, last_seen_at
+                        ) VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (
+                            row["job_id"], row["source"] or "", row["url"],
+                            row["discovered_at"], row["discovered_at"],
+                        ),
+                    )
+
+            # Backfill the aggregate timestamp once. Normal scans will thereafter
+            # write the actual observation time instead of the listing publication date.
+            conn.execute(
+                """
+                UPDATE jobs
+                SET last_seen_at = COALESCE(
+                    NULLIF(last_seen_at, ''),
+                    (SELECT MAX(last_seen_at) FROM job_sources WHERE job_id = jobs.job_id),
+                    discovered_at
                 )
+                WHERE last_seen_at IS NULL OR last_seen_at = ''
+                """
+            )
 
     @staticmethod
     def _record_source_link(conn, job_id: str, source: str, url: str, first_seen_at: str, last_seen_at: str) -> None:
@@ -192,6 +220,7 @@ class JobStorage:
     def upsert_jobs(self, jobs: List[JobPosting]) -> List[JobPosting]:
         """Insert new postings and attach conservative cross-source duplicates."""
         new_jobs: List[JobPosting] = []
+        observed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._connect() as conn:
             for job in jobs:
                 job_data = {
@@ -218,18 +247,19 @@ class JobStorage:
                             summary = ?,
                             score = ?,
                             category = ?,
-                            dedupe_key = ?
+                            dedupe_key = ?,
+                            last_seen_at = ?
                         WHERE job_id = ?
                         """,
                         (
                             job.title, job.company, job.source, job.url, job.location,
                             job.listing_type, job.summary, job.score, job.category,
-                            dedupe_key, job.job_id,
+                            dedupe_key, observed_at, job.job_id,
                         ),
                     )
                     self._record_source_link(
                         conn, job.job_id, job.source, job.url,
-                        job.discovered_at, job.discovered_at,
+                        observed_at, observed_at,
                     )
                     continue
 
@@ -253,11 +283,11 @@ class JobStorage:
                     canonical_id = canonical["job_id"]
                     self._record_source_link(
                         conn, canonical_id, job.source, job.url,
-                        job.discovered_at, job.discovered_at,
+                        observed_at, observed_at,
                     )
                     conn.execute(
-                        "UPDATE jobs SET score = MAX(score, ?) WHERE job_id = ?",
-                        (job.score, canonical_id),
+                        "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
+                        (job.score, observed_at, canonical_id),
                     )
                     continue
 
@@ -265,8 +295,9 @@ class JobStorage:
                     """
                     INSERT INTO jobs (
                         job_id, title, company, source, url, location,
-                        category, listing_type, summary, score, status, dedupe_key, discovered_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        category, listing_type, summary, score, status, dedupe_key,
+                        discovered_at, last_seen_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         job.job_id,
@@ -282,11 +313,12 @@ class JobStorage:
                         job.status,
                         dedupe_key,
                         job.discovered_at,
+                        observed_at,
                     ),
                 )
                 self._record_source_link(
                     conn, job.job_id, job.source, job.url,
-                    job.discovered_at, job.discovered_at,
+                    observed_at, observed_at,
                 )
                 new_jobs.append(job)
         return new_jobs
@@ -319,11 +351,36 @@ class JobStorage:
             rows = conn.execute(
                 """
                 SELECT * FROM jobs
-                WHERE notified = 0 AND listing_type = 'job'
+                WHERE notified = 0
+                  AND listing_type = 'job'
+                  AND last_seen_at >= ?
                 ORDER BY score DESC, discovered_at DESC
                 LIMIT ?
                 """,
-                (safe_limit,),
+                (self._freshness_cutoff(), safe_limit),
+            ).fetchall()
+            return self._attach_source_links(conn, rows)
+
+    @staticmethod
+    def _freshness_cutoff() -> str:
+        return (
+            datetime.now(timezone.utc) - timedelta(days=FRESH_LISTING_DAYS)
+        ).isoformat(timespec="seconds")
+
+    def list_recent_jobs(self, limit: int = 200) -> List[Dict]:
+        """Return listings observed by a source within the freshness window."""
+        safe_limit = max(0, min(int(limit), 5000))
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM jobs
+                WHERE score >= 0
+                  AND listing_type != 'search_link'
+                  AND last_seen_at >= ?
+                ORDER BY score DESC, discovered_at DESC
+                LIMIT ?
+                """,
+                (self._freshness_cutoff(), safe_limit),
             ).fetchall()
             return self._attach_source_links(conn, rows)
 
@@ -427,7 +484,9 @@ class JobStorage:
         """GitHub Pages için kişisel başvuru takibi alanları içermeyen JSON üretir."""
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        records = self.list_jobs(limit=limit)
+        # Old listings stay in the local database for application-history
+        # review, but disappear from public output after the freshness window.
+        records = self.list_recent_jobs(limit=limit)
         public_jobs = [
             {field: job.get(field) for field in PUBLIC_JOB_FIELDS}
             for job in records
