@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+from datetime import datetime, timezone
 
 import pytest
 
@@ -205,3 +206,70 @@ def test_kanban_status_change_is_persisted(page):
         f'#kanbanBoard select.status-select[data-status-id="{job_id}"]'
     )
     expect(restored_status).to_have_value(target_status)
+
+
+def test_scanned_publication_date_and_freshness_badge_are_visible(page):
+    published_at = datetime.now(timezone.utc).isoformat()
+    sample_jobs = [
+        {
+            "id": "e2e-publication-current",
+            "listingType": "job",
+            "title": "E2E Publication Freshness Python Engineer",
+            "company": "E2E Publication Company",
+            "source": "Remotive",
+            "url": "https://example.com/jobs/e2e-publication-current",
+            "location": "Worldwide",
+            "category": "remote",
+            "sourceLinks": [],
+            "date": published_at[:10],
+            "publishedAt": published_at,
+            "summary": "Python backend engineer.",
+            "status": "yeni",
+            "notes": "",
+            "availability": "unknown",
+            "availabilityCheckedAt": "",
+            "availabilityHttpStatus": None
+        },
+        {
+            "id": "e2e-publication-unknown",
+            "listingType": "job",
+            "title": "E2E Publication Unknown Date QA Engineer",
+            "company": "E2E Undated Company",
+            "source": "Company careers",
+            "url": "https://example.com/jobs/e2e-publication-unknown",
+            "location": "Kocaeli",
+            "category": "genel",
+            "sourceLinks": [],
+            "date": published_at[:10],
+            "publishedAt": "",
+            "summary": "QA engineer with no source date.",
+            "status": "yeni",
+            "notes": "",
+            "availability": "unknown",
+            "availabilityCheckedAt": "",
+            "availabilityHttpStatus": None
+        }
+    ]
+
+    page.evaluate(
+        "(items) => { jobs.push(...items); renderJobList(); }",
+        sample_jobs
+    )
+
+    page.locator("#filterSearch").fill("E2E Publication Freshness Python Engineer")
+    current = page.locator("#jobList article")
+    expect(current).to_have_count(1)
+    expect(current.first.locator('[data-publication-freshness="new"]')).to_have_text("Yeni")
+    expected_date = page.evaluate(
+        "(value) => new Date(value).toLocaleDateString('tr-TR', "
+        "{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})",
+        published_at
+    )
+    expect(current.first).to_contain_text("Yayın: " + expected_date)
+    expect(current.first).to_contain_text("Eklendi:")
+
+    page.locator("#filterSearch").fill("E2E Publication Unknown Date QA Engineer")
+    undated = page.locator("#jobList article")
+    expect(undated).to_have_count(1)
+    expect(undated.first.locator("[data-publication-freshness]")).to_have_count(0)
+    expect(undated.first).not_to_contain_text("Yayın:")

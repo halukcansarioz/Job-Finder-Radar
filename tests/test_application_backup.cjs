@@ -13,6 +13,7 @@ function sampleState() {
       location: 'Kocaeli',
       url: 'https://example.com/jobs/1',
       date: '2026-12-30',
+      publishedAt: '2026-12-28T12:00:00.000Z',
       summary: 'Python and API development',
       status: 'mulakat',
       notes: 'İK ile ilk görüşme yapıldı.',
@@ -84,6 +85,7 @@ test('tam yedek; başvuru verileriyle kayıtlı aramaları ve bildirimleri korur
   assert.equal(imported.legacy, false);
   assert.deepEqual(imported.state, exported.state);
   assert.equal(imported.state.jobs[0].history[0].note, 'Teknik görüşme planlandı.');
+  assert.equal(imported.state.jobs[0].publishedAt, '2026-12-28T12:00:00.000Z');
   assert.equal(imported.state.jobs[0].availability, 'active');
   assert.equal(imported.state.jobs[0].availabilityHttpStatus, 200);
   assert.equal(imported.state.jobs[0].sourceLinks.length, 2);
@@ -305,4 +307,11 @@ test('ilan bağlantı kontrol durumu ve HTTP kodu doğrulanır', () => {
   const invalidCode = sampleState();
   invalidCode.jobs[0].availabilityHttpStatus = 99;
   assert.throws(() => Backup.createExport(invalidCode), /HTTP durum kodu geçersiz/);
+});
+
+
+test('geçersiz yayın tarihi tam yedek içe aktarımında reddedilir', () => {
+  const state = sampleState();
+  state.jobs[0].publishedAt = 'not-a-date';
+  assert.throws(() => Backup.createExport(state), /yayın tarihi geçerli değil/);
 });
