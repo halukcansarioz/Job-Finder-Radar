@@ -287,7 +287,7 @@ The scanner combines six public remote-job feeds. Each source can be enabled or 
 - **Remotive:** Public software-development jobs JSON feed.
 - **Jobicy:** Public jobs JSON feed. The default `geo=anywhere,europe` query requests worldwide and Europe listings; the source applies its own publication delay.
 - **Remote OK:** Public JSON feed. The configured `programming` and `devops` tags are applied locally after downloading the feed.
-- **Himalayas:** Public search API with configurable search terms. Listings are linked through the API's `applicationLink` field exactly as returned, and the feed is displayed as **Himalayas** so the source remains credited. Expired records are discarded.
+- **Himalayas:** Public search API with configurable search terms. The main **Apply** button uses the API's `applicationLink` unchanged; a separate visible **Himalayas** source link opens the source job page from `guid` (or the Himalayas home page if the feed omits a usable job URL). Expired records are discarded.
 - **We Work Remotely:** Official public RSS feed for remote programming jobs. Links point to the original We Work Remotely job pages; expired and malformed records are discarded.
 - **Arbeitnow:** Public jobs JSON API. The default `arbeitnow_remote_only: true` setting admits only records that the source explicitly marks as remote. Set it to `false` to include other locations.
 
