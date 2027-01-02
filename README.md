@@ -261,6 +261,21 @@ Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını 
 
 Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
 
+## Yerel yarı otomatik başvuru asistanı
+
+`auto_apply_assistant.py` ilan sayfalarını görünür tarayıcıda açar; varsayılan olarak hiçbir kişisel profil alanını doldurmaz ve CV yüklemez. Ayrıca başvuru gönderme işlemini otomatik yapmaz.
+
+```bash
+python auto_apply_assistant.py --limit 5 --min-score 40
+```
+
+- Otomatik form doldurma için `--allow-autofill` ekleyin. Her ilan sitesinde ad, e-posta, telefon ve ön yazı alanlarını doldurmadan önce ayrı onay istenir.
+- CV dosyası yüklemek için ayrıca `--allow-cv-upload` ekleyin. CV'nin her işveren/ATS sitesine gönderilmesi için ayrıca onay istenir.
+- Varsayılan tarayıcı oturumu geçicidir ve mevcut tarayıcı çerezlerini kullanmaz. `--reuse-browser-profile` yalnızca özellikle güvendiğiniz başvuru sitelerinde mevcut oturumları kullanmak istediğinizde tercih edilmelidir.
+- İlk URL ile tarayıcının ağ istekleri HTTP/HTTPS, standart port ve genel IP kontrollerinden geçirilir; localhost ve özel ağ hedefleri engellenir. Tarayıcı DNS çözümlemesi ayrı yapıldığı için bu kontrol mutlak DNS-rebinding koruması değildir.
+- Başvuru durumu varsayılan olarak değişmez. `basvuruldu` yalnızca kullanıcı başvuruyu gerçekten gönderdikten sonra `a` seçerse kaydedilir. `Enter` mevcut durumu korur; `s` yalnızca incelendi olarak işaretler.
+- Durum güncellemesi mevcut kişisel notları silmez.
+
 ## Şirket Dizini
 
 "Platform Arama" sekmesinde her sektörden kariyer sayfaları (`data/companies.json`) ve profil becerilerine göre
