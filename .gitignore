@@ -20,3 +20,5 @@ browser_profile/
 tmp/
 # Tarayıcıdan indirilen, kişisel iletişim bilgileri içerebilen profil yedekleri
 is-bulucu-profil-yedegi.json
+# Tarayıcıdan indirilen, kişisel başvuru verileri içeren tam yedekler
+is-bulucu-tam-yedek-*.json
