@@ -114,8 +114,8 @@ class TestStorage(unittest.TestCase):
             db_path = Path(tmp) / "legacy-mojibake.db"
             storage = JobStorage(db_path)
             legacy_summary = (
-                "By " + "\\u00e2\\u0080\\u009c" + "Connecting Convenience"
-                + "\\u00e2\\u0080\\u009d" + " and caf\\u00c3\\u00a9."
+                "By " + "\u00e2\u0080\u009c" + "Connecting Convenience"
+                + "\u00e2\u0080\u009d" + " and caf\u00c3\u00a9."
             )
             job = JobPosting(
                 title="Senior Director of Engineering",
