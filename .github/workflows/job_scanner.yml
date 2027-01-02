@@ -56,14 +56,17 @@ jobs:
         run: |
           if [ -n "$CACHE_MATCHED_KEY" ]; then
             echo "Actions cache bulundu: $CACHE_MATCHED_KEY"
+            if [ ! -f data/jobs.db ]; then
+              echo "::error::Actions cache anahtarı bulundu ancak data/jobs.db geri yüklenmedi."
+              exit 1
+            fi
+            python -m src.cache_health data/jobs.db
+          elif [ -f data/jobs.db ]; then
+            echo "::notice::Actions cache bulunamadı; takipli başlangıç veritabanı doğrulanıyor."
+            python -m src.cache_health data/jobs.db
           else
-            echo "::notice::Henüz Actions cache yok; takipli başlangıç veritabanı geçici kaynak olarak kullanılacak."
+            echo "::notice::Henüz veritabanı veya Actions cache yok; ilk tarama yeni bir veritabanı oluşturacak."
           fi
-          if [ ! -f data/jobs.db ]; then
-            echo "::notice::İlk çalıştırma: temiz data/jobs.db oluşturulacak."
-            exit 0
-          fi
-          python -m src.cache_health data/jobs.db
 
       - name: İş İlanlarını Tara ve E-posta Gönder
         env:
