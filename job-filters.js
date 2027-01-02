@@ -5,6 +5,7 @@
   const CITIES = ['İstanbul', 'Ankara', 'Kocaeli', 'İzmir', 'Bursa', 'Eskişehir', 'Kayseri', 'Sakarya', 'Manisa', 'Konya', 'Antalya', 'Düzce'];
   const EMPTY = { city: '', company: '', level: '', mode: '', days: '', view: '' };
   const PAGE = 30;
+  const MAX_MARKED_JOB_IDS = 10000;
 
   const lower = v => String(v ?? '').toLocaleLowerCase('tr-TR');
   const text = job => lower(`${job.title} ${job.summary} ${job.location}`);
@@ -42,12 +43,42 @@
     });
   }
 
-  const api = { level, workMode, filterJobs };
+  function normalizeMarks(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('Favori ve gizlenen ilan kayıtları geçerli bir nesne olmalıdır.');
+    }
+    const normalizeIds = (items, field) => {
+      if (items == null) return [];
+      if (!Array.isArray(items)) throw new Error(field + ' bir ilan kimliği listesi olmalıdır.');
+      if (items.length > MAX_MARKED_JOB_IDS) {
+        throw new Error(field + ' en fazla ' + MAX_MARKED_JOB_IDS + ' ilan içerebilir.');
+      }
+      const seen = new Set();
+      const result = [];
+      for (const rawId of items) {
+        if (typeof rawId !== 'string') throw new Error(field + ' içindeki ilan kimlikleri metin olmalıdır.');
+        const id = rawId.trim();
+        if (!id) continue;
+        if (id.length > 180) throw new Error(field + ' içindeki ilan kimliği çok uzun.');
+        if (!seen.has(id)) {
+          seen.add(id);
+          result.push(id);
+        }
+      }
+      return result;
+    };
+    return {
+      favorites: normalizeIds(value.favorites, 'Favoriler'),
+      hidden: normalizeIds(value.hidden, 'Gizlenen ilanlar')
+    };
+  }
+
+  const api = { level, workMode, filterJobs, normalizeMarks };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.JobFilters = api;
 
-  let store = { favorites: [], hidden: [], };
-  try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (_) {}
+  let store = { favorites: [], hidden: [] };
+  try { store = normalizeMarks(JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
   let filters = { ...EMPTY };
   let limit = PAGE;
   let rerender = () => {};
@@ -73,6 +104,14 @@
     : '';
   api.isFavorite = id => store.favorites.includes(id);
   api.isHidden = id => store.hidden.includes(id);
+  api.getMarks = () => ({ favorites: store.favorites.slice(), hidden: store.hidden.slice() });
+  api.setMarks = (value, options = {}) => {
+    const normalized = normalizeMarks(value);
+    if (options.persist !== false) localStorage.setItem(KEY, JSON.stringify(normalized));
+    store = normalized;
+    if (options.render !== false) rerender();
+    return api.getMarks();
+  };
 
   function toggle(list, id) {
     store[list] = store[list].includes(id) ? store[list].filter(x => x !== id) : [...store[list], id];
