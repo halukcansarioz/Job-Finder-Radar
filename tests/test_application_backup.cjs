@@ -60,6 +60,7 @@ function sampleState() {
     },
     prepItems: [{ id: 'prep-1', text: 'CV dosyasını güncelle', cat: 'Genel', done: true }],
     companyApplications: { 'Example AŞ': '31.12.2026' },
+    jobFilterMarks: { favorites: ['job-1', 'job-old-1'], hidden: ['job-old-2'] },
     savedSearches: [{
       id: 'search-1', name: 'Kocaeli Python', company: 'Example', location: 'Kocaeli',
       positionTerms: ['Backend', 'Software'], skillTerms: ['Python', 'SQL'],
@@ -88,6 +89,8 @@ test('tam yedek; başvuru verileriyle kayıtlı aramaları ve bildirimleri korur
   assert.equal(imported.state.jobs[0].sourceLinks.length, 2);
   assert.equal(imported.state.jobs[0].sourceLinks[1].url, 'https://board.example/roles/7');
   assert.deepEqual(imported.state.companyApplications, { 'Example AŞ': '31.12.2026' });
+  assert.deepEqual(imported.state.jobFilterMarks, { favorites: ['job-1', 'job-old-1'], hidden: ['job-old-2'] });
+  assert.equal(imported.includesJobFilterMarks, true);
   assert.equal(imported.includesSearchData, true);
   assert.deepEqual(imported.state.savedSearches, exported.state.savedSearches);
   assert.deepEqual(imported.state.searchNotifications, exported.state.searchNotifications);
@@ -196,13 +199,30 @@ test('şirket başvuru işaretleri güvenli biçimde normalize edilir', () => {
   assert.throws(() => Backup.createExport(invalid), /geçerli bir nesne/);
 });
 
-test('önceki sürüm tam yedekleri kayıtlı arama ve bildirimleri mevcut tarayıcıda korur', () => {
+test('favori ve gizlenen ilan işaretleri doğrulanır', () => {
+  const state = sampleState();
+  state.jobFilterMarks = { favorites: [' job-1 ', 'job-1'], hidden: ['job-x'] };
+  assert.deepEqual(Backup.createExport(state).state.jobFilterMarks, {
+    favorites: ['job-1'],
+    hidden: ['job-x']
+  });
+  const invalid = sampleState();
+  invalid.jobFilterMarks = { favorites: 'job-1', hidden: [] };
+  assert.throws(() => Backup.createExport(invalid), /ilan kimliği listesi/);
+  const tooMany = sampleState();
+  tooMany.jobFilterMarks = { favorites: Array(10001).fill('job'), hidden: [] };
+  assert.throws(() => Backup.createExport(tooMany), /en fazla 10000/);
+});
+
+test('önceki sürüm tam yedekleri kayıtlı arama, bildirim ve favori listeleri yoksa bunları mevcut tarayıcıda korur', () => {
   const exported = Backup.createExport(sampleState());
   delete exported.state.savedSearches;
   delete exported.state.searchNotifications;
+  delete exported.state.jobFilterMarks;
   const imported = Backup.parseImport(JSON.stringify(exported));
   assert.equal(imported.legacy, false);
   assert.equal(imported.includesSearchData, false);
+  assert.equal(imported.includesJobFilterMarks, false);
   assert.deepEqual(imported.state.savedSearches, []);
   assert.deepEqual(imported.state.searchNotifications, []);
 });
