@@ -201,9 +201,10 @@ Ayarlar sekmesindeki otomasyon paneli, herkese açık GitHub Actions API'sinden 
 
 ## Tam uygulama yedekleme ve geri yükleme
 
-Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, tarayıcılar/cihazlar arasında başvuru verilerini taşımak ve yerel verilerin kaybolmasına karşı korumak için tasarlanmıştır. Sürümlü JSON yedeği ilanları, notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, kayıtlı aramaları, bildirimleri ve farklı kaynaklardaki alternatif başvuru bağlantılarını içerir.
+Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, tarayıcılar/cihazlar arasında başvuru verilerini taşımak ve yerel verilerin kaybolmasına karşı korumak için tasarlanmıştır. Sürümlü JSON yedeği ilanları, notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, favori/gizlenen ilan listelerini, kayıtlı aramaları, bildirimleri ve farklı kaynaklardaki alternatif başvuru bağlantılarını içerir.
 
 - Dışa aktarma yalnızca izin verilen alanları alır. API anahtarı, CV dosyası ve CV ham metni yedeğe eklenmez.
+- Favori ve gizlenen ilan işaretleri de dışa aktarılır; eski tam yedeklerde bu alan yoksa mevcut tarayıcıdaki işaretler korunur.
 - İçe aktarma öncesinde JSON biçimi, 8 MB dosya sınırı, ilan kimlikleri, durumlar, tarihler, bağlantı protokolleri ve alan uzunlukları doğrulanır.
 - Yalnızca HTTP/HTTPS bağlantıları kabul edilir. javascript: benzeri adresler, yinelenen kimlikler ve bozuk tarih alanları reddedilir.
 - Geri yükleme öncesinde mevcut verilerin değişeceği açıklanır ve kullanıcı onayı istenir. Tarayıcı depolamasına yazma başarısız olursa eski değerler geri yüklenmeye çalışılır.
