@@ -5,6 +5,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 ## Özellikler
 
 - **Otomatik tarama:** GitHub Actions üzerinden günde üç kez çalışır (Türkiye saatiyle 09:00, 15:00 ve 21:00).
+- **Kaynak bazlı tarama tanıları:** Actions günlüğünde her kaynak için bulunan ilan adedi ve kaynak adı yazılır; ilan başlığı, URL veya kişisel veri yazılmaz.
 - **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
 - **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
 - **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
