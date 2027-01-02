@@ -51,7 +51,8 @@ class TestEmailNotifications(unittest.TestCase):
             ok, message = send_email_digest("Test", "<p>Test</p>", self.env)
 
         self.assertFalse(ok)
-        self.assertIn("E-posta gönderim hatası", message)
+        self.assertIn("E-posta gönderilemedi", message)
+        self.assertNotIn("connection unavailable", message)
         server.login.assert_not_called()
 
     def test_smtp_authentication_errors_do_not_expose_server_details(self):
