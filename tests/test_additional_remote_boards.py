@@ -68,6 +68,8 @@ class TestHimalayasApiScraper(unittest.TestCase):
         self.assertEqual(job.category, "remote")
         self.assertEqual(job.url, item["applicationLink"])
         self.assertEqual(job.source_url, item["guid"])
+        self.assertEqual(job.published_at, "2027-01-01T00:00:00+00:00")
+        self.assertEqual(job.expires_at, "2100-01-01T00:00:00+00:00")
         self.assertIn("Turkey, Germany", job.location)
         self.assertIn("EUR 70000–90000", job.summary)
         self.assertIn("Build reliable Python systems and APIs", job.summary)
@@ -269,6 +271,8 @@ class TestWeWorkRemotelyRssScraper(unittest.TestCase):
         self.assertEqual(job.source, "We Work Remotely")
         self.assertEqual(job.url, "https://weworkremotely.com/remote-jobs/example-senior-devops")
         self.assertEqual(job.location, "🇨🇦 Canada")
+        self.assertEqual(job.published_at, "2027-01-04T09:00:00+00:00")
+        self.assertEqual(job.expires_at, "2099-10-06T18:48:42+00:00")
         self.assertIn("Operate Python infrastructure", job.summary)
 
     def test_skips_expired_unsafe_and_duplicate_feed_items(self):
@@ -353,6 +357,7 @@ class TestArbeitnowApiScraper(unittest.TestCase):
         self.assertEqual(jobs[0].source, "Arbeitnow")
         self.assertEqual(jobs[0].url, payload["data"][0]["url"])
         self.assertEqual(jobs[0].location, "Turkey")
+        self.assertEqual(jobs[0].published_at, "2100-01-01T00:00:00+00:00")
         self.assertIn("Build Python APIs", jobs[0].summary)
         self.assertTrue(any("filtre veya veri doğrulaması" in error for error in errors))
         self.assertEqual(get.call_args.kwargs["params"], {"page": 1})
