@@ -153,5 +153,24 @@ class TestListingTypes(unittest.TestCase):
             self.assertEqual(portal, ("portal", 0))
 
 
+    def test_adding_listing_type_preserves_positional_job_id_argument(self):
+        job = JobPosting(
+            "Python Developer",
+            "Example",
+            "Example Careers",
+            "https://example.com/jobs/1",
+            "Kocaeli",
+            "genel",
+            "Role description",
+            75,
+            "yeni",
+            "2027-01-02T00:00:00+00:00",
+            "legacy-explicit-id",
+        )
+
+        self.assertEqual(job.job_id, "legacy-explicit-id")
+        self.assertEqual(job.listing_type, "job")
+
+
 if __name__ == "__main__":
     unittest.main()
