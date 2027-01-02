@@ -251,7 +251,7 @@ def test_scanned_publication_date_and_freshness_badge_are_visible(page):
         ]
     }
 
-    await page.evaluate(
+    page.evaluate(
         """async (payload) => {
             const originalFetch = window.fetch;
             window.fetch = async function (input, init) {
