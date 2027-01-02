@@ -73,3 +73,16 @@ test('pratik uygunluk sıralaması Türkiye konumunu, vize sinyalini ve profil u
   candidates.sort(filters.comparePracticalFit);
   assert.deepStrictEqual(candidates.map(job => job.id), ['sponsored-tr', 'unknown-tr', 'restricted']);
 });
+
+
+test('öncelikli doğrulama listesi yalnızca 60+ puanlı ve Türkiye/vize koşulu belirsiz ilanları içerir', () => {
+  const isPriority = job => filters.isPriorityVerification(job);
+  assert.equal(isPriority({ title: 'Software Engineer', location: 'Europe', summary: 'Remote role.', _score: 92 }), true);
+  assert.equal(isPriority({ title: 'Backend Engineer', location: 'Worldwide', summary: 'Remote role.', _score: 88 }), true);
+  assert.equal(isPriority({ title: 'Platform Engineer', location: 'Türkiye', summary: 'Remote role.', _score: 75 }), true);
+  assert.equal(isPriority({ title: 'Software Engineer', location: 'Worldwide', summary: 'Applicants must already be authorized to work in the United States.', _score: 82 }), true);
+  assert.equal(isPriority({ title: 'Software Engineer', location: 'Europe', summary: 'Remote role.', _score: 59 }), false);
+  assert.equal(isPriority({ title: 'Software Engineer', location: 'US Only', summary: 'Remote role.', _score: 99 }), false);
+  assert.equal(isPriority({ title: 'Backend Engineer', location: 'Worldwide', summary: 'Visa sponsorship available for qualified candidates.', _score: 91 }), false);
+  assert.equal(isPriority({ title: 'Kariyer portalı', location: 'Türkiye', listingType: 'career_portal', _score: 100 }), false);
+});

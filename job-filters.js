@@ -81,6 +81,23 @@
     };
   }
 
+  function isPriorityVerification(job, minScore = 60) {
+    if (!job || typeof job !== 'object' || (job.listingType || 'job') !== 'job') return false;
+
+    const score = Number(job._score ?? job.score ?? 0);
+    if (!Number.isFinite(score) || score < minScore) return false;
+
+    const locationStatus = turkeyEligibility?.classify(job)?.status || 'verify';
+    const visaStatus = visaSupport?.classify(job)?.status || 'unknown';
+
+    // A clear non-Turkey geographic restriction is not an unresolved lead.
+    if (locationStatus === 'restricted') return false;
+
+    const locationNeedsCheck = locationStatus === 'verify';
+    const visaNeedsCheck = ['verify', 'unknown', 'authorization_required'].includes(visaStatus);
+    return locationNeedsCheck || visaNeedsCheck;
+  }
+
   function comparePracticalFit(a, b) {
     const locationRank = job => job.listingType === 'career_portal' ? 3 : ({ eligible: 0, verify: 1, restricted: 2 }[turkeyEligibility?.classify(job).status] ?? 1);
     const visaRank = job => job.listingType === 'career_portal' ? 5 : ({ available: 0, unknown: 1, verify: 2, authorization_required: 3, not_available: 4 }[visaSupport?.classify(job).status] ?? 2);
@@ -91,7 +108,7 @@
       || String(b.date || '').localeCompare(String(a.date || ''));
   }
 
-  const api = { level, workMode, filterJobs, normalizeMarks, comparePracticalFit };
+  const api = { level, workMode, filterJobs, normalizeMarks, comparePracticalFit, isPriorityVerification };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.JobFilters = api;
 

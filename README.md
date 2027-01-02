@@ -319,6 +319,8 @@ Açık konum kısıtları (ör. Remote - United States, US Only veya "must be ba
 
 Radar filtresinde bu sınıflar ayrı ayrı seçilebilir. **Türkiye + Vize + Profil Uyumu** sıralaması önce Türkiye konum sinyalini, sonra vize/izin sinyalini, ardından kayıtlı profil uyumunu ve ilan puanını dikkate alır. Var olan ilan puanı veya profil uyumu yüzdesi değiştirilmez.
 
+**Öncelikli doğrulama (60+)** hızlı filtresi, eşleşme puanı en az 60 olan gerçek ilanlardan Türkiye konum kapsamı belirsiz (verify) veya vize/çalışma izni bilgisi bilinmeyen/doğrulanması gereken kayıtları listeler. Açıkça Türkiye dışı konumla sınırlandırılmış ilanlar bu listeye alınmaz. Kart üzerinde ayrıca “Öncelikli doğrulama” rozeti gösterilir. Bu görünüm, başvuru uygunluğu kararı değil; resmi ilan sayfasından koşulları kontrol etmek için bir öncelik sırasıdır.
+
 Bu özellik anahtar ifade tabanlı bir ön elemedir; işverenin güncel politikasını, kişinin hukuki çalışma hakkını veya sponsorluğun gerçekten sağlanacağını doğrulamaz. Otomatik olarak hiçbir vize/izin kararı verilmez. Başvurmadan önce ilanın resmi başvuru sayfasındaki koşulları kontrol edin.
 
 
