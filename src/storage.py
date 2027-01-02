@@ -5,6 +5,7 @@ from typing import Dict, List, Tuple
 from datetime import datetime, timezone
 from .models import JobPosting
 from .deduplication import are_duplicate_postings, build_duplicate_key
+from .text_normalization import repair_utf8_mojibake
 
 VALID_STATUSES = ("yeni", "incelendi", "kaydedildi", "basvuruldu", "mulakat", "teklif", "kabul", "red")
 
@@ -134,7 +135,14 @@ class JobStorage:
             )
 
             # Backfill keys and primary source links for databases created by older versions.
-            for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key FROM jobs").fetchall():
+            for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key, summary FROM jobs").fetchall():
+                legacy_summary = row["summary"] or ""
+                repaired_summary = repair_utf8_mojibake(legacy_summary)
+                if repaired_summary != legacy_summary:
+                    conn.execute(
+                        "UPDATE jobs SET summary = ? WHERE job_id = ?",
+                        (repaired_summary, row["job_id"]),
+                    )
                 key = row["dedupe_key"] or build_duplicate_key(dict(row))
                 if key and not row["dedupe_key"]:
                     conn.execute("UPDATE jobs SET dedupe_key = ? WHERE job_id = ?", (key, row["job_id"]))
