@@ -49,3 +49,27 @@ test("Türkiye uygunluğu filtresi yalnızca ilgili sınıftaki ilanları dönd�
   assert.deepStrictEqual(filter('restricted'), ['us']);
   assert.deepStrictEqual(filter('verify'), ['eu']);
 });
+
+test('vize sponsorluğu filtresi yalnızca istenen sinyali olan ilanları döndürür', () => {
+  const candidates = [
+    { id: 'sponsored', title: 'Engineer', location: 'Worldwide', summary: 'Visa sponsorship available.' },
+    { id: 'no-sponsor', title: 'Engineer', location: 'Worldwide', summary: 'We do not sponsor work visas.' },
+    { id: 'permit', title: 'Engineer', location: 'Worldwide', summary: 'Must already be authorized to work.' },
+    { id: 'silent', title: 'Engineer', location: 'Worldwide', summary: 'Remote role.' }
+  ];
+  const filter = status => filters.filterJobs(candidates, { visaSupport: status }).map(job => job.id);
+  assert.deepStrictEqual(filter('available'), ['sponsored']);
+  assert.deepStrictEqual(filter('not_available'), ['no-sponsor']);
+  assert.deepStrictEqual(filter('authorization_required'), ['permit']);
+  assert.deepStrictEqual(filter('unknown'), ['silent']);
+});
+
+test('pratik uygunluk sıralaması Türkiye konumunu, vize sinyalini ve profil uyumunu birlikte kullanır', () => {
+  const candidates = [
+    { id: 'restricted', location: 'US Only', summary: 'Visa sponsorship available.', _profileMatch: { score: 100 }, _score: 100 },
+    { id: 'unknown-tr', location: 'Türkiye', summary: 'Remote role.', _profileMatch: { score: 60 }, _score: 70 },
+    { id: 'sponsored-tr', location: 'Türkiye', summary: 'Visa sponsorship available.', _profileMatch: { score: 55 }, _score: 60 }
+  ];
+  candidates.sort(filters.comparePracticalFit);
+  assert.deepStrictEqual(candidates.map(job => job.id), ['sponsored-tr', 'unknown-tr', 'restricted']);
+});
