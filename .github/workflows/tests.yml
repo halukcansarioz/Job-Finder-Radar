@@ -91,10 +91,11 @@ jobs:
           node --check application-history.js
           node --test tests/test_application_history.cjs
 
-      - name: İlan filtresi testleri
+      - name: İlan filtreleri ve vize sponsorluğu sınıflandırma testleri
         run: |
+          node --check visa-support.js
           node --check job-filters.js
-          node --test tests/test_job_filters.cjs
+          node --test tests/test_job_filters.cjs tests/test_visa_support.cjs
 
       - name: Türkiye konum uygunluğu testleri
         run: |
