@@ -3,10 +3,13 @@
   const turkeyEligibility = typeof module !== 'undefined' && module.exports
     ? require('./turkey-eligibility.js')
     : root.TurkeyEligibility;
+  const visaSupport = typeof module !== 'undefined' && module.exports
+    ? require('./visa-support.js')
+    : root.VisaSupport;
   const KEY = 'is_bulucu_filters_v1';
   const BASE_IDS = ['filterSearch', 'filterCategory', 'filterStatus', 'filterSort'];
   const CITIES = ['İstanbul', 'Ankara', 'Kocaeli', 'İzmir', 'Bursa', 'Eskişehir', 'Kayseri', 'Sakarya', 'Manisa', 'Konya', 'Antalya', 'Düzce'];
-  const EMPTY = { city: '', company: '', level: '', mode: '', days: '', view: '', turkeyEligibility: '' };
+  const EMPTY = { city: '', company: '', level: '', mode: '', days: '', view: '', turkeyEligibility: '', visaSupport: '' };
   const PAGE = 30;
   const MAX_MARKED_JOB_IDS = 10000;
 
@@ -43,6 +46,7 @@
       if (f.level && level(job) !== f.level) return false;
       if (f.mode && workMode(job) !== f.mode) return false;
       if (f.turkeyEligibility && (!turkeyEligibility || turkeyEligibility.classify(job).status !== f.turkeyEligibility)) return false;
+      if (f.visaSupport && (!visaSupport || visaSupport.classify(job).status !== f.visaSupport)) return false;
       return !oldest || String(job.date || '') >= oldest;
     });
   }
@@ -77,7 +81,17 @@
     };
   }
 
-  const api = { level, workMode, filterJobs, normalizeMarks };
+  function comparePracticalFit(a, b) {
+    const locationRank = job => job.listingType === 'career_portal' ? 3 : ({ eligible: 0, verify: 1, restricted: 2 }[turkeyEligibility?.classify(job).status] ?? 1);
+    const visaRank = job => job.listingType === 'career_portal' ? 5 : ({ available: 0, unknown: 1, verify: 2, authorization_required: 3, not_available: 4 }[visaSupport?.classify(job).status] ?? 2);
+    return locationRank(a) - locationRank(b)
+      || visaRank(a) - visaRank(b)
+      || (b._profileMatch?.score ?? -1) - (a._profileMatch?.score ?? -1)
+      || (b._score ?? 0) - (a._score ?? 0)
+      || String(b.date || '').localeCompare(String(a.date || ''));
+  }
+
+  const api = { level, workMode, filterJobs, normalizeMarks, comparePracticalFit };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.JobFilters = api;
 
@@ -123,7 +137,7 @@
     rerender();
   }
 
-  const CONTROLS = { jfCity: 'city', jfCompany: 'company', jfLevel: 'level', jfMode: 'mode', jfDays: 'days', jfView: 'view', jfTurkeyEligibility: 'turkeyEligibility' };
+  const CONTROLS = { jfCity: 'city', jfCompany: 'company', jfLevel: 'level', jfMode: 'mode', jfDays: 'days', jfView: 'view', jfTurkeyEligibility: 'turkeyEligibility', jfVisaSupport: 'visaSupport' };
   const syncControls = () => Object.entries(CONTROLS).forEach(([id, key]) => { $(id).value = filters[key]; });
 
   api.init = onChange => {
