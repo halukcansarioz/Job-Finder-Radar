@@ -37,7 +37,7 @@ test('favori ve gizlenen ilan işaretleri dışa aktarım için normalize edilir
 });
 
 
-test('Türkiye uygunluğu filtresi yalnızca ilgili sınıftaki ilanları döndürür', () => {
+test("Türkiye uygunluğu filtresi yalnızca ilgili sınıftaki ilanları döndürür", () => {
   const candidates = [
     { id: 'tr', title: 'Backend', company: 'A', location: 'İstanbul' },
     { id: 'us', title: 'Backend', company: 'B', location: 'US Only' },
