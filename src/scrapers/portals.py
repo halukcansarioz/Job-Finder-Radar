@@ -26,6 +26,7 @@ class PlatformWatchlistGenerator(BaseScraper):
                         url=url,
                         location="Türkiye / Uzaktan",
                         category="platform",
+                        listing_type="search_link",
                         summary=f"{platform['name']} üzerinde '{kw}' anahtar kelimesi ile güncel ilanları aç.",
                     )
                 )
