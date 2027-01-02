@@ -52,7 +52,7 @@ class LeverApiScraper(BaseScraper):
             return []
         limit = _bounded_limit(company.get("limit", 40))
         comp_name = _clean_text(company.get("name", "Lever"), 80)
-        category = _clean_text(company.get("category", "savunma"), 40) or "savunma"
+        category = _clean_text(company.get("category", "genel"), 40) or "genel"
         source = f"{comp_name} (Lever)"
 
         jobs: List[JobPosting] = []
@@ -125,7 +125,7 @@ class GreenhouseApiScraper(BaseScraper):
             return []
         limit = _bounded_limit(company.get("limit", 40))
         comp_name = _clean_text(company.get("name", "Greenhouse"), 80)
-        category = _clean_text(company.get("category", "remote"), 40) or "remote"
+        category = _clean_text(company.get("category", "genel"), 40) or "genel"
         source = f"{comp_name} (Greenhouse)"
 
         jobs: List[JobPosting] = []
