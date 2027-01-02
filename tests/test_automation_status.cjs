@@ -97,5 +97,31 @@ test('loadLatestRuns degrades gracefully when one GitHub endpoint is unavailable
 test('workflow IDs point to the public repository automation workflows', () => {
   assert.equal(AutomationStatus.WORKFLOWS.scanner.id, 475234114);
   assert.equal(AutomationStatus.WORKFLOWS.tests.id, 475398136);
-  assert.match(AutomationStatus.WORKFLOWS.scanner.endpoint, /halukcansarioz\/Job-Finder-Radar/);
+  assert.match(AutomationStatus.WORKFLOWS.scanner.endpoint, /halukcansarioz\\/Job-Finder-Radar/);
+});
+
+test('init uses the ambient browser root for document and fetch defaults', async () => {
+  const previousDocument = globalThis.document;
+  const previousFetch = globalThis.fetch;
+  const requested = [];
+
+  globalThis.document = { getElementById: () => null };
+  globalThis.fetch = async url => {
+    requested.push(url);
+    return { ok: true, json: async () => ({ workflow_runs: [] }) };
+  };
+
+  try {
+    const refresh = AutomationStatus.init();
+    assert.equal(typeof refresh, 'function');
+    await new Promise(resolve => setImmediate(resolve));
+    const results = await refresh();
+    assert.deepEqual(Object.keys(results).sort(), ['scanner', 'tests']);
+    assert.equal(requested.length, 4);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = previousFetch;
+  }
 });
