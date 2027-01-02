@@ -12,6 +12,7 @@
   <script src="./application-assistant.js"></script>
   <script src="./application-history.js"></script>
   <script src="./follow-up-tracker.js"></script>
+  <script src="./publication-freshness.js"></script>
   <script src="./profile-transfer.js"></script>
   <script src="./application-backup.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
@@ -1460,6 +1461,8 @@
         const nextStepTone = nextStep && nextStep.priority <= 1 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-sky-100 bg-sky-50 text-sky-900';
         const checkedAt = j.availabilityCheckedAt ? new Date(j.availabilityCheckedAt) : null;
         const checkedAtText = checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt.toLocaleString('tr-TR') : 'Henüz kontrol edilmedi';
+        const publication = window.PublicationFreshness?.classify(j.publishedAt) || null;
+        const publishedDateText = window.PublicationFreshness?.formatDate(j.publishedAt) || '';
         const checkedHttpText = Number.isInteger(j.availabilityHttpStatus) ? ' · HTTP ' + j.availabilityHttpStatus : '';
         const allSourceLinks = Array.isArray(j.sourceLinks) ? j.sourceLinks : [];
         const primaryUrl = safeHttpUrl(j.url);
@@ -1479,7 +1482,9 @@
                 ${turkeyEligibility ? `<span title="${escapeHtml(turkeyEligibility.reason)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${eligibilityTone}">${escapeHtml(turkeyEligibility.label)}</span>` : ''}
                 ${visaSupport ? `<span title="${escapeHtml(visaSupport.reason)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${visaTone}">${escapeHtml(visaSupport.label)}</span>` : ''}
                 ${availabilityBadge(j)}
-                ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
+                ${j.date ? `<span class="text-[11px] text-slate-400" title="İlanın radarda ilk görüldüğü tarih">Eklendi: ${escapeHtml(j.date)}</span>` : ''}
+                ${publishedDateText ? `<span class="text-[11px] font-medium text-slate-600">Yayın: ${escapeHtml(publishedDateText)}</span>` : ''}
+                ${publication ? `<span data-publication-freshness="${publication.status}" title="${publication.ageDays === null ? 'Kaynak tarihi ileri bir tarih gösteriyor.' : 'Yayın tarihi üzerinden ' + publication.ageDays + ' gün geçti.'}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${publication.css}">${escapeHtml(publication.label)}</span>` : ''}
               </div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
@@ -3232,6 +3237,9 @@
             : '';
           const hasAvailability = validAvailability.has(row.availability);
           const availability = hasAvailability ? row.availability : 'unknown';
+          const publishedAt = typeof row.published_at === 'string' && row.published_at.length <= 50
+            ? row.published_at
+            : '';
           const httpStatus = Number.isInteger(row.availability_http_status) && row.availability_http_status >= 100 && row.availability_http_status <= 599
             ? row.availability_http_status
             : null;
@@ -3254,6 +3262,11 @@
             });
             if (incomingSourceLinks.length && JSON.stringify(existing.sourceLinks || []) !== JSON.stringify(incomingSourceLinks)) {
               existing.sourceLinks = incomingSourceLinks;
+              updated++;
+            }
+            // A feed without a publication date must not erase a date already known locally.
+            if (publishedAt && existing.publishedAt !== publishedAt) {
+              existing.publishedAt = publishedAt;
               updated++;
             }
             // Older feeds without availability metadata must not erase a newer local result.
@@ -3280,6 +3293,7 @@
             url: row.url || '#',
             sourceLinks: Array.isArray(row.source_links) ? row.source_links : [],
             date: (row.discovered_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+            publishedAt,
             summary: row.summary || '',
             status: row.status || 'yeni',
             notes: row.notes || '',
