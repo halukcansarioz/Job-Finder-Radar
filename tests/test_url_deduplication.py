@@ -162,5 +162,38 @@ class TestCanonicalUrlKeys(unittest.TestCase):
         )
 
 
+class TestSeparateSourceAttribution(unittest.TestCase):
+    def test_himalayas_apply_url_and_source_page_are_both_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            apply_url = "https://apply.example.com/role/123"
+            source_url = "https://himalayas.app/companies/example/jobs/backend-engineer"
+            job = JobPosting(
+                title="Backend Engineer",
+                company="Example",
+                source="Himalayas",
+                url=apply_url,
+                location="Worldwide",
+                summary=LONG_DESCRIPTION,
+                job_id="himalayas-attribution-test",
+                source_url=source_url,
+            )
+
+            storage.upsert_jobs([job])
+            rows = storage.list_jobs(limit=10)
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], apply_url)
+        self.assertEqual(
+            {link["url"] for link in rows[0]["source_links"]},
+            {apply_url, source_url},
+        )
+        source_only = [
+            link for link in rows[0]["source_links"]
+            if link["url"] != apply_url
+        ]
+        self.assertEqual(source_only[0]["source"], "Himalayas")
+
+
 if __name__ == "__main__":
     unittest.main()
