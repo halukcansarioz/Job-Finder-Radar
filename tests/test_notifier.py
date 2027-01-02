@@ -54,6 +54,18 @@ class TestEmailNotifications(unittest.TestCase):
         self.assertIn("E-posta gönderim hatası", message)
         server.login.assert_not_called()
 
+    def test_smtp_authentication_errors_do_not_expose_server_details(self):
+        with patch("src.notifier.smtplib.SMTP") as smtp:
+            server = smtp.return_value.__enter__.return_value
+            server.login.side_effect = RuntimeError("server echoed test-app-password")
+
+            ok, message = send_email_digest("Test", "<p>Test</p>", self.env)
+
+        self.assertFalse(ok)
+        self.assertIn("E-posta gönderilemedi", message)
+        self.assertNotIn("test-app-password", message)
+        self.assertNotIn("server echoed", message)
+
     def test_email_report_escapes_listing_text_and_rejects_unsafe_links(self):
         report = build_html_report(
             [
