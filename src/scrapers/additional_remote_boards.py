@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 import requests
 
 from .base import BaseScraper
-from .freshness import is_stale_publication, normalize_max_age_days
+from .freshness import is_stale_publication, normalize_max_age_days, normalize_publication_date
 from ..models import JobPosting
 from .remote_boards import HEADERS, _bounded_limit, _join_value, _plain_text, _response_json, _safe_http_url
 
@@ -195,6 +195,7 @@ class HimalayasApiScraper(BaseScraper):
             job_id=_stable_id("himalayas", guid or application_link),
             source_url=source_url,  # Visible source attribution link, separate from the Apply URL.
             published_at=published_at,
+            expires_at=normalize_publication_date(item.get("expiryDate")),
         )
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
@@ -420,6 +421,7 @@ class WeWorkRemotelyRssScraper(BaseScraper):
                         summary=summary[:6000],
                         job_id=job_id,
                         published_at=published_at,
+                        expires_at=normalize_publication_date(expiry),
                     )
                 )
                 seen_ids.add(job_id)

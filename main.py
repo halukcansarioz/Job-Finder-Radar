@@ -22,11 +22,18 @@ from src.storage import JobStorage
 from src.scan_metrics import format_source_counts
 
 
+def _configured_storage(cfg=None) -> JobStorage:
+    """Share the source publication-age setting across all database views."""
+    config = cfg if cfg is not None else load_config()
+    max_age = config["sources"]["remote_apis"].get("max_listing_age_days", 60)
+    return JobStorage(DB_PATH, max_listing_age_days=max_age)
+
+
 def cmd_scan(notify: bool = False) -> None:
     cfg = load_config()
     env = get_env_settings()
-    storage = JobStorage(DB_PATH)
     max_listing_age_days = cfg["sources"]["remote_apis"].get("max_listing_age_days", 60)
+    storage = _configured_storage(cfg)
 
     scrapers = [
         DefenseCompanyScraper(
@@ -210,7 +217,7 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
         raise SystemExit("Aday profilinde beceri bulunamadı. 'skills' alanını doldurun.")
 
     jobs = [
-        job for job in JobStorage(DB_PATH).list_recent_jobs(limit=5000)
+        job for job in _configured_storage().list_recent_jobs(limit=5000)
         if job.get("listing_type", "job") == "job"
     ]
     if not jobs:
@@ -238,7 +245,7 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
 
 def cmd_verify(limit: int = 15, timeout: float = 8.0) -> None:
     """Check public job links and refresh the public JSON feed."""
-    storage = JobStorage(DB_PATH)
+    storage = _configured_storage()
     summary = verify_job_availability(storage, limit=limit, timeout=timeout)
     json_path = storage.export_json(DATA_DIR / "jobs.json")
     print(
@@ -292,7 +299,7 @@ def main() -> None:
     if args.command == "scan":
         cmd_scan(notify=args.notify)
     elif args.command == "dashboard":
-        run_dashboard(JobStorage(DB_PATH), port=args.port)
+        run_dashboard(_configured_storage(), port=args.port)
     elif args.command == "verify":
         cmd_verify(limit=args.limit, timeout=args.timeout)
     elif args.command == "test-email":

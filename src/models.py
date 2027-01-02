@@ -21,6 +21,7 @@ class JobPosting:
     listing_type: str = "job"
     source_url: str = ""
     published_at: str = ""
+    expires_at: str = ""
 
     def __post_init__(self) -> None:
         if not self.job_id:
