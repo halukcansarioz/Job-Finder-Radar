@@ -108,6 +108,7 @@ class JobStorage:
                 "availability_http_status": "INTEGER",
                 "availability_not_found_count": "INTEGER NOT NULL DEFAULT 0",
                 "dedupe_key": "TEXT",
+                "url_key": "TEXT",
                 "last_seen_at": "TEXT NOT NULL DEFAULT ''",
             }
             for column, definition in migrations.items():
