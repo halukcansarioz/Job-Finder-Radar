@@ -295,6 +295,16 @@ Yedek; aday profili, ilanlar, başvuru notları/geçmişi, takip tarihleri, kay�
 
 Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tamamlanmadan bulut işlemleri çalışmaz.
 
+## Türkiye'den başvuru konum kontrolü
+
+İlan kartları, kaynakların verdiği konum bilgisini kullanarak Türkiye'den başvuru açısından üç ayrı sinyal gösterir:
+
+- **Konum: Türkiye / worldwide** — konum alanında Türkiye, Türkiye'deki bir şehir veya açıkça worldwide/anywhere/global ifadesi bulunur.
+- **Türkiye konum kısıtı** — kaynak konum alanı belirli başka bir ülke ya da US/UK/EU/EEA/North America only gibi açık bir bölgeyle sınırlıdır.
+- **Ülke koşulunu doğrula** — Europe, EMEA, Asia veya yalnızca Remote gibi ifadeler Türkiye'nin kapsamda olduğunu kanıtlamaz.
+
+Radar filtresinden bu durumlar ayrı ayrı seçilebilir. Bu gösterge iş/oturum izni kararı değildir ve başvuru garantisi vermez. Özellikle çalışma izni, sponsorlu vize, ikamet ve işverenin ülke politikası her ilanın kendi başvuru sayfasında kontrol edilmelidir. Açıkça belirtilmeyen koşullar otomatik olarak uygun kabul edilmez.
+
 ## İlan filtreleri
 
 Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
