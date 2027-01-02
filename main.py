@@ -69,6 +69,8 @@ def cmd_scan(notify: bool = False) -> None:
 
     min_score = cfg["search"].get("min_score", 0)
     scored = []
+    excluded_count = 0
+    below_min_count = 0
     for job in all_jobs:
         listing_type = getattr(job, "listing_type", "job")
         if listing_type == "career_portal":
@@ -79,9 +81,12 @@ def cmd_scan(notify: bool = False) -> None:
             continue
         job.score = score_job(job, cfg["search"])
         if job.score == 0:
+            excluded_count += 1
             continue
         if job.score >= min_score or job.category == "savunma":
             scored.append(job)
+        else:
+            below_min_count += 1
 
     new_jobs = storage.upsert_jobs(scored)
     storage.log_scan(len(all_jobs), len(new_jobs), all_errors)
@@ -94,6 +99,11 @@ def cmd_scan(notify: bool = False) -> None:
         "Tarama tamamlandı. "
         f"Bulunan: {len(all_jobs)} | Gerçek ilan: {actual_matches} | "
         f"Kariyer portalı: {portal_count} | Yeni kayıt: {len(new_jobs)}"
+    )
+    print(
+        "Filtre özeti | "
+        f"Hariç tutulan (score=0): {excluded_count} | "
+        f"Eşik altı (<{min_score}): {below_min_count}"
     )
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
