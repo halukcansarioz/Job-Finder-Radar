@@ -303,6 +303,13 @@ class JobStorage:
                 if url_canonical is not None:
                     canonical_id = url_canonical["job_id"]
                     self._record_job_links(conn, job, canonical_id, observed_at)
+                    if job.source == "Himalayas":
+                        # When a Himalayas listing is merged into an existing record,
+                        # keep its API applicationLink as the primary Apply action.
+                        conn.execute(
+                            "UPDATE jobs SET source = ?, url = ?, url_key = ? WHERE job_id = ?",
+                            (job.source, job.url, url_key, canonical_id),
+                        )
                     conn.execute(
                         "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
                         (job.score, observed_at, canonical_id),
@@ -328,6 +335,13 @@ class JobStorage:
                 if canonical is not None:
                     canonical_id = canonical["job_id"]
                     self._record_job_links(conn, job, canonical_id, observed_at)
+                    if job.source == "Himalayas":
+                        # When a Himalayas listing is merged into an existing record,
+                        # keep its API applicationLink as the primary Apply action.
+                        conn.execute(
+                            "UPDATE jobs SET source = ?, url = ?, url_key = ? WHERE job_id = ?",
+                            (job.source, job.url, url_key, canonical_id),
+                        )
                     conn.execute(
                         "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
                         (job.score, observed_at, canonical_id),
