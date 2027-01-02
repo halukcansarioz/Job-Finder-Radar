@@ -235,6 +235,18 @@ Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını 
 - Görüntü tabanlı/taranmış PDF'ler için OCR bu sürümde yoktur; metin katmanı bulunmayan belgeler manuel doldurulmalıdır.
 - Beceri çıkarımı bilinen beceri adları üzerinde anahtar kelime taramasıdır; CV'nin tamamını semantik olarak değerlendiren bir AI modeli değildir.
 
+## Tam uygulama yedekleme ve geri yükleme
+
+Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlemleri, uygulama verilerini JSON biçiminde taşımak ve geri yüklemek için kullanılır. Sürümlü yedek; ilanları, başvuru durumlarını, notları, başvuru geçmişini, takip tarihlerini, bağlantı doğrulama özetini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket dizinindeki başvuru işaretlerini, kayıtlı aramaları ve arama bildirimlerini kapsar.
+
+İçe aktarma öncesinde dosya biçimi ve en fazla **8 MB** boyut sınırı denetlenir. İlan kimlikleri, durum değerleri, tarih alanları, metin uzunlukları ve HTTP/HTTPS bağlantıları doğrulanır. Yinelenen kimlikler ve desteklenmeyen bağlantı protokolleri reddedilir. Geri yükleme kullanıcı onayı ister; tarayıcı depolamasına yazma başarısız olursa önceki değerler geri yüklenmeye çalışılır. Eski `{ jobs, config }` biçimindeki yedekler de desteklenir.
+
+**Gizlilik:** Tam yedek ad, e-posta, telefon, kişisel not ve başvuru geçmişi içerebilir. Dosyayı GitHub'a veya herkese açık/paylaşılan alanlara yüklemeyin. CV dosyası/metni ve API anahtarı yedeğe eklenmez; yedek tarayıcıda oluşturulur ve sunucuya gönderilmez.
+
+## GitHub Actions otomasyon görünümü
+
+Ayarlar sekmesindeki canlı panel, GitHub Actions API üzerinden ilan tarama ve test iş akışlarının son çalıştırma durumlarını okur. Durum yenileme düğmesi iki iş akışını tekrar sorgular; son çalıştırma zamanı ve Actions bağlantısı gösterilir. API erişilemezse hata açıkça gösterilir. Panel iş akışlarını tetiklemez; manuel tarama başlatmak ve ayrıntılı geçmişi görmek için Actions sayfasını açın.
+
 ## Testler
 
 Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
