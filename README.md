@@ -83,6 +83,16 @@ python main.py verify --limit 25 --timeout 8
 
 Checks only target HTTP/HTTPS and public addresses; local/private network addresses and unsupported ports are rejected. If a GET fallback is required, the response body is opened as a stream and is not downloaded.
 
+## Listing freshness and retention
+
+Whenever a source returns a listing again, the scanner updates the listing and source link `last_seen_at` timestamps to the actual scan time. This is separate from `discovered_at`, which represents the listing's publication/discovery date.
+
+- Listings not seen again by any source within the last 30 days are excluded from the public `data/jobs.json` feed and new email notifications.
+- The same freshness filter applies to CV-matching email selection and profile-based recommendations.
+- Old records are not deleted from SQLite. They remain available in the local dashboard with application history, status, and personal notes intact.
+- The 30-day threshold can be changed with the `FRESH_LISTING_DAYS` constant in `src/storage.py`.
+- A source's limited feed or a temporary scanning outage may cause a still-open listing to disappear from the public feed. Its local record is retained and it returns to the current feed if a source reports it again.
+
 ## Duplicate listings across different sources
 
 When the same position is found on multiple career pages or job platforms during scanning, the system applies conservative matching to reduce unnecessary duplicate records:
