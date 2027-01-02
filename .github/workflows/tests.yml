@@ -66,6 +66,11 @@ jobs:
           node --check application-backup.js
           node --test tests/test_application_backup.cjs
 
+      - name: Yayın tarihi ve güncellik etiketi yardımcılarını test et
+        run: |
+          node --check publication-freshness.js
+          node --test tests/test_publication_freshness_ui.cjs
+
       - name: GitHub Actions durum modülünü test et
         run: |
           node --check automation-status.js
