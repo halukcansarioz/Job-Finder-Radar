@@ -12,7 +12,6 @@ from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.ats import GreenhouseApiScraper, LeverApiScraper
 from src.scrapers.defense import DefenseCompanyScraper
-from src.scrapers.portals import PlatformWatchlistGenerator
 from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
 from src.storage import JobStorage
 from src.scan_metrics import format_source_counts
@@ -53,10 +52,6 @@ def cmd_scan(notify: bool = False) -> None:
             companies=cfg["sources"].get("ats_boards", {}).get("greenhouse", []),
             live_scan=env["live_scan"],
         ),
-        PlatformWatchlistGenerator(
-            cfg["sources"]["platform_watchlists"],
-            cfg["search"]["keywords"],
-        ),
     ]
 
     all_jobs = []
@@ -74,6 +69,12 @@ def cmd_scan(notify: bool = False) -> None:
     min_score = cfg["search"].get("min_score", 0)
     scored = []
     for job in all_jobs:
+        if job.listing_type == "career_portal":
+            job.score = 0
+            scored.append(job)
+            continue
+        if job.listing_type != "job":
+            continue
         job.score = score_job(job, cfg["search"])
         if job.score == 0:
             continue
@@ -85,7 +86,13 @@ def cmd_scan(notify: bool = False) -> None:
     json_path = storage.export_json(DATA_DIR / "jobs.json")
     print(f"JSON çıktı kaydedildi: {json_path}")
 
-    print(f"Tarama tamamlandı. Bulunan: {len(all_jobs)} | Eşleşen: {len(scored)} | Yeni eklenen: {len(new_jobs)}")
+    actual_matches = sum(1 for job in scored if job.listing_type == "job")
+    portal_count = sum(1 for job in scored if job.listing_type == "career_portal")
+    print(
+        "Tarama tamamlandı. "
+        f"Bulunan: {len(all_jobs)} | Gerçek ilan: {actual_matches} | "
+        f"Kariyer portalı: {portal_count} | Yeni kayıt: {len(new_jobs)}"
+    )
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
@@ -98,6 +105,7 @@ def cmd_scan(notify: bool = False) -> None:
     else:
         report_items = storage.list_jobs(limit=max_email_items)
 
+    report_items = [item for item in report_items if item.get("listing_type", "job") == "job"]
     report_path = DATA_DIR / "latest_report.html"
     html_report = build_html_report(report_items, title="İş Bulucu Radarı — Günlük Rapor")
     save_html_report(html_report, report_path)
@@ -149,7 +157,10 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
     if not skills:
         raise SystemExit("Aday profilinde beceri bulunamadı. 'skills' alanını doldurun.")
 
-    jobs = JobStorage(DB_PATH).list_jobs(limit=5000)
+    jobs = [
+        job for job in JobStorage(DB_PATH).list_jobs(limit=5000)
+        if job.get("listing_type", "job") == "job"
+    ]
     if not jobs:
         raise SystemExit("Henüz ilan bulunamadı. Önce 'python main.py scan' komutunu çalıştırın.")
 

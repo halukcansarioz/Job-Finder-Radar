@@ -131,6 +131,7 @@ class DefenseCompanyScraper(BaseScraper):
                 url=company["url"],
                 location="Türkiye",
                 category=self._category(company),
+                listing_type="career_portal",
                 summary=f"{company['name']} resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
             )
 
