@@ -83,3 +83,12 @@ test("does not flag sponsorship that the employer offers", () => {
   });
   assert.equal(result.status, "eligible");
 });
+
+
+test("keeps exact short country names and explicit geography ahead of generic sponsorship text", () => {
+  assert.equal(Eligibility.classify({ location: "UK" }).status, "restricted");
+  assert.equal(Eligibility.classify({
+    location: "US Only",
+    summary: "Visa sponsorship is not available for this role."
+  }).status, "restricted");
+});

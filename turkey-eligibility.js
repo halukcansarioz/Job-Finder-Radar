@@ -131,6 +131,9 @@
       if (pattern.test(location)) return region;
     }
 
+    const exactCountry = findCountry(location);
+    if (exactCountry && exactCountry !== "Turkey") return exactCountry;
+
     // The location field can include a country as part of "Remote - Country".
     // Ignore two-letter aliases here to avoid matching ordinary words.
     for (const [name, aliases] of COUNTRIES) {
@@ -177,8 +180,20 @@
     if (residenceCountry === "Turkey" && locationCountryRestriction) {
       return verify("Konum alanı başka bir ülkeyi sınırlandırırken açıklama Türkiye'de ikameti belirtiyor; işveren sayfasında doğrula.");
     }
+    if (residenceCountry && locationCountryRestriction &&
+        residenceCountry !== "Turkey" && residenceCountry !== locationCountryRestriction) {
+      return verify("Konum alanı ile açıklamadaki ikamet ülkesi farklı görünüyor; işveren sayfasından doğrula.");
+    }
     if (residenceCountry && residenceCountry !== "Turkey" && (locationTurkey || locationWorldwide)) {
       return verify("Konum alanı Türkiye/worldwide derken açıklama başka bir ülkede ikamet şartı getiriyor; işveren sayfasında doğrula.");
+    }
+
+    // Explicit geographic limits are stronger than generic sponsorship wording.
+    if (locationCountryRestriction) {
+      return restricted(locationCountryRestriction, 'İlanın konum alanı "' + locationRaw + '" olarak sınırlandırılmış; Türkiye kapsamı doğrulanamıyor.');
+    }
+    if (residenceCountry && residenceCountry !== "Turkey") {
+      return restricted(residenceCountry, "İlan açıklamasında " + residenceCountry + " konumunda bulunma/ikamet etme şartı açıkça belirtilmiş.");
     }
 
     // Work-authorisation language is a condition to verify, not proof of a legal outcome.
@@ -189,9 +204,6 @@
       return verify("İlan vize/çalışma izni sponsorluğu sunulmadığını veya mevcut çalışma izni gerektiğini belirtiyor; Türkiye'den başvuru koşulunu işverenle doğrula.");
     }
 
-    if (residenceCountry && residenceCountry !== "Turkey") {
-      return restricted(residenceCountry, "İlan açıklamasında " + residenceCountry + " konumunda bulunma/ikamet etme şartı açıkça belirtilmiş.");
-    }
     if (residenceCountry === "Turkey") {
       return eligible("İlan açıklaması Türkiye'de ikamet veya bulunma koşulunu açıkça belirtiyor.");
     }
@@ -200,9 +212,6 @@
     }
     if (locationWorldwide) {
       return eligible("İlanın konum alanı worldwide/anywhere/global ifadesi içeriyor; çalışma izni koşulu ayrıca kontrol edilmeli.");
-    }
-    if (locationCountryRestriction) {
-      return restricted(locationCountryRestriction, 'İlanın konum alanı "' + locationRaw + '" olarak sınırlandırılmış; Türkiye kapsamı doğrulanamıyor.');
     }
     if (location === "europe" || location === "emea" || location === "asia" ||
         location === "europe middle east and africa" || location === "north america") {
