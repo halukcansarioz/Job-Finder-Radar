@@ -56,6 +56,11 @@ jobs:
           node --check profile-transfer.js
           node --test tests/test_profile_transfer.cjs
 
+      - name: Supabase bulut yedekleme yardımcılarını test et
+        run: |
+          node --check cloud-sync.js
+          node --test tests/test_cloud_sync.cjs
+
       - name: Tam uygulama yedekleme yardımcılarını test et
         run: |
           node --check application-backup.js
