@@ -34,6 +34,8 @@ def _is_noise_link(text: str) -> bool:
 
 
 class DefenseCompanyScraper(BaseScraper):
+    name = "Şirket kariyer sayfaları"
+
     """ASELSAN, HAVELSAN, ROKETSAN, Baykar gibi savunma sanayi kariyer sayfalarını tarar."""
 
     def __init__(self, companies: List[Dict], live_scan: bool = True, timeout: int = 12) -> None:
