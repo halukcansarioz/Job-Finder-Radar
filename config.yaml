@@ -127,6 +127,7 @@ sources:
     # Himalayas: public search API; applicationLink remains unchanged (Himalayas attribution).
     himalayas_enabled: true
     himalayas_limit: 40
+    himalayas_max_pages_per_query: 2
     himalayas_queries:
       - "software engineer"
       - "python engineer"
@@ -140,6 +141,7 @@ sources:
     arbeitnow_enabled: true
     arbeitnow_limit: 50
     arbeitnow_remote_only: true
+    arbeitnow_max_pages: 5
 
   ats_boards:
     lever:
