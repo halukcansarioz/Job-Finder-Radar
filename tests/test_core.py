@@ -424,7 +424,7 @@ class TestProfileMatcher(unittest.TestCase):
 
 
 
-
+class TestStatusNotePreservation(unittest.TestCase):
     def test_status_only_update_preserves_existing_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
             storage = JobStorage(Path(tmp) / "status-notes.db")
