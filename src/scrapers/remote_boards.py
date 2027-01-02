@@ -218,7 +218,7 @@ class RemoteOkApiScraper(BaseScraper):
             return [], []
         jobs: List[JobPosting] = []
         errors: List[str] = []
-        params = {"tags": ",".join(self.tags)} if self.tags else None
+        params = None
 
         try:
             resp = requests.get(
@@ -233,6 +233,7 @@ class RemoteOkApiScraper(BaseScraper):
                 raise ValueError("API yanıtı ilan listesi değil.")
 
             skipped = 0
+            tag_filters = [tag.lower() for tag in self.tags if tag.strip()]
             for item in data:
                 if not isinstance(item, dict):
                     skipped += 1
@@ -250,6 +251,10 @@ class RemoteOkApiScraper(BaseScraper):
                 published = str(item.get("date") or "")[:10]
                 tags_text = _join_value(item.get("tags"))
                 description = _plain_text(item.get("description"))
+                if tag_filters:
+                    haystack = f"{title} {tags_text} {description}".lower()
+                    if not any(tag in haystack for tag in tag_filters):
+                        continue
                 details = [f"Yayın: {published}" if published else "", tags_text]
                 summary = " | ".join(part for part in details if part)
                 if description:
