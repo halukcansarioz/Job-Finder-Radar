@@ -151,7 +151,7 @@
       return verify('İlanın konum alanı "' + locationRaw + '" gibi geniş bir bölge belirtiyor; Türkiye kapsamını işveren sayfasından doğrula.');
     }
     return verify(locationRaw
-      ? 'İlanın konum alanı "' + locationRaw + '" olarak belirtilmiş; Türkiye'den çalışmaya izin verilip verilmediği net değil.'
+      ? 'İlanın konum alanı "' + locationRaw + '" olarak belirtilmiş; Türkiye konumundan çalışmaya izin verilip verilmediği net değil.'
       : "İlan Türkiye'den uzaktan çalışmaya veya başvuruya uygun olduğunu açıkça belirtmiyor.");
   }
 
