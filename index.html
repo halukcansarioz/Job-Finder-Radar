@@ -15,6 +15,7 @@
   <script src="./profile-transfer.js"></script>
   <script src="./company-directory.js"></script>
   <script src="./saved-searches.js"></script>
+  <script src="./job-filters.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -74,6 +75,10 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnHeaderCv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>CV Yükle</span>
+        </button>
         <button id="btnFetchRemote" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 transition cursor-pointer">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Canlı Remote Tara</span>
@@ -157,6 +162,17 @@
             <option value="company">Şirkete Göre (A-Z)</option>
             <option value="profile">Profil Uyumuna Göre</option>
           </select>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-2 mt-3">
+          <select id="jfCity" aria-label="Şehir" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şehirler</option></select>
+          <select id="jfCompany" aria-label="Şirket" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şirketler</option></select>
+          <select id="jfLevel" aria-label="Düzey" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm düzeyler</option><option value="staj">Staj</option><option value="yeni">Yeni mezun / Junior</option><option value="kidemli">Kıdemli / Yönetici</option><option value="teknisyen">Teknisyen / Operatör</option><option value="diger">Diğer</option></select>
+          <select id="jfMode" aria-label="Çalışma şekli" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Çalışma: tümü</option><option value="uzaktan">Uzaktan</option><option value="hibrit">Hibrit</option><option value="belirsiz">Belirtilmemiş / Ofis</option></select>
+          <select id="jfDays" aria-label="Eklenme tarihi" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm tarihler</option><option value="1">Son 24 saat</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
+          <select id="jfView" aria-label="Görünüm" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm ilanlar</option><option value="favorites">Favorilerim</option><option value="hidden">Gizlediklerim</option></select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <button type="button" id="jfClear" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer">Filtreleri temizle</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-1.5" id="quickChips">
           <button type="button" data-chip="all" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer">Tümü</button>
@@ -1309,7 +1325,7 @@
       else if (sort === 'date') list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       else if (sort === 'company') list.sort((a, b) => a.company.localeCompare(b.company, 'tr'));
       else if (sort === 'profile') list.sort((a, b) => (b._profileMatch.score ?? -1) - (a._profileMatch.score ?? -1) || b._score - a._score);
-      return list;
+      return window.JobFilters ? window.JobFilters.apply(list) : list;
     }
 
     function scoreBadgeClass(score) {
@@ -1352,7 +1368,7 @@
         return;
       }
 
-      container.innerHTML = filtered.map(j => {
+      container.innerHTML = (window.JobFilters?.page(filtered) ?? filtered).map(j => {
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
         const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
@@ -1408,6 +1424,8 @@
               <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
+              <button type="button" data-jf-fav="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-700 cursor-pointer">${window.JobFilters?.isFavorite(j.id) ? '★ Favoride' : '☆ Favori'}</button>
+              <button type="button" data-jf-hide="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500 cursor-pointer">${window.JobFilters?.isHidden(j.id) ? 'Geri getir' : 'İlgilenmiyorum'}</button>
               <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
                 <span>Başvur</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -1415,7 +1433,7 @@
             </div>
           </article>
         `;
-      }).join('');
+      }).join('') + (window.JobFilters?.moreButton(filtered.length) ?? '');
     }
 
     function renderKanban() {
@@ -2380,6 +2398,14 @@
       }
       document.getElementById('coverText').value = text;
       showToast('AI ön yazısı taslağa aktarıldı. Göndermeden önce düzenleyip kontrol et.', 'success');
+    });
+
+    window.JobFilters?.init(() => { renderJobList(); if (window.lucide) lucide.createIcons(); });
+    document.getElementById('btnHeaderCv').addEventListener('click', () => {
+      switchTab('settings');
+      const input = document.getElementById('inputCvFile');
+      input.scrollIntoView({ block: 'center' });
+      input.click();
     });
 
     document.getElementById('quickChips').addEventListener('click', (e) => {

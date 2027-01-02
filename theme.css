@@ -32,12 +32,12 @@ body #toastContainer > *{border-radius:14px}
 
 /* Telefon: uygulama gibi alt menü */
 @media (max-width:767px){
-  body header{position:static}
+  body header,body header.sticky{position:static}
   body header > div:first-child{padding-bottom:.75rem}
   body header > div:last-child{position:fixed;left:0;right:0;bottom:0;z-index:40;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 24px -18px rgba(17,24,39,.35);padding-bottom:env(safe-area-inset-bottom)}
   body header > div:last-child > div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
   body header .nav-tab{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px;border-radius:14px;font-size:10.5px;line-height:1.2;white-space:normal;text-align:center}
-  body main{padding-bottom:104px}
+  body main,body main[class]{padding-bottom:104px}
   body #kpiBar{gap:.6rem}
   body #kpiBar > div{padding:.8rem}
   body #kpiBar > div > div:last-child{width:2rem;height:2rem}

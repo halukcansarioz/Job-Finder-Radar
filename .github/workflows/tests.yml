@@ -76,6 +76,11 @@ jobs:
           node --check application-history.js
           node --test tests/test_application_history.cjs
 
+      - name: İlan filtresi testleri
+        run: |
+          node --check job-filters.js
+          node --test tests/test_job_filters.cjs
+
       - name: Şirket dizini testleri
         run: |
           node --check company-directory.js
