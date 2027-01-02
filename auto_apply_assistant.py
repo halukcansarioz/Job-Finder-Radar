@@ -2,10 +2,12 @@
 İş Bulucu Radarı — Yerel Yarı Otomatik Başvuru Asistanı (Playwright)
 
 Güvenlik ve Hesap Koruma Tasarımı:
-- Kendi bilgisayarınızda ve görünür tarayıcı penceresinde (headless=False) çalışır.
-- Şifre istemez veya saklamaz; oturumlarınız yerel ./browser_profile klasöründe kalır.
-- Standart form alanlarını (ad, soyad, e-posta, telefon, ön yazı, CV PDF) doldurmayı dener.
-- SON "Başvuruyu Gönder / Submit" butonuna ASLA otomatik tıklamaz; kontrol sizdedir.
+- Görünür tarayıcıda çalışır; varsayılan olarak geçici ve yalıtılmış tarayıcı oturumu açar.
+- Varsayılan olarak profil alanlarını doldurmaz ve CV yüklemez.
+- --allow-autofill ve her site için ayrı onay olmadan kişisel alanları doldurmaz.
+- CV yüklemesi --allow-cv-upload ve her site için ayrı onay gerektirir.
+- Yerel/özel ağ hedefleri ve standart dışı URL'ler tarayıcı isteklerinde engellenir.
+- Başvuru gönderme düğmesine otomatik tıklamaz; başvuru durumu ancak kullanıcı onayıyla güncellenir.
 
 Kurulum:
     pip install playwright
@@ -220,9 +222,9 @@ def main() -> None:
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        print("Playwright kurulu değil. Kurmak için:
-  pip install playwright
-  playwright install chromium")
+        print("Playwright kurulu değil. Kurmak için:")
+        print("  pip install playwright")
+        print("  playwright install chromium")
         return
 
     profile = load_profile()
@@ -258,8 +260,8 @@ def main() -> None:
 
         try:
             for idx, job in enumerate(jobs, start=1):
-                print("
-" + "=" * 68)
+                print()
+                print("=" * 68)
                 print(f"[{idx}/{len(jobs)}] {job['company']} — {job['title']} (Skor: {job['score']})")
 
                 try:
