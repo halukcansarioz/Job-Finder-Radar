@@ -1463,6 +1463,13 @@
         const checkedAtText = checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt.toLocaleString('tr-TR') : 'Henüz kontrol edilmedi';
         const publication = window.PublicationFreshness?.classify(j.publishedAt) || null;
         const publishedDateText = window.PublicationFreshness?.formatDate(j.publishedAt) || '';
+        const publicationTone = publication ? ({
+          new: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          current: 'bg-sky-50 text-sky-800 border-sky-200',
+          recent: 'bg-amber-50 text-amber-800 border-amber-200',
+          old: 'bg-slate-100 text-slate-600 border-slate-200',
+          future: 'bg-amber-50 text-amber-800 border-amber-200'
+        }[publication.status] || 'bg-slate-100 text-slate-600 border-slate-200') : '';
         const checkedHttpText = Number.isInteger(j.availabilityHttpStatus) ? ' · HTTP ' + j.availabilityHttpStatus : '';
         const allSourceLinks = Array.isArray(j.sourceLinks) ? j.sourceLinks : [];
         const primaryUrl = safeHttpUrl(j.url);
@@ -1484,7 +1491,7 @@
                 ${availabilityBadge(j)}
                 ${j.date ? `<span class="text-[11px] text-slate-400" title="İlanın radarda ilk görüldüğü tarih">Eklendi: ${escapeHtml(j.date)}</span>` : ''}
                 ${publishedDateText ? `<span class="text-[11px] font-medium text-slate-600">Yayın: ${escapeHtml(publishedDateText)}</span>` : ''}
-                ${publication ? `<span data-publication-freshness="${publication.status}" title="${publication.ageDays === null ? 'Kaynak tarihi ileri bir tarih gösteriyor.' : 'Yayın tarihi üzerinden ' + publication.ageDays + ' gün geçti.'}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${publication.css}">${escapeHtml(publication.label)}</span>` : ''}
+                ${publication ? `<span data-publication-freshness="${publication.status}" title="${publication.ageDays === null ? 'Kaynak tarihi ileri bir tarih gösteriyor.' : 'Yayın tarihi üzerinden ' + publication.ageDays + ' gün geçti.'}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${publicationTone}">${escapeHtml(publication.label)}</span>` : ''}
               </div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
