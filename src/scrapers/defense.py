@@ -63,7 +63,7 @@ class DefenseCompanyScraper(BaseScraper):
             text = " ".join(a.get_text(" ", strip=True).split())
             low = tr_lower(text)
             norm_title = " ".join(low.split())
-            portal_labels = {"all positions", "open positions", "tüm pozisyonlar", "açık pozisyonlar"}
+            portal_labels = {"all positions", "tüm pozisyonlar"}
             is_portal_label = norm_title in portal_labels
             if _is_noise_link(text) and not is_portal_label:
                 continue
