@@ -1,0 +1,115 @@
+name: Purge historical SQLite database snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type exactly: PURGE JOBS DB HISTORY'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  purge-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate explicit confirmation and target branch
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRMATION" != "PURGE JOBS DB HISTORY" ]]; then
+            echo "::error::Confirmation text did not match. No repository changes were made."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Run this workflow from the main branch only."
+            exit 1
+          fi
+
+      - name: Mirror-clone every branch and tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+          git clone --mirror "$AUTH_URL" repository.git
+
+          BRANCH_COUNT="$(git --git-dir=repository.git for-each-ref --format='%(refname)' refs/heads | wc -l)"
+          TAG_COUNT="$(git --git-dir=repository.git for-each-ref --format='%(refname)' refs/tags | wc -l)"
+          echo "Branches included: $BRANCH_COUNT"
+          echo "Tags included: $TAG_COUNT"
+
+          if [[ "$BRANCH_COUNT" -eq 0 ]]; then
+            echo "::error::No branch references were fetched; refusing to rewrite."
+            exit 1
+          fi
+
+          if ! git --git-dir=repository.git rev-list --objects --all | awk '$2 == "data/jobs.db" { found=1 } END { exit !found }'; then
+            echo "::error::The historical database path was not found in fetched refs. No refs were pushed."
+            exit 1
+          fi
+
+      - name: Install git-filter-repo in an isolated environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/filter-repo-venv"
+          "$RUNNER_TEMP/filter-repo-venv/bin/pip" install --disable-pip-version-check git-filter-repo
+          echo "$RUNNER_TEMP/filter-repo-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Remove data/jobs.db from all reachable history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git --git-dir=repository.git filter-repo --force --path data/jobs.db --invert-paths
+
+          if git --git-dir=repository.git rev-list --objects --all | awk '$2 == "data/jobs.db" { found=1 } END { exit !found }'; then
+            echo "::error::The database path is still reachable after filtering. No refs were pushed."
+            exit 1
+          fi
+
+          # git-filter-repo removes the original remote intentionally.
+          git --git-dir=repository.git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+
+      - name: Force-update every branch and tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          git --git-dir=repository.git push --force origin '+refs/heads/*:refs/heads/*'
+
+          if git --git-dir=repository.git for-each-ref --format='%(refname)' refs/tags | grep -q .; then
+            git --git-dir=repository.git push --force origin '+refs/tags/*:refs/tags/*'
+          fi
+
+      - name: Verify the rewritten remote refs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+          git clone --mirror "$AUTH_URL" verify.git
+
+          if git --git-dir=verify.git rev-list --objects --all | awk '$2 == "data/jobs.db" { found=1 } END { exit !found }'; then
+            echo "::error::The database path is still reachable from advertised branch/tag refs."
+            exit 1
+          fi
+
+          BRANCH_COUNT="$(git --git-dir=verify.git for-each-ref --format='%(refname)' refs/heads | wc -l)"
+          TAG_COUNT="$(git --git-dir=verify.git for-each-ref --format='%(refname)' refs/tags | wc -l)"
+          echo "Verified rewritten branches: $BRANCH_COUNT"
+          echo "Verified rewritten tags: $TAG_COUNT"
+          echo "The repository's advertised branches and tags no longer reference data/jobs.db."
+          echo "::notice::GitHub may retain cached or pull-request references outside the branch/tag refs. Contact GitHub Support if the removed file contained sensitive information."
