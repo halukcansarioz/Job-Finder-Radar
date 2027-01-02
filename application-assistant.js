@@ -45,46 +45,95 @@
     return unique(raw.concat(catalogueSkills));
   }
 
+  function classifyRequirement(context) {
+    const text = normalise(context);
+    const required = /\b(required|must have|must possess|mandatory|essential|minimum|need to have|requirements)\b|zorunlu|gereklidir|gerekli|olmali|sart|aranan nitelik|temel bilgi/.test(text);
+    const preferred = /\b(preferred|nice to have|desirable|a plus|bonus|ideally)\b|tercihen|tercih sebebi|arti puan|olursa tercih/.test(text);
+    if (required) return "required";
+    if (preferred) return "preferred";
+    return "mentioned";
+  }
+
   function extractJobRequirements(job) {
     const title = String((job && job.title) || "");
     const summary = String((job && job.summary) || "");
     const sourceText = title + "\n" + summary;
-    const skills = cvParser && typeof cvParser.extractSkills === "function"
-      ? cvParser.extractSkills(sourceText)
-      : [];
-    return unique(skills).map(function (skill) {
-      const normalisedTitle = normalise(title);
-      const source = normalisedTitle.includes(normalise(skill)) ? "title" : "summary";
-      return { name: skill, source: source };
+    const normalizedTitle = normalise(title);
+    const occurrences = cvParser && typeof cvParser.extractSkillOccurrences === "function"
+      ? cvParser.extractSkillOccurrences(sourceText)
+      : (cvParser && typeof cvParser.extractSkills === "function"
+        ? cvParser.extractSkills(sourceText).map(name => ({
+            name: name, position: normalise(sourceText).indexOf(normalise(name)),
+            context: normalise(sourceText)
+          }))
+        : []);
+    const byName = new Map();
+    const priority = { mentioned: 1, preferred: 2, required: 3, core: 4 };
+    occurrences.forEach(occurrence => {
+      const name = String(occurrence.name || "").trim();
+      if (!name) return;
+      const source = occurrence.position >= 0 && occurrence.position < normalizedTitle.length ? "title" : "summary";
+      const level = source === "title" ? "core" : classifyRequirement(occurrence.context || "");
+      const item = { name, source, level, context: String(occurrence.context || "").slice(0, 240) };
+      const key = normalise(name);
+      const previous = byName.get(key);
+      if (!previous || priority[level] > priority[previous.level]) byName.set(key, item);
     });
+    return Array.from(byName.values());
   }
 
   function analyseApplication(job, profile) {
     const requirements = extractJobRequirements(job || {});
     const candidateSkills = splitProfileSkills(profile || {});
     const candidateKeys = new Set(candidateSkills.map(normalise));
-    const matchedSkills = [];
-    const missingSkills = [];
+    const matchedSkills = [], missingSkills = [];
+    const matchedRequiredSkills = [], missingRequiredSkills = [];
+    const matchedPreferredSkills = [], missingPreferredSkills = [];
+    const details = [];
 
-    for (const requirement of requirements) {
-      if (candidateKeys.has(normalise(requirement.name))) {
-        matchedSkills.push(requirement.name);
-      } else {
-        missingSkills.push(requirement.name);
-      }
+    if (!requirements.length) {
+      return {
+        requirements: [], matchedSkills: [], missingSkills: [],
+        matchedRequiredSkills: [], missingRequiredSkills: [],
+        matchedPreferredSkills: [], missingPreferredSkills: [],
+        profileSkills: candidateSkills, details: [],
+        coverage: null, score: null, requiredCoverage: null,
+        confidence: "low", method: "insufficient_job_evidence", hasRequirements: false
+      };
     }
 
-    const coverage = requirements.length
-      ? Math.round((matchedSkills.length / requirements.length) * 100)
-      : null;
+    let totalWeight = 0, matchedWeight = 0, requiredWeight = 0, matchedRequiredWeight = 0;
+    for (const requirement of requirements) {
+      const weight = requirement.level === "core" || requirement.level === "required"
+        ? 3 : requirement.level === "preferred" ? 1 : 1.5;
+      const isMatch = candidateKeys.has(normalise(requirement.name));
+      totalWeight += weight;
+      (isMatch ? matchedSkills : missingSkills).push(requirement.name);
+      if (isMatch) matchedWeight += weight;
+      if (requirement.level === "core" || requirement.level === "required") {
+        requiredWeight += weight;
+        (isMatch ? matchedRequiredSkills : missingRequiredSkills).push(requirement.name);
+        if (isMatch) matchedRequiredWeight += weight;
+      }
+      if (requirement.level === "preferred") {
+        (isMatch ? matchedPreferredSkills : missingPreferredSkills).push(requirement.name);
+      }
+      details.push({
+        skill: requirement.name, level: requirement.level, source: requirement.source,
+        context: requirement.context, matched: isMatch
+      });
+    }
 
+    const coverage = totalWeight ? Math.round((matchedWeight / totalWeight) * 100) : null;
+    const explicitPriority = requirements.some(item => ["required", "preferred"].includes(item.level));
     return {
-      requirements: requirements.map(function (item) { return item.name; }),
-      matchedSkills: matchedSkills,
-      missingSkills: missingSkills,
-      profileSkills: candidateSkills,
-      coverage: coverage,
-      hasRequirements: requirements.length > 0
+      requirements: requirements.map(item => item.name),
+      matchedSkills, missingSkills, matchedRequiredSkills, missingRequiredSkills,
+      matchedPreferredSkills, missingPreferredSkills, profileSkills: candidateSkills,
+      details, coverage, score: coverage,
+      requiredCoverage: requiredWeight ? Math.round((matchedRequiredWeight / requiredWeight) * 100) : null,
+      confidence: explicitPriority ? "high" : "medium",
+      method: "job_requirements", hasRequirements: true
     };
   }
 
