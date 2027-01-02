@@ -132,7 +132,7 @@ Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Baş
 ## Ayarlar ve yeni kaynak ekleme
 
 - Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
-- Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır.
+- Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır. Her kaynağa `category: "savunma"` veya `category: "genel"` ekleyerek sektörünü belirtin; alan eksikse ilan güvenli varsayılan olarak genel sınıflanır. Savunma bonusu ve minimum puan istisnası yalnızca açıkça savunma olarak etiketlenen kaynaklara uygulanır.
 - Uzaktan iş API'si `sources.remote_apis` altında açılıp kapatılabilir.
 - Yeni bir özel scraper, `src/scrapers/base.py` sınıfından türetilerek `src/scrapers/` altına eklenebilir.
 
