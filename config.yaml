@@ -95,6 +95,16 @@ sources:
   remote_apis:
     remotive_enabled: true
     remotive_limit: 20
+    # Jobicy: Son 7 günlük remote ilan akışı; "anywhere,europe" uygunluk filtresi.
+    jobicy_enabled: true
+    jobicy_limit: 50
+    jobicy_geo: "anywhere,europe"
+    # Remote OK: herkese açık JSON akışı; kaynak adı ve ilan bağlantısı korunur.
+    remoteok_enabled: true
+    remoteok_limit: 30
+    remoteok_tags:
+      - "programming"
+      - "devops"
 
   platform_watchlists:
     - name: "LinkedIn İş İlanları"
