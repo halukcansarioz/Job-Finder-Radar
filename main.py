@@ -13,6 +13,11 @@ from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.ats import GreenhouseApiScraper, LeverApiScraper
 from src.scrapers.defense import DefenseCompanyScraper
 from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
+from src.scrapers.additional_remote_boards import (
+    ArbeitnowApiScraper,
+    HimalayasApiScraper,
+    WeWorkRemotelyRssScraper,
+)
 from src.storage import JobStorage
 from src.scan_metrics import format_source_counts
 
@@ -42,6 +47,27 @@ def cmd_scan(notify: bool = False) -> None:
             enabled=cfg["sources"]["remote_apis"].get("remoteok_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("remoteok_limit", 30),
             tags=cfg["sources"]["remote_apis"].get("remoteok_tags", ["programming", "devops"]),
+            live_scan=env["live_scan"],
+        ),
+        HimalayasApiScraper(
+            enabled=cfg["sources"]["remote_apis"].get("himalayas_enabled", True),
+            limit=cfg["sources"]["remote_apis"].get("himalayas_limit", 40),
+            queries=cfg["sources"]["remote_apis"].get(
+                "himalayas_queries",
+                ["software engineer", "python engineer", "QA engineer", "embedded software"],
+            ),
+            live_scan=env["live_scan"],
+        ),
+        WeWorkRemotelyRssScraper(
+            enabled=cfg["sources"]["remote_apis"].get("weworkremotely_enabled", True),
+            limit=cfg["sources"]["remote_apis"].get("weworkremotely_limit", 50),
+            feed_url=cfg["sources"]["remote_apis"].get("weworkremotely_feed", ""),
+            live_scan=env["live_scan"],
+        ),
+        ArbeitnowApiScraper(
+            enabled=cfg["sources"]["remote_apis"].get("arbeitnow_enabled", True),
+            limit=cfg["sources"]["remote_apis"].get("arbeitnow_limit", 50),
+            remote_only=cfg["sources"]["remote_apis"].get("arbeitnow_remote_only", True),
             live_scan=env["live_scan"],
         ),
         LeverApiScraper(
