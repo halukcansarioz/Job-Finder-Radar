@@ -19,6 +19,10 @@ search:
     - "veri"
     - "data"
     - "staj"
+    - "developer"
+    - "geliştirici"
+    - "test"
+    - "qa"
   exclude_keywords:
     - "şoför"
     - "temizlik"
@@ -32,6 +36,9 @@ search:
     - "Uzaktan"
     - "Remote"
     - "Hibrit"
+    - "Worldwide"
+    - "Europe"
+    - "Global"
   min_score: 25
 
 notifications:

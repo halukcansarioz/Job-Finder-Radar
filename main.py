@@ -63,6 +63,7 @@ def cmd_scan(notify: bool = False) -> None:
     all_errors = []
     for scraper in scrapers:
         found, errs = scraper.fetch()
+        print(f"  - {scraper.name}: {len(found)} ilan | {len(errs)} hata")
         scraper_name = getattr(scraper, "name", scraper.__class__.__name__)
         print(
             f"Kaynak taraması | {scraper_name}: {len(found)} ilan | "

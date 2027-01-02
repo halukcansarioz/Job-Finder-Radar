@@ -6,6 +6,7 @@ from .base import BaseScraper
 from ..models import JobPosting
 
 LEVER_API_HOST = "api.lever.co"
+LEVER_EU_API_HOST = "api.eu.lever.co"
 GREENHOUSE_API_HOST = "boards-api.greenhouse.io"
 
 
@@ -94,7 +95,9 @@ class LeverApiScraper(BaseScraper):
             name = str(company.get("name", slug or "Lever")).strip()
             if not slug:
                 continue
-            endpoint = urlunparse(("https", LEVER_API_HOST, f"/v0/postings/{quote(slug, safe='')}", "", "mode=json", ""))
+            region = str(company.get("region", "us")).strip().lower()
+            host = LEVER_EU_API_HOST if region == "eu" else LEVER_API_HOST
+            endpoint = urlunparse(("https", host, f"/v0/postings/{quote(slug, safe='')}", "", "mode=json", ""))
             try:
                 resp = requests.get(endpoint, timeout=self.timeout)
                 resp.raise_for_status()
