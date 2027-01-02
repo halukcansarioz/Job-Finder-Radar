@@ -18,6 +18,7 @@
   const MAX_KNOWN_JOB_IDS = 10000;
   const MAX_SEARCH_TERMS = 12;
   const MAX_SEARCH_NOTIFICATIONS = 100;
+  const MAX_MARKED_JOB_IDS = 10000;
   const JOB_STATUSES = new Set([
     "yeni", "incelendi", "kaydedildi", "basvuruldu",
     "mulakat", "teklif", "kabul", "red"
@@ -393,6 +394,33 @@
     });
   }
 
+  function normalizeJobFilterMarks(value) {
+    if (value == null) return { favorites: [], hidden: [] };
+    if (!isObject(value)) throw new Error("Favori ve gizlenen ilan kayıtları geçerli bir nesne olmalıdır.");
+    const normalizeIds = (items, field) => {
+      if (items == null) return [];
+      if (!Array.isArray(items)) throw new Error(field + " bir ilan kimliği listesi olmalıdır.");
+      if (items.length > MAX_MARKED_JOB_IDS) {
+        throw new Error(field + " en fazla " + MAX_MARKED_JOB_IDS + " ilan içerebilir.");
+      }
+      const seen = new Set();
+      const result = [];
+      for (const rawId of items) {
+        const id = cleanString(rawId, field + " ilan kimliği", 180);
+        if (!id) continue;
+        if (!seen.has(id)) {
+          seen.add(id);
+          result.push(id);
+        }
+      }
+      return result;
+    };
+    return {
+      favorites: normalizeIds(value.favorites, "Favoriler"),
+      hidden: normalizeIds(value.hidden, "Gizlenen ilanlar")
+    };
+  }
+
   function normalizeState(value) {
     if (!isObject(value)) throw new Error("Yedek içeriği geçerli bir nesne değil.");
     return {
@@ -401,6 +429,7 @@
       profile: normalizeProfile(value.profile),
       prepItems: normalizePrepItems(value.prepItems),
       companyApplications: normalizeCompanyApplications(value.companyApplications),
+      jobFilterMarks: normalizeJobFilterMarks(value.jobFilterMarks),
       savedSearches: normalizeSavedSearches(value.savedSearches),
       searchNotifications: normalizeSearchNotifications(value.searchNotifications)
     };
@@ -444,7 +473,8 @@
           jobs: normalizeJobs(parsed.jobs),
           config: normalizeConfig(parsed.config)
         },
-        includesSearchData: false
+        includesSearchData: false,
+        includesJobFilterMarks: false
       };
     }
 
@@ -454,11 +484,14 @@
     const includesSearchData = isObject(parsed.state) &&
       Object.prototype.hasOwnProperty.call(parsed.state, "savedSearches") &&
       Object.prototype.hasOwnProperty.call(parsed.state, "searchNotifications");
+    const includesJobFilterMarks = isObject(parsed.state) &&
+      Object.prototype.hasOwnProperty.call(parsed.state, "jobFilterMarks");
     return {
       format: FORMAT,
       version: VERSION,
       legacy: false,
       includesSearchData,
+      includesJobFilterMarks,
       exportedAt: cleanString(parsed.exportedAt, "Yedek tarihi", 64),
       state: normalizeState(parsed.state)
     };
@@ -472,6 +505,8 @@
     MAX_PREP_ITEMS,
     MAX_SAVED_SEARCHES,
     MAX_SEARCH_NOTIFICATIONS,
+    MAX_MARKED_JOB_IDS,
+    normalizeJobFilterMarks,
     normalizeJob,
     normalizeJobs,
     normalizeState,
