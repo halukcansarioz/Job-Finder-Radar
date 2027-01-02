@@ -121,5 +121,6 @@ def send_email_digest(
             server.login(user, password)
             server.sendmail(user, [recipient], msg.as_string())
         return True, f"E-posta gönderildi -> {recipient}"
-    except Exception as exc:
-        return False, f"E-posta gönderim hatası: {exc}"
+    except Exception:
+        # SMTP sunucu hata metinleri hassas ayrıntılar içerebilir; kullanıcıya yansıtma.
+        return False, "E-posta gönderilemedi. SMTP ayarlarını ve sunucu erişimini kontrol edin."
