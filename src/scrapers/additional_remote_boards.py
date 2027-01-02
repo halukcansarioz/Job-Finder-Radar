@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 import requests
 
 from .base import BaseScraper
+from .freshness import is_stale_publication, normalize_max_age_days
 from ..models import JobPosting
 from .remote_boards import HEADERS, _bounded_limit, _join_value, _plain_text, _response_json, _safe_http_url
 
@@ -112,10 +113,12 @@ class HimalayasApiScraper(BaseScraper):
         live_scan: bool = True,
         timeout: int = 20,
         max_pages_per_query: int = 2,
+        max_age_days: int = 60,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 40)
         self.max_pages_per_query = max(1, min(int(max_pages_per_query), 5))
+        self.max_age_days = normalize_max_age_days(max_age_days)
         raw_queries = queries or ["software engineer", "python engineer", "QA engineer", "embedded software"]
         seen = set()
         self.queries = []
@@ -145,13 +148,14 @@ class HimalayasApiScraper(BaseScraper):
         else:
             location = "Belirtilmemiş"
 
+        published = _timestamp(item.get("pubDate"))
+        published_at = published.isoformat(timespec="seconds") if published else ""
         categories = _join_value(item.get("categories"))
         seniority = _join_value(item.get("seniority"))
         employment = str(item.get("employmentType") or "").strip()
         timezone_restrictions = _join_value(item.get("timezoneRestrictions"))
         details = [
-            f"Yayın: {_timestamp(item.get('pubDate')).date().isoformat()}"
-            if _timestamp(item.get("pubDate")) else "",
+            f"Yayın: {published.date().isoformat()}" if published else "",
             f"Son tarih: {_timestamp(item.get('expiryDate')).date().isoformat()}"
             if _timestamp(item.get("expiryDate")) else "",
             categories,
@@ -190,6 +194,7 @@ class HimalayasApiScraper(BaseScraper):
             summary=summary[:6000],
             job_id=_stable_id("himalayas", guid or application_link),
             source_url=source_url,  # Visible source attribution link, separate from the Apply URL.
+            published_at=published_at,
         )
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
@@ -211,6 +216,7 @@ class HimalayasApiScraper(BaseScraper):
         errors: List[str] = []
         seen_ids = set()
         positions = [0 for _ in self.queries]
+        stale_count = 0
         now = datetime.now(timezone.utc)
 
         for page_round in range(1, self.max_pages_per_query + 1):
@@ -242,6 +248,9 @@ class HimalayasApiScraper(BaseScraper):
                         expiry = _timestamp(item.get("expiryDate"))
                         if expiry and expiry <= now:
                             skipped_by_query[index] += 1
+                            continue
+                        if is_stale_publication(item.get("pubDate"), self.max_age_days):
+                            stale_count += 1
                             continue
                         job = self._parse_job(item)
                         if job is None:
@@ -282,6 +291,10 @@ class HimalayasApiScraper(BaseScraper):
                 errors.append(
                     f"Himalayas ({query}): {skipped} geçersiz veya süresi dolmuş kayıt atlandı."
                 )
+        if stale_count:
+            errors.append(
+                f"Himalayas API: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+            )
         if len(jobs) < self.limit and any(query_active):
             errors.append(
                 f"Himalayas: sayfa sınırı ({self.max_pages_per_query}) nedeniyle tarama üst sınırda durduruldu."
@@ -303,12 +316,14 @@ class WeWorkRemotelyRssScraper(BaseScraper):
         feed_url: str = "",
         live_scan: bool = True,
         timeout: int = 20,
+        max_age_days: int = 60,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 50, maximum=100)
         self.feed_url = str(feed_url or self.default_feed).strip()
         self.live_scan = live_scan
         self.timeout = max(5, min(int(timeout), 30))
+        self.max_age_days = normalize_max_age_days(max_age_days)
 
     @staticmethod
     def _item_text(item: ET.Element, tag: str) -> str:
@@ -326,6 +341,7 @@ class WeWorkRemotelyRssScraper(BaseScraper):
         jobs: List[JobPosting] = []
         errors: List[str] = []
         seen_ids = set()
+        stale_count = 0
         now = datetime.now(timezone.utc)
         try:
             response = requests.get(
@@ -369,6 +385,10 @@ class WeWorkRemotelyRssScraper(BaseScraper):
                     continue
 
                 published = _timestamp(self._item_text(item, "pubDate"))
+                if published and is_stale_publication(published, self.max_age_days):
+                    stale_count += 1
+                    continue
+                published_at = published.isoformat(timespec="seconds") if published else ""
                 region = self._item_text(item, "region")
                 country = self._item_text(item, "country")
                 state = self._item_text(item, "state")
@@ -399,6 +419,7 @@ class WeWorkRemotelyRssScraper(BaseScraper):
                         category="remote",
                         summary=summary[:6000],
                         job_id=job_id,
+                        published_at=published_at,
                     )
                 )
                 seen_ids.add(job_id)
@@ -407,6 +428,10 @@ class WeWorkRemotelyRssScraper(BaseScraper):
 
             if skipped:
                 errors.append(f"We Work Remotely RSS: {skipped} geçersiz veya süresi dolmuş kayıt atlandı.")
+            if stale_count:
+                errors.append(
+                    f"We Work Remotely RSS: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+                )
         except Exception as exc:
             errors.append(f"We Work Remotely RSS: {exc}")
         return jobs, errors
@@ -427,6 +452,7 @@ class ArbeitnowApiScraper(BaseScraper):
         live_scan: bool = True,
         timeout: int = 20,
         max_pages: int = 5,
+        max_age_days: int = 60,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 50)
@@ -434,6 +460,7 @@ class ArbeitnowApiScraper(BaseScraper):
         self.live_scan = live_scan
         self.timeout = max(5, min(int(timeout), 30))
         self.max_pages = max(1, min(int(max_pages), 10))
+        self.max_age_days = normalize_max_age_days(max_age_days)
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         if not self.enabled or not self.live_scan:
@@ -442,6 +469,7 @@ class ArbeitnowApiScraper(BaseScraper):
         errors: List[str] = []
         seen_ids = set()
         skipped = 0
+        stale_count = 0
         now = datetime.now(timezone.utc)
         request_url = self.endpoint
         request_params: Optional[Dict[str, Any]] = {"page": 1}
@@ -496,6 +524,10 @@ class ArbeitnowApiScraper(BaseScraper):
                         skipped += 1
                         continue
                     created = _timestamp(item.get("created_at"))
+                    if created and is_stale_publication(created, self.max_age_days):
+                        stale_count += 1
+                        continue
+                    published_at = created.isoformat(timespec="seconds") if created else ""
                     slug = str(item.get("slug") or "").strip()
                     job_id = _stable_id("arbeitnow", slug or url)
                     if not job_id or job_id in seen_ids:
@@ -527,6 +559,7 @@ class ArbeitnowApiScraper(BaseScraper):
                             category="remote" if is_remote else "genel",
                             summary=summary[:6000],
                             job_id=job_id,
+                            published_at=published_at,
                         )
                     )
                     seen_ids.add(job_id)
@@ -559,6 +592,10 @@ class ArbeitnowApiScraper(BaseScraper):
 
         if skipped:
             errors.append(f"Arbeitnow API: {skipped} kayıt filtre veya veri doğrulamasından geçemedi.")
+        if stale_count:
+            errors.append(
+                f"Arbeitnow API: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+            )
         if not reached_end and len(jobs) < self.limit and len(visited_pages) >= self.max_pages:
             errors.append(
                 f"Arbeitnow API: sayfa sınırına ({self.max_pages}) ulaşıldı; daha fazla kayıt olabilir."

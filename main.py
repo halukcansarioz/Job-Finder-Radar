@@ -26,6 +26,7 @@ def cmd_scan(notify: bool = False) -> None:
     cfg = load_config()
     env = get_env_settings()
     storage = JobStorage(DB_PATH)
+    max_listing_age_days = cfg["sources"]["remote_apis"].get("max_listing_age_days", 60)
 
     scrapers = [
         DefenseCompanyScraper(
@@ -36,18 +37,21 @@ def cmd_scan(notify: bool = False) -> None:
             enabled=cfg["sources"]["remote_apis"].get("remotive_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("remotive_limit", 20),
             live_scan=env["live_scan"],
+            max_age_days=max_listing_age_days,
         ),
         JobicyApiScraper(
             enabled=cfg["sources"]["remote_apis"].get("jobicy_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("jobicy_limit", 50),
             geo=cfg["sources"]["remote_apis"].get("jobicy_geo", "anywhere,europe"),
             live_scan=env["live_scan"],
+            max_age_days=max_listing_age_days,
         ),
         RemoteOkApiScraper(
             enabled=cfg["sources"]["remote_apis"].get("remoteok_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("remoteok_limit", 30),
             tags=cfg["sources"]["remote_apis"].get("remoteok_tags", ["programming", "devops"]),
             live_scan=env["live_scan"],
+            max_age_days=max_listing_age_days,
         ),
         HimalayasApiScraper(
             enabled=cfg["sources"]["remote_apis"].get("himalayas_enabled", True),
@@ -58,12 +62,14 @@ def cmd_scan(notify: bool = False) -> None:
             ),
             live_scan=env["live_scan"],
             max_pages_per_query=cfg["sources"]["remote_apis"].get("himalayas_max_pages_per_query", 2),
+            max_age_days=max_listing_age_days,
         ),
         WeWorkRemotelyRssScraper(
             enabled=cfg["sources"]["remote_apis"].get("weworkremotely_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("weworkremotely_limit", 50),
             feed_url=cfg["sources"]["remote_apis"].get("weworkremotely_feed", ""),
             live_scan=env["live_scan"],
+            max_age_days=max_listing_age_days,
         ),
         ArbeitnowApiScraper(
             enabled=cfg["sources"]["remote_apis"].get("arbeitnow_enabled", True),
@@ -71,6 +77,7 @@ def cmd_scan(notify: bool = False) -> None:
             remote_only=cfg["sources"]["remote_apis"].get("arbeitnow_remote_only", True),
             live_scan=env["live_scan"],
             max_pages=cfg["sources"]["remote_apis"].get("arbeitnow_max_pages", 5),
+            max_age_days=max_listing_age_days,
         ),
         LeverApiScraper(
             companies=cfg["sources"].get("ats_boards", {}).get("lever", []),

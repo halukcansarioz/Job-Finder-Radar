@@ -7,6 +7,11 @@ import requests
 from bs4 import BeautifulSoup
 
 from .base import BaseScraper
+from .freshness import (
+    is_stale_publication,
+    normalize_max_age_days,
+    normalize_publication_date,
+)
 from ..models import JobPosting
 from ..text_normalization import repair_utf8_mojibake
 
@@ -78,16 +83,24 @@ def _bounded_limit(value: Any, default: int, maximum: int = 100) -> int:
 class RemotiveApiScraper(BaseScraper):
     name = "Remotive API"
 
-    def __init__(self, enabled: bool = True, limit: int = 20, live_scan: bool = True) -> None:
+    def __init__(
+        self,
+        enabled: bool = True,
+        limit: int = 20,
+        live_scan: bool = True,
+        max_age_days: int = 60,
+    ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 20)
         self.live_scan = live_scan
+        self.max_age_days = normalize_max_age_days(max_age_days)
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         if not self.enabled or not self.live_scan:
             return [], []
         jobs: List[JobPosting] = []
         errors: List[str] = []
+        stale_count = 0
         try:
             resp = requests.get(
                 "https://remotive.com/api/remote-jobs",
@@ -108,7 +121,12 @@ class RemotiveApiScraper(BaseScraper):
                 url = item.get("url", "")
                 if not title or not _safe_http_url(url):
                     continue
-                published = str(item.get("publication_date") or "")[:10]
+                publication_value = item.get("publication_date")
+                if is_stale_publication(publication_value, self.max_age_days):
+                    stale_count += 1
+                    continue
+                published_at = normalize_publication_date(publication_value)
+                published = published_at[:10] if published_at else ""
                 category = str(item.get("category") or "").strip()
                 description = _plain_text(item.get("description"), max_length=5000)
                 details = [
@@ -128,10 +146,15 @@ class RemotiveApiScraper(BaseScraper):
                         location=str(item.get("candidate_required_location") or "Remote").strip(),
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
                     break
+            if stale_count:
+                errors.append(
+                    f"Remotive API: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+                )
         except Exception as exc:
             errors.append(f"Remotive API: {exc}")
         return jobs, errors
@@ -150,12 +173,14 @@ class JobicyApiScraper(BaseScraper):
         geo: str = "anywhere,europe",
         live_scan: bool = True,
         timeout: int = 20,
+        max_age_days: int = 60,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 50)
         self.geo = str(geo or "").strip()
         self.live_scan = live_scan
         self.timeout = max(5, min(int(timeout), 30))
+        self.max_age_days = normalize_max_age_days(max_age_days)
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         if not self.enabled or not self.live_scan:
@@ -184,6 +209,7 @@ class JobicyApiScraper(BaseScraper):
                 raise ValueError("API yanıtındaki jobs alanı liste değil.")
 
             skipped = 0
+            stale_count = 0
             for item in data:
                 if not isinstance(item, dict):
                     skipped += 1
@@ -195,7 +221,12 @@ class JobicyApiScraper(BaseScraper):
                     skipped += 1
                     continue
 
-                published = str(item.get("pubDate") or "")[:10]
+                publication_value = item.get("pubDate")
+                if is_stale_publication(publication_value, self.max_age_days):
+                    stale_count += 1
+                    continue
+                published_at = normalize_publication_date(publication_value)
+                published = published_at[:10] if published_at else ""
                 location = str(item.get("jobGeo") or "Remote").strip()
                 industry = _join_value(item.get("jobIndustry"))
                 employment = _join_value(item.get("jobType"))
@@ -214,6 +245,7 @@ class JobicyApiScraper(BaseScraper):
                         location=location or "Remote",
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -221,6 +253,10 @@ class JobicyApiScraper(BaseScraper):
 
             if skipped:
                 errors.append(f"Jobicy API: {skipped} geçersiz kayıt atlandı.")
+            if stale_count:
+                errors.append(
+                    f"Jobicy API: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+                )
         except Exception as exc:
             errors.append(f"Jobicy API: {exc}")
         return jobs, errors
@@ -239,12 +275,14 @@ class RemoteOkApiScraper(BaseScraper):
         tags: Optional[List[str]] = None,
         live_scan: bool = True,
         timeout: int = 20,
+        max_age_days: int = 60,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 30)
         self.tags = [str(tag).strip() for tag in (tags or []) if str(tag).strip()]
         self.live_scan = live_scan
         self.timeout = max(5, min(int(timeout), 30))
+        self.max_age_days = normalize_max_age_days(max_age_days)
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         if not self.enabled or not self.live_scan:
@@ -267,6 +305,7 @@ class RemoteOkApiScraper(BaseScraper):
                 raise ValueError("API yanıtı ilan listesi değil.")
 
             skipped = 0
+            stale_count = 0
             for item in data:
                 if not isinstance(item, dict):
                     skipped += 1
@@ -281,7 +320,12 @@ class RemoteOkApiScraper(BaseScraper):
                     skipped += 1
                     continue
 
-                published = str(item.get("date") or "")[:10]
+                publication_value = item.get("date")
+                if is_stale_publication(publication_value, self.max_age_days):
+                    stale_count += 1
+                    continue
+                published_at = normalize_publication_date(publication_value)
+                published = published_at[:10] if published_at else ""
                 tags_text = _join_value(item.get("tags"))
                 description = _plain_text(item.get("description"))
                 if tag_filters:
@@ -302,6 +346,7 @@ class RemoteOkApiScraper(BaseScraper):
                         location=str(item.get("location") or "Remote").strip(),
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -309,6 +354,10 @@ class RemoteOkApiScraper(BaseScraper):
 
             if skipped:
                 errors.append(f"Remote OK API: {skipped} geçersiz kayıt atlandı.")
+            if stale_count:
+                errors.append(
+                    f"Remote OK API: {stale_count} ilan {self.max_age_days} günlük yayın tarihi sınırını aştığı için atlandı."
+                )
         except Exception as exc:
             errors.append(f"Remote OK API: {exc}")
         return jobs, errors

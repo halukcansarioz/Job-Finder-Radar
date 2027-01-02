@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import unittest
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from unittest.mock import Mock, patch
 
 from src.scrapers.additional_remote_boards import (
@@ -41,7 +43,7 @@ def himalayas_job(**changes):
         "maxSalary": 90000,
         "currency": "EUR",
         "salaryPeriod": "annual",
-        "pubDate": 1798761600,
+        "pubDate": datetime.now(timezone.utc).timestamp(),
         "expiryDate": 4102444800,
         "excerpt": "Build reliable Python systems.",
         "description": "<p>Build reliable <strong>Python</strong> systems and APIs.</p>",
@@ -247,7 +249,7 @@ class TestWeWorkRemotelyRssScraper(unittest.TestCase):
             "<skills>Python, Kubernetes</skills>"
             "<category>DevOps and System Admin</category>"
             "<type>Full-Time</type>"
-            "<pubDate>Mon, 04 Jan 2027 09:00:00 +0000</pubDate>"
+            f"<pubDate>{format_datetime(datetime.now(timezone.utc), usegmt=True)}</pubDate>"
             f"<expires_at>{expires}</expires_at>"
             "<description>&lt;p&gt;Operate &lt;strong&gt;Python&lt;/strong&gt; infrastructure.&lt;/p&gt;</description>"
             "</item>"
@@ -329,7 +331,7 @@ class TestArbeitnowApiScraper(unittest.TestCase):
             "tags": ["Python", "Backend"],
             "job_types": ["Full-time"],
             "location": "Turkey",
-            "created_at": 4102444800,
+            "created_at": datetime.now(timezone.utc).timestamp(),
         }
         item.update(changes)
         return item
