@@ -74,12 +74,17 @@ def cmd_scan(notify: bool = False) -> None:
 
     min_score = cfg["search"].get("min_score", 0)
     scored = []
+    excluded_count = 0
+    below_min_count = 0
     for job in all_jobs:
         job.score = score_job(job, cfg["search"])
         if job.score == 0:
+            excluded_count += 1
             continue
         if job.score >= min_score or job.category == "savunma":
             scored.append(job)
+        else:   
+            below_min_count += 1
 
     new_jobs = storage.upsert_jobs(scored)
     storage.log_scan(len(all_jobs), len(new_jobs), all_errors)
@@ -87,6 +92,7 @@ def cmd_scan(notify: bool = False) -> None:
     print(f"JSON çıktı kaydedildi: {json_path}")
 
     print(f"Tarama tamamlandı. Bulunan: {len(all_jobs)} | Eşleşen: {len(scored)} | Yeni eklenen: {len(new_jobs)}")
+    print(f"Filtre özeti | Hariç tutulan (score=0): {excluded_count} | Eşik altı (<{min_score}): {below_min_count}")
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
