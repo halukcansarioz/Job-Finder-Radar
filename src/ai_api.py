@@ -222,6 +222,11 @@ def serve_visa_support():
     return FileResponse(ROOT_DIR / "visa-support.js", media_type="application/javascript")
 
 
+@app.get("/application-next-step.js")
+def serve_application_next_step():
+    return FileResponse(ROOT_DIR / "application-next-step.js", media_type="application/javascript")
+
+
 @app.get("/job-filters.js")
 def serve_job_filters():
     return FileResponse(ROOT_DIR / "job-filters.js", media_type="application/javascript")
