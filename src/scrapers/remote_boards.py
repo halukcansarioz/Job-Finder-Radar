@@ -40,7 +40,7 @@ def _safe_http_url(value: Any) -> bool:
     return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
 
 
-def _plain_text(value: Any, max_length: int = 900) -> str:
+def _plain_text(value: Any, max_length: int = 5000) -> str:
     """Convert API HTML snippets to bounded plain text and repair legacy mojibake."""
     if not value:
         return ""
@@ -99,6 +99,17 @@ class RemotiveApiScraper(BaseScraper):
                 url = item.get("url", "")
                 if not title or not _safe_http_url(url):
                     continue
+                published = str(item.get("publication_date") or "")[:10]
+                category = str(item.get("category") or "").strip()
+                description = _plain_text(item.get("description"), max_length=5000)
+                details = [
+                    f"Yayın: {published}" if published else "",
+                    f"Kategori: {category}" if category else "",
+                ]
+                summary = " | ".join(part for part in details if part)
+                if description:
+                    summary = f"{summary} | {description}" if summary else description
+
                 jobs.append(
                     JobPosting(
                         title=title,
@@ -107,10 +118,7 @@ class RemotiveApiScraper(BaseScraper):
                         url=url.strip(),
                         location=str(item.get("candidate_required_location") or "Remote").strip(),
                         category="remote",
-                        summary=(
-                            f"Yayın: {str(item.get('publication_date') or '')[:10]} | "
-                            f"Kategori: {str(item.get('category') or '')}"
-                        ),
+                        summary=summary[:6000],
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -182,11 +190,11 @@ class JobicyApiScraper(BaseScraper):
                 location = str(item.get("jobGeo") or "Remote").strip()
                 industry = _join_value(item.get("jobIndustry"))
                 employment = _join_value(item.get("jobType"))
-                excerpt = _plain_text(item.get("jobExcerpt") or item.get("jobDescription"))
+                description = _plain_text(item.get("jobDescription") or item.get("jobExcerpt"), max_length=5000)
                 details = [f"Yayın: {published}" if published else "", industry, employment]
                 summary = " | ".join(part for part in details if part)
-                if excerpt:
-                    summary = f"{summary} | {excerpt}" if summary else excerpt
+                if description:
+                    summary = f"{summary} | {description}" if summary else description
 
                 jobs.append(
                     JobPosting(
@@ -196,7 +204,7 @@ class JobicyApiScraper(BaseScraper):
                         url=url.strip(),
                         location=location or "Remote",
                         category="remote",
-                        summary=summary[:1200],
+                        summary=summary[:6000],
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -284,7 +292,7 @@ class RemoteOkApiScraper(BaseScraper):
                         url=url.strip(),
                         location=str(item.get("location") or "Remote").strip(),
                         category="remote",
-                        summary=summary[:1200],
+                        summary=summary[:6000],
                     )
                 )
                 if len(jobs) >= self.limit:

@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-from src.scrapers.remote_boards import JobicyApiScraper, RemoteOkApiScraper
+from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
 
 
 class MislabelledUtf8Response:
@@ -28,6 +28,36 @@ class FakeResponse:
 
     def json(self):
         return self.payload
+
+
+class TestRemotiveApiScraper(unittest.TestCase):
+    def test_includes_clean_description_for_work_authorization_checks(self):
+        description = (
+            "<p>Build reliable software services with a global team.</p>"
+            "<p>" + ("General responsibilities. " * 100) + "</p>"
+            "<p>Visa sponsorship available for qualified applicants.</p>"
+        )
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse({
+                "jobs": [{
+                    "title": "Backend Engineer",
+                    "company_name": "Example",
+                    "url": "https://remotive.com/remote-jobs/backend-engineer",
+                    "candidate_required_location": "Worldwide",
+                    "publication_date": "2027-01-02",
+                    "category": "Software Development",
+                    "description": description,
+                }]
+            }),
+        ):
+            jobs, errors = RemotiveApiScraper().fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("Visa sponsorship available", jobs[0].summary)
+        self.assertNotIn("<p>", jobs[0].summary)
+        self.assertLessEqual(len(jobs[0].summary), 6000)
 
 
 class TestJobicyApiScraper(unittest.TestCase):
@@ -62,6 +92,33 @@ class TestJobicyApiScraper(unittest.TestCase):
         self.assertIn("Build APIs with Python", jobs[0].summary)
         self.assertNotIn("script", jobs[0].summary)
         self.assertEqual(get.call_args.kwargs["params"], {"count": 12, "geo": "anywhere,europe"})
+
+    def test_prefers_full_description_to_excerpt_and_keeps_late_visa_terms(self):
+        full_description = (
+            "<p>Overview</p>" + ("Detailed role requirements. " * 90)
+            + "<p>We do not offer visa sponsorship for this position.</p>"
+        )
+        payload = {
+            "success": True,
+            "jobs": [{
+                "jobTitle": "Platform Engineer",
+                "companyName": "Example Labs",
+                "url": "https://jobicy.com/jobs/platform-engineer",
+                "jobGeo": "Worldwide",
+                "jobExcerpt": "Short excerpt without visa details.",
+                "jobDescription": full_description,
+            }],
+        }
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = JobicyApiScraper().fetch()
+
+        self.assertEqual(errors, [])
+        self.assertIn("We do not offer visa sponsorship", jobs[0].summary)
+        self.assertNotIn("Short excerpt", jobs[0].summary)
+
 
     def test_skips_invalid_and_unsafe_records(self):
         payload = {
@@ -155,6 +212,30 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertIn("Write Python services", jobs[0].summary)
         self.assertTrue(any("geçersiz kayıt atlandı" in item for item in errors))
         self.assertNotIn("params", get.call_args.kwargs)
+
+    def test_keeps_late_visa_conditions_beyond_old_excerpt_limit(self):
+        description = (
+            "<p>Join our engineering team.</p>" + ("Responsibilities and requirements. " * 100)
+            + "<p>Applicants must already be authorized to work in the United States.</p>"
+        )
+        payload = [{
+            "position": "Senior Engineer",
+            "company": "Example",
+            "url": "https://remoteok.com/remote-jobs/senior-engineer-visa-check",
+            "location": "US Only",
+            "tags": ["programming"],
+            "description": description,
+        }]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertIn("Applicants must already be authorized to work", jobs[0].summary)
+        self.assertLessEqual(len(jobs[0].summary), 6000)
+
 
     def test_handles_malformed_api_payload(self):
         with patch(
