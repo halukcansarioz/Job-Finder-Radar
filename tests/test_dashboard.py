@@ -36,11 +36,13 @@ class TestLocalDashboardStatusApi(unittest.TestCase):
         self.thread.join(timeout=2)
         self.temp_dir.cleanup()
 
-    def post(self, body, *, content_type="application/json", origin=None):
+    def post(self, body, *, content_type="application/json", origin=None, host=None):
         data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
         headers = {"Content-Type": content_type}
         if origin is not None:
             headers["Origin"] = origin
+        if host is not None:
+            headers["Host"] = host
         request = Request(self.url, data=data, headers=headers, method="POST")
         try:
             with urlopen(request, timeout=3) as response:
@@ -64,6 +66,25 @@ class TestLocalDashboardStatusApi(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertTrue(payload["ok"])
         self.assertEqual(self.storage.list_jobs()[0]["notes"], "")
+
+    def test_untrusted_host_header_is_rejected(self):
+        code, payload = self.post(
+            {"job_id": self.job.job_id, "status": "basvuruldu"},
+            origin=self.origin,
+            host="attacker.example",
+        )
+        self.assertEqual(code, 403)
+        self.assertFalse(payload["ok"])
+        self.assertEqual(self.storage.list_jobs()[0]["status"], "incelendi")
+
+    def test_notes_must_be_bounded_text(self):
+        code, payload = self.post(
+            {"job_id": self.job.job_id, "status": "basvuruldu", "notes": "x" * 5001},
+            origin=self.origin,
+        )
+        self.assertEqual(code, 400)
+        self.assertFalse(payload["ok"])
+        self.assertEqual(self.storage.list_jobs()[0]["status"], "incelendi")
 
     def test_cross_origin_post_is_rejected(self):
         code, payload = self.post(
