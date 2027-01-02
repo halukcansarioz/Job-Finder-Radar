@@ -155,7 +155,15 @@ This information is not written to files or logs. Do not commit your CV file to 
 - `.env`, `applicant_profile.json`, and `browser_profile/` stay local and must not be added to the repository.
 - `data/jobs.json` published to GitHub Pages contains only listing information. Application status, personal notes, and email-sent flags are not exported.
 - The automated scan database is persisted with GitHub Actions cache. The cache key uses the `job-db-v3-` prefix; the workflow verifies the cache restore result and the SQLite integrity/table/column schema before and after scanning. Logs do not record job titles, companies, URLs, or personal notes; only integrity status and total row counts are shown. The initial cache entry was created during a manual scan on 31.12.2026; the tracked `data/jobs.db` file must not be deleted until the `Actions cache bulundu:` message is seen on a second main-branch run. On manual **workflow_dispatch** runs, email notifications are off by default; to create/verify the initial cache, you can run the `Günlük İş İlanı Tarayıcı (3x/Gün)` workflow from GitHub Actions with the email option disabled. Scheduled scans retain existing email behavior.
-- Because the repository is public, remember that previously committed database files may still exist in older Git history. If complete removal from history is needed, a separate history cleanup must be performed.
+- Because the repository is public, a database file that was committed in the past may remain available through older commit history even after it is deleted from the current branch.
+
+**Optional history cleanup:** The repository includes a guarded workflow named **Purge historical SQLite database snapshots** under GitHub Actions. Run it from `main` only when you are ready to rewrite Git history:
+1. Open **Actions → Purge historical SQLite database snapshots → Run workflow**.
+2. Enter the exact confirmation text `PURGE JOBS DB HISTORY`.
+3. The workflow mirror-clones all advertised branches and tags, removes `data/jobs.db` from reachable history, force-updates every branch/tag, and verifies the rewritten refs.
+4. After it completes, discard old local clones and clone the repository again. Existing bookmarks and old commit links may no longer work; coordinate with anyone holding a local clone.
+
+This changes commit hashes across the repository and is not reversible through a normal push. Back up any unpushed work first. GitHub may retain internal pull-request refs or cached views that are not writable through branch/tag pushes; contact GitHub Support if the historical file contained sensitive information. The presence of the file in history does not by itself establish that it contained personal application notes.
 
 ## Auto-apply safety
 
