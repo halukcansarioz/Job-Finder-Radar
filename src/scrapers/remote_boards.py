@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from .base import BaseScraper
 from ..models import JobPosting
+from ..dates import source_datetime_iso
 from ..text_normalization import repair_utf8_mojibake
 
 
@@ -108,7 +109,8 @@ class RemotiveApiScraper(BaseScraper):
                 url = item.get("url", "")
                 if not title or not _safe_http_url(url):
                     continue
-                published = str(item.get("publication_date") or "")[:10]
+                published_at = source_datetime_iso(item.get("publication_date"))
+                published = published_at[:10]
                 category = str(item.get("category") or "").strip()
                 description = _plain_text(item.get("description"), max_length=5000)
                 details = [
@@ -128,6 +130,7 @@ class RemotiveApiScraper(BaseScraper):
                         location=str(item.get("candidate_required_location") or "Remote").strip(),
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -195,7 +198,8 @@ class JobicyApiScraper(BaseScraper):
                     skipped += 1
                     continue
 
-                published = str(item.get("pubDate") or "")[:10]
+                published_at = source_datetime_iso(item.get("pubDate"))
+                published = published_at[:10]
                 location = str(item.get("jobGeo") or "Remote").strip()
                 industry = _join_value(item.get("jobIndustry"))
                 employment = _join_value(item.get("jobType"))
@@ -214,6 +218,7 @@ class JobicyApiScraper(BaseScraper):
                         location=location or "Remote",
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
@@ -281,7 +286,8 @@ class RemoteOkApiScraper(BaseScraper):
                     skipped += 1
                     continue
 
-                published = str(item.get("date") or "")[:10]
+                published_at = source_datetime_iso(item.get("date"))
+                published = published_at[:10]
                 tags_text = _join_value(item.get("tags"))
                 description = _plain_text(item.get("description"))
                 if tag_filters:
@@ -302,6 +308,7 @@ class RemoteOkApiScraper(BaseScraper):
                         location=str(item.get("location") or "Remote").strip(),
                         category="remote",
                         summary=summary[:6000],
+                        published_at=published_at,
                     )
                 )
                 if len(jobs) >= self.limit:
