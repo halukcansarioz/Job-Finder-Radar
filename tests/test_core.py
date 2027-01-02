@@ -57,6 +57,39 @@ class TestMatcher(unittest.TestCase):
         )
         self.assertEqual(score_job(job, cfg), 35)
 
+    def test_remote_bonus_requires_geographic_eligibility(self):
+        cfg = {
+            "keywords": ["python"],
+            "exclude_keywords": [],
+            "preferred_locations": [
+                "Kocaeli", "Gebze", "İstanbul", "Ankara",
+                "Uzaktan", "Remote", "Worldwide", "Europe", "Global",
+            ],
+        }
+
+        def score(location):
+            job = JobPosting(
+                title="Python Backend Developer",
+                company="Example",
+                source="Remote Board",
+                url=f"https://example.com/jobs/{location.lower().replace(' ', '-')}",
+                location=location,
+                category="remote",
+            )
+            return score_job(job, cfg)
+
+        # A generic remote label or a configured broad region receives the bonus.
+        self.assertEqual(score("Remote"), 35)
+        self.assertEqual(score("Worldwide"), 35)
+        self.assertEqual(score("Europe"), 35)
+
+        # Location-restricted remote roles do not get a generic remote bonus.
+        self.assertEqual(score("US Only"), 20)
+        self.assertEqual(score("Remote - US"), 20)
+        self.assertEqual(score("Remote (US Only)"), 20)
+        self.assertEqual(score("UK Only"), 20)
+        self.assertEqual(score("North America"), 20)
+
     def test_word_boundary_prevents_false_positive_ai(self):
         cfg = {"keywords": ["ai"], "exclude_keywords": [], "preferred_locations": []}
         false_pos = JobPosting(

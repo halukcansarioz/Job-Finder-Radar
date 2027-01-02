@@ -36,6 +36,17 @@ def _contains_term(text_raw: str, term_raw: str) -> bool:
     return False
 
 
+# Common country/region labels used by remote boards to restrict candidate eligibility.
+# A "remote" label alone must not override a concrete region restriction such as "US Only".
+REMOTE_GEO_SCOPE_PATTERN = re.compile(
+    r"\b(?:u\.?s\.?a?|united states(?: of america)?|canada|north america|"
+    r"u\.?k\.?|united kingdom|ireland|australia|new zealand|india|singapore|"
+    r"germany|france|spain|italy|netherlands|europe|emea|apac|asia|"
+    r"latam|latin america)\b"
+)
+REMOTE_PREFERENCE_TERMS = {"remote", "uzaktan", "hibrit", "anywhere", "worldwide", "global"}
+
+
 def score_job(job: JobPosting, search_cfg: Dict) -> int:
     text_raw = f"{job.title} {job.company} {job.summary} {job.location}"
 
@@ -55,21 +66,28 @@ def score_job(job: JobPosting, search_cfg: Dict) -> int:
             matched_kw += 1
 
     locations: List[str] = [loc for loc in search_cfg.get("preferred_locations", [])]
-    # Konum puanı yalnızca yapılandırılmış konum alanından kazanılmalı.
-    # Açıklamada/özet metninde bir şehrin geçmesi, ilanın o şehirde olduğu anlamına gelmez.
-    location_matches = any(_contains_term(job.location, loc) for loc in locations)
-
-    # Uzaktan çalışma tercihi, API'nin "Anywhere"/"Worldwide" gibi coğrafi
-    # uygunluk etiketleriyle "Remote"/"Uzaktan" tercihlerini de eşleştirir.
-    remote_preference_terms = ("remote", "uzaktan", "anywhere", "worldwide", "global")
-    prefers_remote = any(
-        _contains_term(preferred, term)
+    remote_preferences = any(
+        tr_lower(preferred).strip() in REMOTE_PREFERENCE_TERMS
         for preferred in locations
-        for term in remote_preference_terms
     )
-    remote_matches = job.category == "remote" and prefers_remote
+    specific_locations = [
+        preferred for preferred in locations
+        if tr_lower(preferred).strip() not in REMOTE_PREFERENCE_TERMS
+    ]
+    # A geographic match must come from the configured location preferences.
+    location_matches = any(
+        _contains_term(job.location, preferred) for preferred in specific_locations
+    )
 
-    if location_matches or remote_matches:
+    if job.category == "remote" and remote_preferences:
+        # "Remote" describes the work model, not where an employer accepts candidates.
+        # Grant the general remote bonus only when the feed does not state a concrete
+        # country/region. Explicitly preferred regions (e.g. Europe) remain eligible.
+        has_geo_scope = bool(REMOTE_GEO_SCOPE_PATTERN.search(tr_lower(job.location)))
+        if not has_geo_scope or location_matches:
+            location_matches = True
+
+    if location_matches:
         score += 15
 
     # Savunma sanayi ve öncelikli büyük şirketlere bonus
