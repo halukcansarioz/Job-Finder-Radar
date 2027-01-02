@@ -115,7 +115,7 @@ def cmd_scan(notify: bool = False) -> None:
         # taramada yeniden denenir.
         report_items = storage.list_unnotified_jobs(limit=max_email_items)
     else:
-        report_items = storage.list_jobs(limit=max_email_items)
+        report_items = storage.list_recent_jobs(limit=max_email_items)
 
     # Only real vacancies appear in vacancy reports; portal links remain separately accessible.
     report_items = [
@@ -175,7 +175,7 @@ def cmd_recommend(profile_path: Path, limit: int = 20, min_match: int = 1) -> No
         raise SystemExit("Aday profilinde beceri bulunamadı. 'skills' alanını doldurun.")
 
     jobs = [
-        job for job in JobStorage(DB_PATH).list_jobs(limit=5000)
+        job for job in JobStorage(DB_PATH).list_recent_jobs(limit=5000)
         if job.get("listing_type", "job") == "job"
     ]
     if not jobs:
