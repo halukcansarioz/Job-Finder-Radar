@@ -26,18 +26,29 @@
 
   const NEGATIVE = [
     /\bno visa sponsorship\b/,
-    /\bvisa sponsorship (?:is )?(?:not available|not provided|not offered)\b/,
-    /\b(?:we|our company|the company) (?:do not|dont|cannot|cant|will not|wont|are unable to) sponsor (?:work )?visas?\b/,
-    /\b(?:unable|not able|cannot|cant) to sponsor (?:work )?visas?\b/,
-    /\b(?:visa|work visa) sponsorship is not available\b/,
+    /\b(?:visa )?sponsorship (?:is )?(?:not available|unavailable|not provided|not offered|not supported)\b/,
+    /\b(?:we|our company|the company|employer|this role|this position) (?:do not|don t|does not|doesn t|cannot|can t|will not|won t|are unable to) (?:provide|offer|support)(?: \w+){0,3} (?:visa|work|immigration)? ?sponsorship\b/,
+    /\b(?:we|our company|the company|employer|this role|this position) (?:do not|don t|does not|doesn t|cannot|can t|will not|won t|are unable to) sponsor(?: \w+){0,3} visas?\b/,
+    /\b(?:unable|not able|cannot|can t) to (?:provide|offer|support) (?:any )?(?:visa |work |immigration )?sponsorship\b/,
+    /\b(?:unable|not able|cannot|can t) to sponsor (?:work )?visas?\b/,
+    /\bnot eligible for (?:visa )?sponsorship\b/,
+    /\bmust not require (?:visa )?sponsorship\b/,
     /\bno sponsorship (?:is )?(?:available|provided|offered)\b/,
-    /\b(?:vize sponsorlugu|calisma izni destegi) (?:saglanmaz|saglanmiyor|saglanmamaktadir|sunulmaz|sunulmuyor)\b/,
-    /\b(?:vize sponsorlugu|calisma izni destegi) yok\b/
+    /\b(?:vize sponsorlugu|calisma izni sponsorlugu|calisma izni destegi) (?:saglanmaz|saglanmiyor|saglanmamaktadir|sunulmaz|sunulmuyor|yapilmiyor|yapmiyoruz)\b/,
+    /\b(?:vize sponsorlugu|calisma izni sponsorlugu|calisma izni destegi) yok\b/
+  ];
+
+  const POSSIBLE = [
+    /\bvisa sponsorship (?:may|might|could) be available\b/,
+    /\bvisa sponsorship may be considered\b/,
+    /\b(?:may|might|could) be able to provide (?:visa )?sponsorship\b/
   ];
 
   const AUTH_REQUIRED = [
-    /\bmust already be (?:legally )?authorized to work\b/,
-    /\bmust already be (?:legally )?authorised to work\b/,
+    /\bmust (?:already be )?(?:legally )?authorized to work\b/,
+    /\bmust (?:already be )?(?:legally )?authorised to work\b/,
+    /\bmust be legally entitled to work\b/,
+    /\bmust be eligible to work in\b/,
     /\bmust have (?:existing )?(?:work authorization|work authorisation|the right to work)\b/,
     /\brequires? (?:existing )?(?:work authorization|work authorisation)\b/,
     /\bcandidates? must be (?:legally )?eligible to work\b/,
@@ -60,7 +71,15 @@
     const offered = POSITIVE.some(pattern => pattern.test(description));
     const refused = NEGATIVE.some(pattern => pattern.test(description));
     const existingAuthorization = AUTH_REQUIRED.some(pattern => pattern.test(description));
+    const possible = POSSIBLE.some(pattern => pattern.test(description));
 
+    if (possible) {
+      return {
+        status: "verify",
+        label: "Vize koşulunu doğrula",
+        reason: "İlan sponsorluğun mümkün olabileceğini belirtiyor ancak kesin destek sözü vermiyor; işverenle doğrula."
+      };
+    }
     if ((offered && refused) || (offered && existingAuthorization)) {
       return {
         status: "verify",
