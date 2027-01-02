@@ -20,8 +20,8 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 Python 3.11 veya üzeri önerilir.
 
 ```bash
-git clone https://github.com/halukcansarioz/is-bulucu.git
-cd is-bulucu
+git clone https://github.com/halukcansarioz/Job-Finder-Radar.git
+cd Job-Finder-Radar
 python -m venv .venv
 ```
 
