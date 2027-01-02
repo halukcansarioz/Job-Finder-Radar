@@ -2,6 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.models import JobPosting
@@ -15,7 +16,10 @@ DESCRIPTION = (
 )
 
 
-def posting(source, url, *, location="İstanbul", summary=DESCRIPTION, score=70):
+def posting(
+    source, url, *, location="İstanbul", summary=DESCRIPTION, score=70,
+    published_at="", expires_at="",
+):
     return JobPosting(
         title="Backend Developer",
         company="Example Teknoloji A.Ş.",
@@ -24,6 +28,8 @@ def posting(source, url, *, location="İstanbul", summary=DESCRIPTION, score=70)
         location=location,
         summary=summary,
         score=score,
+        published_at=published_at,
+        expires_at=expires_at,
     )
 
 
@@ -90,6 +96,55 @@ class TestCrossSourceDeduplication(unittest.TestCase):
             self.assertNotIn("notes", item)
             self.assertNotIn("notified", item)
             self.assertNotIn("dedupe_key", item)
+            self.assertIn("published_at", item)
+            self.assertIn("expires_at", item)
+
+    def test_source_dates_survive_refreshes_that_omit_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            published_at = "2027-01-01T10:00:00+00:00"
+            expires_at = "2027-03-01T00:00:00+00:00"
+            first = posting(
+                "Source A", "https://company.example/jobs/123",
+                published_at=published_at, expires_at=expires_at,
+            )
+            storage.upsert_jobs([first])
+
+            refreshed = posting("Source A", first.url)
+            self.assertEqual(refreshed.job_id, first.job_id)
+            storage.upsert_jobs([refreshed])
+
+            stored = storage.list_jobs()[0]
+            self.assertEqual(stored["published_at"], published_at)
+            self.assertEqual(stored["expires_at"], expires_at)
+
+    def test_old_and_expired_dates_are_excluded_from_current_feeds_but_history_remains(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            now = datetime.now(timezone.utc)
+            old = posting(
+                "Source", "https://jobs.example/old",
+                published_at=(now - timedelta(days=120)).isoformat(),
+            )
+            expired = posting(
+                "Source", "https://jobs.example/expired",
+                published_at=(now - timedelta(days=5)).isoformat(),
+                expires_at=(now - timedelta(days=1)).isoformat(),
+            )
+            fresh = posting(
+                "Source", "https://jobs.example/fresh",
+                published_at=(now - timedelta(days=10)).isoformat(),
+            )
+            undated = posting("Source", "https://jobs.example/undated")
+            storage.upsert_jobs([old, expired, fresh, undated])
+
+            active_ids = {item["job_id"] for item in storage.list_recent_jobs()}
+            notification_ids = {item["job_id"] for item in storage.list_unnotified_jobs()}
+            history_ids = {item["job_id"] for item in storage.list_jobs()}
+
+            self.assertEqual(active_ids, {fresh.job_id, undated.job_id})
+            self.assertEqual(notification_ids, {fresh.job_id, undated.job_id})
+            self.assertEqual(history_ids, {old.job_id, expired.job_id, fresh.job_id, undated.job_id})
 
     def test_legacy_database_backfills_primary_source_link(self):
         with tempfile.TemporaryDirectory() as tmp:
