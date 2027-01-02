@@ -20,3 +20,15 @@ test('beceriler platform aramasına ve e-posta taslağına eklenir', () => {
   assert.ok(directory.searchLinks(skills)[0].links[1].url.includes('C%2B%2B'));
   assert.ok(directory.mailtoLink({ name: 'X', email: 'ik@example.com' }, { skills: 'Python' }).startsWith('mailto:ik@example.com?subject='));
 });
+
+
+test('şirket başvuru işaretleri güvenli biçimde dışa/içe aktarılır', () => {
+  const parsed = directory.normalizeApplied({ ' Şirket A ': '31.12.2026', '': 'ignored' });
+  assert.deepStrictEqual({ ...parsed }, { 'Şirket A': '31.12.2026' });
+  assert.throws(() => directory.normalizeApplied([]), /geçerli bir nesne/);
+  assert.throws(() => directory.normalizeApplied({ X: 123 }), /geçersiz alan/);
+  assert.throws(() => directory.normalizeApplied({ X: 'x'.repeat(41) }), /geçersiz alan/);
+  assert.throws(() => directory.normalizeApplied(Object.fromEntries(
+    Array.from({ length: 1001 }, (_, index) => ['Şirket ' + index, '01.01.2027'])
+  )), /En fazla 1000/);
+});
