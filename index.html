@@ -1236,21 +1236,14 @@
     }
 
     function computeProfileMatch(job) {
-      const skills = [...new Set(String(profile.skills || '')
-        .split(/[,;|\n]+/)
-        .map(skill => skill.trim())
-        .filter(Boolean))];
-      if (!skills.length) return { score: null, matchedSkills: [] };
-
-      const title = normaliseProfileText(job.title);
-      const summary = normaliseProfileText(job.summary);
-      const matchedSkills = skills.filter(skill => {
-        const phrase = normaliseProfileText(skill);
-        return containsProfilePhrase(title, phrase) || containsProfilePhrase(summary, phrase);
-      });
+      if (!window.ApplicationAssistant) return { score: null, matchedSkills: [], missingSkills: [], missingRequiredSkills: [] };
+      const analysis = window.ApplicationAssistant.analyseApplication(job, profile);
       return {
-        score: Math.round((matchedSkills.length / skills.length) * 100),
-        matchedSkills
+        score: analysis.score ?? analysis.coverage ?? null,
+        matchedSkills: analysis.matchedSkills || [],
+        missingSkills: analysis.missingSkills || [],
+        missingRequiredSkills: analysis.missingRequiredSkills || [],
+        confidence: analysis.confidence || 'low'
       };
     }
 
@@ -1417,6 +1410,7 @@
               ${sourceLinksHtml}
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
+              ${j._profileMatch.missingRequiredSkills.length ? `<p class="text-[11px] text-amber-700 mt-1">Zorunlu gereksinim olup profilde doğrulanamayan: ${j._profileMatch.missingRequiredSkills.slice(0, 4).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
               ${followUpDateText ? `<p class="text-[11px] text-sky-700 mt-1.5"><strong>Takip tarihi:</strong> ${escapeHtml(followUpDateText)}</p>` : ''}
               ${milestones.applicationDate || milestones.interviewDate || milestones.offerDate ? `<p class="text-[11px] text-slate-500 mt-1.5">${milestones.applicationDate ? 'Başvuru: ' + escapeHtml(formatHistoryDate(milestones.applicationDate)) : ''}${milestones.interviewDate ? (milestones.applicationDate ? ' · ' : '') + 'Mülakat: ' + escapeHtml(formatHistoryDate(milestones.interviewDate)) : ''}${milestones.offerDate ? ((milestones.applicationDate || milestones.interviewDate) ? ' · ' : '') + 'Teklif: ' + escapeHtml(formatHistoryDate(milestones.offerDate)) : ''}</p>` : ''}
@@ -2368,9 +2362,14 @@
         coverage.textContent = 'Yeterli teknik gereksinim bulunamadı';
         note.textContent = 'İlanın başlık ve açıklamasında beceri kataloğuyla eşleşen teknik terim bulunmadı. İlan metnini manuel inceleyin; bu durum adayın uygun olmadığı anlamına gelmez.';
       } else {
-        coverage.textContent = 'Beceri kapsamı: %' + analysis.coverage;
+        coverage.textContent = 'Ağırlıklı beceri kapsamı: %' + analysis.coverage;
+        const requiredText = analysis.requiredCoverage == null
+          ? ''
+          : ' Zorunlu/başlık gereksinim kapsamı: %' + analysis.requiredCoverage + '.';
         note.textContent = analysis.matchedSkills.length + ' / ' + analysis.requirements.length +
-          ' tanınan teknik gereksinim profilinizde bulundu. Bu oran işe alınma olasılığı değildir; yalnızca ilan metnindeki katalog becerilerinin profil alanınızla örtüşmesini gösterir.';
+          ' tanınan teknik gereksinim profilinizde bulundu.' + requiredText +
+          ' Bu oran işe alınma olasılığı değildir; ilan metnindeki kanıtlara dayalı beceri eşleşmesidir. ' +
+          'Güven düzeyi: ' + (analysis.confidence === 'high' ? 'yüksek' : 'orta') + '.';
       }
 
       matched.innerHTML = analysis.matchedSkills.length
