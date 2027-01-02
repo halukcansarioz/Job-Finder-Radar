@@ -282,17 +282,44 @@ The "Platform Search" tab includes career pages across industries (`data/compani
 
 ## Remote job listing sources
 
-The scanner uses three public JSON sources that can be toggled in configuration:
+The scanner combines six public remote-job feeds. Each source can be enabled or disabled independently in `config.yaml`; one source failing does not stop the others.
 
-- **Remotive:** Fetches listings from the software development category.
-- **Jobicy:** Uses the `https://jobicy.com/api/jobs` feed, which does not require an API key. The default `geo=anywhere,europe` filter targets listings open worldwide and to Europe. This feed includes listings published within the last 7 days; the source applies a three-hour publication delay.
-- **Remote OK:** Uses the `https://remoteok.com/api` JSON feed, which does not require an API key. Default tags are `programming` and `devops`.
+- **Remotive:** Public software-development jobs JSON feed.
+- **Jobicy:** Public jobs JSON feed. The default `geo=anywhere,europe` query requests worldwide and Europe listings; the source applies its own publication delay.
+- **Remote OK:** Public JSON feed. The configured `programming` and `devops` tags are applied locally after downloading the feed.
+- **Himalayas:** Public search API with configurable search terms. Listings are linked through the API's `applicationLink` field exactly as returned, and the feed is displayed as **Himalayas** so the source remains credited. Expired records are discarded.
+- **We Work Remotely:** Official public RSS feed for remote programming jobs. Links point to the original We Work Remotely job pages; expired and malformed records are discarded.
+- **Arbeitnow:** Public jobs JSON API. The default `arbeitnow_remote_only: true` setting admits only records that the source explicitly marks as remote. Set it to `false` to include other locations.
 
-Each source is shown with its own `source` value, and a link to the original listing page is preserved. Per Remote OK's attribution terms, the UI and reports display the source name as **Remote OK**, and the record link points to the Remote OK listing. Jobicy records are likewise shown with the Jobicy source name and link. HTML descriptions in API responses are converted to plain text; records missing a title, company, or HTTP(S) link are skipped.
+Source labels are retained on job cards and source links are stored separately so a merged listing can still expose links from multiple sources. Descriptions are converted from HTML to plain text and bounded before storage. Records with a missing title/company, an unsafe URL, expired status where available, or invalid API structure are skipped or reported as source warnings.
 
-You can manage these sources in the `sources.remote_apis` section of `config.yaml`: `remotive_enabled`, `jobicy_enabled`, and `remoteok_enabled` disable their respective sources. `jobicy_limit` and `remoteok_limit` set the per-scan cap, while `jobicy_geo` and `remoteok_tags` set source filters. A source error does not stop other scanners; the error is added to scan warnings.
+You can manage feeds in `sources.remote_apis`:
 
-Note: All of these sources provide remote job listings; that does not mean every listing is open to applicants from Turkey. Check the country/work authorization requirements on the listing's application page.
+| Setting | Purpose |
+|---|---|
+| `remotive_enabled`, `jobicy_enabled`, `remoteok_enabled` | Toggle the original JSON feeds |
+| `himalayas_enabled`, `weworkremotely_enabled`, `arbeitnow_enabled` | Toggle the additional feeds |
+| `jobicy_geo`, `remoteok_tags`, `himalayas_queries` | Source-specific query filters |
+| `*_limit` | Per-source maximum number of listings |
+| `weworkremotely_feed` | WWR RSS feed URL; only the official host is accepted |
+| `arbeitnow_remote_only` | Keep only explicitly remote Arbeitnow records by default |
+
+The scanner validates each source's expected host and URL form before storing links. Himalayas application links are not rewritten. For all sources, remote work does not automatically mean that an employer accepts applicants from Turkey; check location, work authorization and visa requirements on the source's application page.
+
+### Duplicate handling
+
+Duplicate detection uses two conservative checks:
+
+1. Exact listing URLs are canonicalized for comparison by ignoring common analytics parameters such as `utm_*`, `fbclid` and `gclid`. The URL presented to the applicant is never rewritten.
+2. When source URLs differ, the existing strict company/title/location and description-similarity check is still required.
+
+An exact URL match is merged only when the normalized company name also matches. Every discovered source URL is preserved in the source-link history. The SQLite migration adds the comparison key and backfills it for older databases without deleting or rewriting existing application links.
+
+### Pinned Python dependencies
+
+`requirements.in` records the direct Python dependencies. `requirements.txt` is the fully version-pinned runtime/test environment used by GitHub Actions. The optional browser-assistant dependencies in `requirements-assistant.txt` are pinned separately.
+
+When intentionally upgrading packages, update `requirements.in`, regenerate the resolved `requirements.txt` with `pip-compile`, update the optional assistant pins when needed, then run the Python and Browser E2E workflows before merging. The dependency-lock tests reject unpinned or duplicate entries.
 
 ## Private cloud backup (Supabase)
 
