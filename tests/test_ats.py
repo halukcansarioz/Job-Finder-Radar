@@ -28,12 +28,13 @@ class TestLeverApiScraper(unittest.TestCase):
             },
         ]
         s = LeverApiScraper([{"name": "Trendyol", "slug": "trendyol", "limit": 5}])
-        jobs = s._parse_postings({"name": "Trendyol", "category": "savunma", "limit": 5}, sample)
+        jobs = s._parse_postings({"name": "Trendyol", "category": "genel", "limit": 5}, sample)
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0].title, "Senior Backend Engineer")
         self.assertEqual(jobs[0].company, "Trendyol")
         self.assertEqual(jobs[0].location, "İstanbul")
         self.assertIn("Core Commerce", jobs[0].summary)
+        self.assertEqual(jobs[0].category, "genel")
 
     @patch("src.scrapers.ats.requests.get")
     def test_fetch_isolates_errors(self, mock_get):
@@ -74,6 +75,35 @@ class TestGreenhouseApiScraper(unittest.TestCase):
         self.assertEqual(len(jobs), 2)
         self.assertEqual(jobs[0].source, "Acme (Greenhouse)")
         self.assertEqual(jobs[0].location, "Remote - Europe")
+
+
+    def test_missing_employer_category_defaults_to_general(self):
+        lever_payload = [
+            {
+                "text": "Software Engineer",
+                "hostedUrl": _sample_url("jobs.lever.co", "/example/123"),
+                "categories": {"location": "İstanbul"},
+            }
+        ]
+        greenhouse_payload = {
+            "jobs": [
+                {
+                    "title": "Backend Engineer",
+                    "absolute_url": _sample_url("boards.greenhouse.io", "/example/jobs/1"),
+                    "location": {"name": "İstanbul"},
+                }
+            ]
+        }
+
+        lever_jobs = LeverApiScraper([])._parse_postings(
+            {"name": "Example", "slug": "example"}, lever_payload
+        )
+        greenhouse_jobs = GreenhouseApiScraper([])._parse_jobs(
+            {"name": "Example", "board_token": "example"}, greenhouse_payload
+        )
+
+        self.assertEqual(lever_jobs[0].category, "genel")
+        self.assertEqual(greenhouse_jobs[0].category, "genel")
 
 
 if __name__ == "__main__":
