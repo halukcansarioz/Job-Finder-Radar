@@ -63,3 +63,13 @@ test("extracts a plausible email address without surrounding punctuation", () =>
   );
   assert.equal(CvParser.extractEmail("E-posta bilgisi yok"), "");
 });
+
+
+test("extracts all skill occurrences with sentence context", () => {
+  const found = CvParser.extractSkillOccurrences(
+    "Must have Python. Docker is preferred. PostgreSQL is nice to have."
+  );
+  assert.equal(found.some(item => item.name === "Python" && /must have python/.test(item.context)), true);
+  assert.equal(found.some(item => item.name === "Docker" && /docker is preferred/.test(item.context)), true);
+  assert.equal(found.some(item => item.name === "PostgreSQL" && /postgresql is nice to have/.test(item.context)), true);
+});
