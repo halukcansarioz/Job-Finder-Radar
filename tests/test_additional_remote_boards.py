@@ -67,6 +67,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
         self.assertEqual(job.source, "Himalayas")
         self.assertEqual(job.category, "remote")
         self.assertEqual(job.url, item["applicationLink"])
+        self.assertEqual(job.source_url, item["guid"])
         self.assertIn("Turkey, Germany", job.location)
         self.assertIn("EUR 70000–90000", job.summary)
         self.assertIn("Build reliable Python systems and APIs", job.summary)
