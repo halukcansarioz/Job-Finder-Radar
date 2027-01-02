@@ -26,10 +26,10 @@ jobs:
 
     steps:
       - name: Depoyu İndir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python 3.12 Kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -43,7 +43,7 @@ jobs:
 
       - name: Önceki tarama veritabanını önbellekten geri yükle
         id: restore-db
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: data/jobs.db
           key: job-db-v3-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -97,7 +97,7 @@ jobs:
         run: python -m src.cache_health data/jobs.db
 
       - name: Tarama veritabanını Actions önbelleğine kaydet
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: data/jobs.db
           key: job-db-v3-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
