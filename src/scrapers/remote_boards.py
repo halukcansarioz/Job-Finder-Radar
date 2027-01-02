@@ -1,7 +1,53 @@
-from typing import List, Tuple
+from html import unescape
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
+
 import requests
+from bs4 import BeautifulSoup
+
 from .base import BaseScraper
 from ..models import JobPosting
+
+
+HEADERS = {
+    "User-Agent": "Job-Finder-Radar/1.0 (+https://github.com/halukcansarioz/Job-Finder-Radar)",
+    "Accept": "application/json",
+}
+
+
+def _safe_http_url(value: Any) -> bool:
+    """Only keep real HTTP(S) source URLs; never persist javascript:/mailto: links."""
+    if not isinstance(value, str):
+        return False
+    try:
+        parsed = urlparse(value.strip())
+    except ValueError:
+        return False
+    return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
+
+
+def _plain_text(value: Any, max_length: int = 900) -> str:
+    """Convert API HTML snippets to bounded plain text before storing or emailing."""
+    if not value:
+        return ""
+    soup = BeautifulSoup(str(value), "html.parser")
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    return " ".join(unescape(soup.get_text(" ", strip=True)).split())[:max_length]
+
+
+def _join_value(value: Any) -> str:
+    if isinstance(value, list):
+        return ", ".join(str(part).strip() for part in value if str(part).strip())
+    return str(value or "").strip()
+
+
+def _bounded_limit(value: Any, default: int, maximum: int = 100) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        parsed = default
+    return max(1, min(parsed, maximum))
 
 
 class RemotiveApiScraper(BaseScraper):
@@ -9,7 +55,7 @@ class RemotiveApiScraper(BaseScraper):
 
     def __init__(self, enabled: bool = True, limit: int = 20, live_scan: bool = True) -> None:
         self.enabled = enabled
-        self.limit = limit
+        self.limit = _bounded_limit(limit, 20)
         self.live_scan = live_scan
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
@@ -21,22 +67,210 @@ class RemotiveApiScraper(BaseScraper):
             resp = requests.get(
                 "https://remotive.com/api/remote-jobs",
                 params={"category": "software-dev"},
-                timeout=12,
+                headers=HEADERS,
+                timeout=15,
             )
             resp.raise_for_status()
-            data = resp.json().get("jobs", [])[: self.limit]
+            payload = resp.json()
+            data = payload.get("jobs", []) if isinstance(payload, dict) else []
+            if not isinstance(data, list):
+                raise ValueError("API yanıtındaki jobs alanı liste değil.")
             for item in data:
+                if not isinstance(item, dict):
+                    continue
+                title = str(item.get("title") or "").strip()
+                company = str(item.get("company_name") or "Remotive").strip()
+                url = item.get("url", "")
+                if not title or not _safe_http_url(url):
+                    continue
                 jobs.append(
                     JobPosting(
-                        title=item.get("title", "Pozisyon"),
-                        company=item.get("company_name", "Remotive"),
+                        title=title,
+                        company=company,
                         source="Remotive",
-                        url=item.get("url", ""),
-                        location=item.get("candidate_required_location", "Remote"),
+                        url=url.strip(),
+                        location=str(item.get("candidate_required_location") or "Remote").strip(),
                         category="remote",
-                        summary=f"Yayın: {item.get('publication_date', '')[:10]} | Kategori: {item.get('category', '')}",
+                        summary=(
+                            f"Yayın: {str(item.get('publication_date') or '')[:10]} | "
+                            f"Kategori: {str(item.get('category') or '')}"
+                        ),
                     )
                 )
+                if len(jobs) >= self.limit:
+                    break
         except Exception as exc:
             errors.append(f"Remotive API: {exc}")
+        return jobs, errors
+
+
+class JobicyApiScraper(BaseScraper):
+    """Public Jobicy remote-jobs feed. Its job URLs remain attributed to Jobicy."""
+
+    name = "Jobicy API"
+    endpoint = "https://jobicy.com/api/jobs"
+
+    def __init__(
+        self,
+        enabled: bool = True,
+        limit: int = 50,
+        geo: str = "anywhere,europe",
+        live_scan: bool = True,
+        timeout: int = 20,
+    ) -> None:
+        self.enabled = enabled
+        self.limit = _bounded_limit(limit, 50)
+        self.geo = str(geo or "").strip()
+        self.live_scan = live_scan
+        self.timeout = max(5, min(int(timeout), 30))
+
+    def fetch(self) -> Tuple[List[JobPosting], List[str]]:
+        if not self.enabled or not self.live_scan:
+            return [], []
+        jobs: List[JobPosting] = []
+        errors: List[str] = []
+        params: Dict[str, Any] = {"count": self.limit}
+        if self.geo:
+            params["geo"] = self.geo
+
+        try:
+            resp = requests.get(
+                self.endpoint,
+                params=params,
+                headers=HEADERS,
+                timeout=self.timeout,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                raise ValueError("API yanıtı JSON nesnesi değil.")
+            if payload.get("success") is False:
+                raise ValueError(str(payload.get("error") or "API success=false döndürdü."))
+            data = payload.get("jobs", [])
+            if not isinstance(data, list):
+                raise ValueError("API yanıtındaki jobs alanı liste değil.")
+
+            skipped = 0
+            for item in data:
+                if not isinstance(item, dict):
+                    skipped += 1
+                    continue
+                title = str(item.get("jobTitle") or "").strip()
+                company = str(item.get("companyName") or "").strip()
+                url = item.get("url", "")
+                if not title or not company or not _safe_http_url(url):
+                    skipped += 1
+                    continue
+
+                published = str(item.get("pubDate") or "")[:10]
+                location = str(item.get("jobGeo") or "Remote").strip()
+                industry = _join_value(item.get("jobIndustry"))
+                employment = _join_value(item.get("jobType"))
+                excerpt = _plain_text(item.get("jobExcerpt") or item.get("jobDescription"))
+                details = [f"Yayın: {published}" if published else "", industry, employment]
+                summary = " | ".join(part for part in details if part)
+                if excerpt:
+                    summary = f"{summary} | {excerpt}" if summary else excerpt
+
+                jobs.append(
+                    JobPosting(
+                        title=title,
+                        company=company,
+                        source="Jobicy",
+                        url=url.strip(),
+                        location=location or "Remote",
+                        category="remote",
+                        summary=summary[:1200],
+                    )
+                )
+                if len(jobs) >= self.limit:
+                    break
+
+            if skipped:
+                errors.append(f"Jobicy API: {skipped} geçersiz kayıt atlandı.")
+        except Exception as exc:
+            errors.append(f"Jobicy API: {exc}")
+        return jobs, errors
+
+
+class RemoteOkApiScraper(BaseScraper):
+    """Remote OK's public JSON feed; keeps its required source name and job link."""
+
+    name = "Remote OK"
+    endpoint = "https://remoteok.com/api"
+
+    def __init__(
+        self,
+        enabled: bool = True,
+        limit: int = 30,
+        tags: Optional[List[str]] = None,
+        live_scan: bool = True,
+        timeout: int = 20,
+    ) -> None:
+        self.enabled = enabled
+        self.limit = _bounded_limit(limit, 30)
+        self.tags = [str(tag).strip() for tag in (tags or []) if str(tag).strip()]
+        self.live_scan = live_scan
+        self.timeout = max(5, min(int(timeout), 30))
+
+    def fetch(self) -> Tuple[List[JobPosting], List[str]]:
+        if not self.enabled or not self.live_scan:
+            return [], []
+        jobs: List[JobPosting] = []
+        errors: List[str] = []
+        params = {"tags": ",".join(self.tags)} if self.tags else None
+
+        try:
+            resp = requests.get(
+                self.endpoint,
+                params=params,
+                headers=HEADERS,
+                timeout=self.timeout,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            if not isinstance(data, list):
+                raise ValueError("API yanıtı ilan listesi değil.")
+
+            skipped = 0
+            for item in data:
+                if not isinstance(item, dict):
+                    skipped += 1
+                    continue
+                # Remote OK's first feed element is legal/last-updated metadata, not a job.
+                if not item.get("position") and ("legal" in item or "last_updated" in item):
+                    continue
+                title = str(item.get("position") or "").strip()
+                company = str(item.get("company") or "").strip()
+                url = item.get("url") or item.get("apply_url") or ""
+                if not title or not company or not _safe_http_url(url):
+                    skipped += 1
+                    continue
+
+                published = str(item.get("date") or "")[:10]
+                tags_text = _join_value(item.get("tags"))
+                description = _plain_text(item.get("description"))
+                details = [f"Yayın: {published}" if published else "", tags_text]
+                summary = " | ".join(part for part in details if part)
+                if description:
+                    summary = f"{summary} | {description}" if summary else description
+
+                jobs.append(
+                    JobPosting(
+                        title=title,
+                        company=company,
+                        source="Remote OK",
+                        url=url.strip(),
+                        location=str(item.get("location") or "Remote").strip(),
+                        category="remote",
+                        summary=summary[:1200],
+                    )
+                )
+                if len(jobs) >= self.limit:
+                    break
+
+            if skipped:
+                errors.append(f"Remote OK API: {skipped} geçersiz kayıt atlandı.")
+        except Exception as exc:
+            errors.append(f"Remote OK API: {exc}")
         return jobs, errors
