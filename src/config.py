@@ -19,8 +19,8 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Dict[str, Any]:
 def get_env_settings() -> Dict[str, Any]:
     load_dotenv(ROOT_DIR / ".env")
     return {
-        "smtp_host": os.getenv("SMTP_HOST", "smtp.gmail.com"),
-        "smtp_port": int(os.getenv("SMTP_PORT", "587")),
+        "smtp_host": (os.getenv("SMTP_HOST") or "smtp.gmail.com").strip(),
+        "smtp_port": int(os.getenv("SMTP_PORT") or "587"),
         "smtp_user": os.getenv("SMTP_USER", ""),
         "smtp_password": os.getenv("SMTP_PASSWORD", ""),
         "email_to": os.getenv("EMAIL_TO", ""),
