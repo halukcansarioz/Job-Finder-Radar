@@ -251,15 +251,26 @@ def test_scanned_publication_date_and_freshness_badge_are_visible(page):
         ]
     }
 
-    page.route(
-        "**/data/jobs.json",
-        lambda route: route.fulfill(
-            status=200,
-            content_type="application/json; charset=utf-8",
-            body=json.dumps(feed, ensure_ascii=False)
-        )
+    await page.evaluate(
+        """async (payload) => {
+            const originalFetch = window.fetch;
+            window.fetch = async function (input, init) {
+                if (String(input).includes("data/jobs.json")) {
+                    return new Response(JSON.stringify(payload), {
+                        status: 200,
+                        headers: {"Content-Type": "application/json; charset=utf-8"}
+                    });
+                }
+                return originalFetch.call(this, input, init);
+            };
+            try {
+                await syncFromScannedJson();
+            } finally {
+                window.fetch = originalFetch;
+            }
+        }""",
+        feed
     )
-    page.reload(wait_until="domcontentloaded")
     expect(page.locator("#jobList")).to_contain_text("E2E Publication Freshness Python Engineer")
 
     page.locator("#filterSearch").fill("E2E Publication Freshness Python Engineer")
