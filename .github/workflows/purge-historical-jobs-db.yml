@@ -61,18 +61,24 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/filter-repo-venv"
-          "$RUNNER_TEMP/filter-repo-venv/bin/pip" install --disable-pip-version-check git-filter-repo
+          "$RUNNER_TEMP/filter-repo-venv/bin/pip" install --disable-pip-version-check "git-filter-repo>=2.47"
           echo "$RUNNER_TEMP/filter-repo-venv/bin" >> "$GITHUB_PATH"
 
       - name: Remove data/jobs.db from all reachable history
         shell: bash
         run: |
           set -euo pipefail
-          git --git-dir=repository.git filter-repo --force --path data/jobs.db --invert-paths
+          git --git-dir=repository.git filter-repo --sensitive-data-removal --path data/jobs.db --invert-paths
 
           if git --git-dir=repository.git rev-list --objects --all | awk '$2 == "data/jobs.db" { found=1 } END { exit !found }'; then
             echo "::error::The database path is still reachable after filtering. No refs were pushed."
             exit 1
+          fi
+
+          # Keep the First Changed Commit(s) record for a possible GitHub Support request.
+          if [[ -s repository.git/filter-repo/first-changed-commits ]]; then
+            echo "First changed commit(s):"
+            cat repository.git/filter-repo/first-changed-commits
           fi
 
           # git-filter-repo removes the original remote intentionally.
