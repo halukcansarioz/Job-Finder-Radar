@@ -17,11 +17,11 @@ DESCRIPTION = (
 
 
 def posting(
-    source, url, *, location="İstanbul", summary=DESCRIPTION, score=70,
-    published_at="", expires_at="",
+    source, url, *, title="Backend Developer", location="İstanbul",
+    summary=DESCRIPTION, score=70, published_at="", expires_at="",
 ):
     return JobPosting(
-        title="Backend Developer",
+        title=title,
         company="Example Teknoloji A.Ş.",
         source=source,
         url=url,
@@ -123,19 +123,21 @@ class TestCrossSourceDeduplication(unittest.TestCase):
             storage = JobStorage(Path(tmp) / "jobs.db")
             now = datetime.now(timezone.utc)
             old = posting(
-                "Source", "https://jobs.example/old",
+                "Source", "https://jobs.example/old", title="Old Backend Developer",
                 published_at=(now - timedelta(days=120)).isoformat(),
             )
             expired = posting(
-                "Source", "https://jobs.example/expired",
+                "Source", "https://jobs.example/expired", title="Expired Backend Developer",
                 published_at=(now - timedelta(days=5)).isoformat(),
                 expires_at=(now - timedelta(days=1)).isoformat(),
             )
             fresh = posting(
-                "Source", "https://jobs.example/fresh",
+                "Source", "https://jobs.example/fresh", title="Fresh Backend Developer",
                 published_at=(now - timedelta(days=10)).isoformat(),
             )
-            undated = posting("Source", "https://jobs.example/undated")
+            undated = posting(
+                "Source", "https://jobs.example/undated", title="Undated Backend Developer"
+            )
             storage.upsert_jobs([old, expired, fresh, undated])
 
             active_ids = {item["job_id"] for item in storage.list_recent_jobs()}
@@ -175,6 +177,12 @@ class TestCrossSourceDeduplication(unittest.TestCase):
                 )
 
             storage = JobStorage(db_path)
+            with sqlite3.connect(db_path) as conn:
+                migrated_columns = {
+                    row[1] for row in conn.execute("PRAGMA table_info(jobs)").fetchall()
+                }
+            self.assertIn("published_at", migrated_columns)
+            self.assertIn("expires_at", migrated_columns)
             job = storage.list_jobs()[0]
             self.assertEqual(len(job["source_links"]), 1)
             self.assertEqual(job["source_links"][0]["source"], "Legacy Source")
