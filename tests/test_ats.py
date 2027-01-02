@@ -110,7 +110,19 @@ class TestGreenhouseApiScraper(unittest.TestCase):
 class TestSafeHttpUrl(unittest.TestCase):
     def test_rejects_credentials_and_unsupported_schemes(self):
         self.assertEqual(_safe_http_url("https://user:secret@jobs.lever.co/acme/1"), "")
+        self.assertEqual(_safe_http_url("https://@jobs.lever.co/acme/1"), "")
         self.assertEqual(_safe_http_url("javascript:alert(1)"), "")
+
+    def test_rejects_missing_hosts_invalid_ports_and_whitespace_hosts(self):
+        unsafe_urls = (
+            "https:///acme/1",
+            "https://jobs.lever.co:invalid/acme/1",
+            "https://jobs.lever.co:99999/acme/1",
+            "https://bad host.example/acme/1",
+        )
+        for url in unsafe_urls:
+            with self.subTest(url=url):
+                self.assertEqual(_safe_http_url(url), "")
 
     def test_accepts_http_and_https_urls_case_insensitively(self):
         self.assertEqual(_safe_http_url("HTTPS://jobs.lever.co/acme/1"), "HTTPS://jobs.lever.co/acme/1")

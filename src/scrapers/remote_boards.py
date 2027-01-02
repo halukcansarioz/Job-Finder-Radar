@@ -30,14 +30,23 @@ HEADERS = {
 
 
 def _safe_http_url(value: Any) -> bool:
-    """Only keep real HTTP(S) source URLs; never persist javascript:/mailto: links."""
+    """Accept public-facing HTTP(S) URLs without embedded credentials or invalid hosts."""
     if not isinstance(value, str):
         return False
     try:
         parsed = urlparse(value.strip())
+        # Accessing .port validates malformed and out-of-range port values.
+        parsed.port
     except ValueError:
         return False
-    return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
+    return (
+        parsed.scheme.lower() in {"http", "https"}
+        and bool(parsed.netloc)
+        and bool(parsed.hostname)
+        and parsed.username is None
+        and parsed.password is None
+        and not any(char.isspace() for char in parsed.hostname)
+    )
 
 
 def _plain_text(value: Any, max_length: int = 5000) -> str:

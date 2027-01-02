@@ -30,6 +30,38 @@ class FakeResponse:
         return self.payload
 
 
+class TestRemoteBoardUrlValidation(unittest.TestCase):
+    def test_accepts_valid_http_and_https_urls(self):
+        from src.scrapers.remote_boards import _safe_http_url
+
+        self.assertTrue(_safe_http_url("https://jobicy.com/jobs/123"))
+        self.assertTrue(_safe_http_url("http://remoteok.com/remote-jobs/123"))
+        self.assertTrue(_safe_http_url("HTTPS://remotive.com/jobs/123"))
+
+    def test_rejects_credentials_missing_hosts_and_malformed_ports(self):
+        from src.scrapers.remote_boards import _safe_http_url
+
+        unsafe_urls = (
+            "https://user:secret@jobicy.com/jobs/123",
+            "https://@jobicy.com/jobs/123",
+            "https:///jobs/123",
+            "https://jobicy.com:invalid/jobs/123",
+            "https://jobicy.com:99999/jobs/123",
+            "javascript:alert(1)",
+            "/jobs/123",
+        )
+        for url in unsafe_urls:
+            with self.subTest(url=url):
+                self.assertFalse(_safe_http_url(url))
+
+    def test_rejects_non_string_and_whitespace_host_values(self):
+        from src.scrapers.remote_boards import _safe_http_url
+
+        self.assertFalse(_safe_http_url(None))
+        self.assertFalse(_safe_http_url(123))
+        self.assertFalse(_safe_http_url("https://bad host.example/jobs/123"))
+
+
 class TestRemotiveApiScraper(unittest.TestCase):
     def test_includes_clean_description_for_work_authorization_checks(self):
         description = (
