@@ -563,4 +563,4 @@ class ArbeitnowApiScraper(BaseScraper):
             errors.append(
                 f"Arbeitnow API: sayfa sınırına ({self.max_pages}) ulaşıldı; daha fazla kayıt olabilir."
             )
-        return jobs, errorss
+        return jobs, errors
