@@ -396,7 +396,8 @@ class TestArbeitnowApiScraper(unittest.TestCase):
         ) as get:
             jobs, errors = ArbeitnowApiScraper(limit=3, max_pages=5).fetch()
 
-        self.assertEqual(errors, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("filtre veya veri doğrulamasından geçemedi", errors[0])
         self.assertEqual(len(jobs), 3)
         self.assertEqual(
             [job.title for job in jobs],
