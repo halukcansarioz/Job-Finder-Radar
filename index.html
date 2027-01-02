@@ -190,6 +190,7 @@
           <button type="button" data-chip="staj" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Staj</button>
           <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
           <button type="button" data-chip="profile" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Profilimle Eşleşen</button>
+          <button type="button" data-chip="priority-verification" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer">Öncelikli doğrulama (60+)</button>
           <button type="button" data-chip="followup-overdue" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Takibi Gecikenler</button>
           <button type="button" data-chip="followup-today" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Bugün Takip</button>
           <button type="button" data-chip="followup-upcoming" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">7 Gün İçinde Takip</button>
@@ -1363,6 +1364,7 @@
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
       else if (activeChip === 'unapplied') list = list.filter(j => j.listingType === 'job' && !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
       else if (activeChip === 'profile') list = list.filter(j => j.listingType === 'job' && j._profileMatch.score > 0);
+      else if (activeChip === 'priority-verification') list = list.filter(j => window.JobFilters?.isPriorityVerification(j));
        else if (activeChip === 'availability-review') list = list.filter(j => j.listingType === 'job' && ['suspected_closed', 'closed'].includes(j.availability));
        else if (activeChip === 'availability-unreachable') list = list.filter(j => j.listingType === 'job' && j.availability === 'unreachable');
        else if (activeChip === 'availability-unknown') list = list.filter(j => j.listingType === 'job' && j.availability === 'unknown' && j.availabilityCheckedAt);
@@ -1406,6 +1408,12 @@
     }
 
     function renderJobList() {
+      const priorityVerificationCount = jobs.filter(job =>
+        window.JobFilters?.isPriorityVerification({ ...job, _score: computeScore(job) })
+      ).length;
+      const priorityChip = document.querySelector('[data-chip="priority-verification"]');
+      if (priorityChip) priorityChip.textContent = `Öncelikli doğrulama (${priorityVerificationCount})`;
+
       const filtered = getFilteredJobs();
       document.getElementById('radarCount').textContent = `${filtered.length} ilan gösteriliyor`;
       const container = document.getElementById('jobList');
@@ -1425,6 +1433,7 @@
         const isCareerPortal = j.listingType === 'career_portal';
         const turkeyEligibility = !isCareerPortal && window.TurkeyEligibility ? window.TurkeyEligibility.classify(j) : null;
         const visaSupport = !isCareerPortal && window.VisaSupport ? window.VisaSupport.classify(j) : null;
+        const priorityVerification = !isCareerPortal && window.JobFilters?.isPriorityVerification(j);
         const visaTone = visaSupport && visaSupport.status === 'available'
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : visaSupport && visaSupport.status === 'not_available'
@@ -1451,6 +1460,7 @@
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${isCareerPortal ? 'Portal bağlantısı' : j._score + ' Puan'}</span>
                 ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
+                ${priorityVerification ? '<span title="60+ eşleşme puanı var; Türkiye konumu veya vize/çalışma izni koşullarından en az biri doğrulanmalı." class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Öncelikli doğrulama</span>' : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
                 ${turkeyEligibility ? `<span title="${escapeHtml(turkeyEligibility.reason)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${eligibilityTone}">${escapeHtml(turkeyEligibility.label)}</span>` : ''}
