@@ -1,26 +1,26 @@
-# İş Bulucu Radarı
+# Job Finder Radar
 
-Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puanlayan ve başvuru sürecini takip etmeye yardımcı olan kişisel bir iş arama aracıdır.
+A personal job search tool that scans daily job postings, scores them against user criteria, and helps track the application process.
 
-## Özellikler
+## Features
 
-- **Otomatik tarama:** GitHub Actions üzerinden günde üç kez çalışır (Türkiye saatiyle 09:00, 15:00 ve 21:00).
-- **Kaynak bazlı tarama tanıları:** Actions günlüğünde her kaynak için bulunan ilan adedi ve kaynak adı yazılır; ilan başlığı, URL veya kişisel veri yazılmaz.
-- **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
-- **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; JSON yanıtları UTF-8 olarak çözülür ve açıklamalardaki tanınabilir eski UTF-8/Latin-1 kodlama bozulmaları hem yeni ilanlarda hem mevcut SQLite kayıtlarında güvenli biçimde onarılır. Kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
-- **ATS API kaynakları:** Lever ve Greenhouse açık JSON panoları taranabilir; Lever için ABD ve Avrupa API host'ları desteklenir.
-- **Kayıt türleri:** Gerçek açık pozisyonlar, şirket kariyer portalı bağlantıları ve platform arama kısayolları birbirinden ayrılır. Portal/kısayol kayıtları ilan puanına, e-posta bildirimlerine ve otomatik başvuru kuyruğuna dahil edilmez.
-- **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır. Coğrafi kapsamı US Only / UK Only gibi bölgeyle sınırlı uzaktan ilanlar genel remote bonusu almaz; kullanıcı ayarlarında açıkça seçilmiş bölgeler dikkate alınır.
-- **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
-- **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
-- **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
-- **Kayıtlı aramalar:** Şirket, pozisyon/anahtar kelime, şehir ve beceri kriterlerini tarayıcıda saklar; yeni eşleşmeler için uygulama içi bildirim oluşturur. Tarayıcı bildirimi isteğe bağlı ve izin kontrollüdür.
-- **Başvuru asistanı:** Playwright ile görünür tarayıcıda standart form alanlarını doldurmayı dener; son gönderim kararı kullanıcıda kalır.
-- **GitHub Pages arayüzü:** `index.html` ve `data/jobs.json` ile tarama sonuçlarını gösterir.
+- **Automated scanning:** Runs three times a day via GitHub Actions (09:00, 15:00, and 21:00 Turkey time).
+- **Source-based scan diagnostics:** The Actions log records the number of listings found per source and the source name; no job titles, URLs, or personal data are logged.
+- **Company career pages:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS, and other configured sources.
+- **Remote listings:** Scans the public JSON feeds of Remotive, Jobicy, and Remote OK; JSON responses are decoded as UTF-8, and recognizable legacy UTF-8/Latin-1 encoding artifacts in descriptions are safely repaired in both new listings and existing SQLite records. The source name, original listing link, and available publication date are preserved.
+- **ATS API sources:** Public JSON boards from Lever and Greenhouse can be scanned; both US and European API hosts are supported for Lever.
+- **Record types:** Actual open positions, company career portal links, and platform search shortcuts are kept separate. Portal/shortcut records are excluded from job scoring, email notifications, and the auto-apply queue.
+- **Job scoring:** Calculates a 0–100 match score based on keywords, excluded keywords, preferred locations, and listing category. Remote listings restricted to a specific region such as US Only / UK Only do not receive the general remote bonus; regions explicitly selected in user settings are taken into account.
+- **Duplicate listing control:** Groups cross-source listings with the same company, position, location, and very similar description into a single record while preserving alternative application links.
+- **Email digest:** Sends an HTML report of new listings for which an email has not yet been successfully delivered.
+- **Local tracking panel:** Allows searching, filtering, and tracking listings by application status.
+- **Saved searches:** Stores company, position/keyword, city, and skill criteria in the browser and creates in-app notifications for new matches. Browser notifications are optional and permission-controlled.
+- **Application assistant:** Attempts to fill standard form fields in a visible browser via Playwright; the final submission decision remains with the user.
+- **GitHub Pages interface:** Displays scan results using `index.html` and `data/jobs.json`.
 
-## Kurulum
+## Installation
 
-Python 3.11 veya üzeri önerilir.
+Python 3.11 or higher is recommended.
 
 ```bash
 git clone https://github.com/halukcansarioz/Job-Finder-Radar.git
@@ -44,71 +44,71 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-## Yerel kullanım
+## Local usage
 
 ```bash
-# Birim testleri
+# Unit tests
 python -m pytest -q
 
-# İlanları tara (e-posta göndermez)
+# Scan listings (does not send email)
 python main.py scan
 
-# İlanları tara ve e-posta özeti gönder
+# Scan listings and send email digest
 python main.py scan --notify
 
-# Yerel panel
+# Local dashboard
 python main.py dashboard
 
-# SMTP bağlantı testi
+# SMTP connection test
 python main.py test-email
 ```
 
-Yerel panel varsayılan olarak `http://127.0.0.1:8080` adresinde açılır.
+The local dashboard opens at `http://127.0.0.1:8080` by default.
 
-## İlan bağlantılarını doğrulama
+## Verifying listing links
 
-Tarama sonrasında ilan bağlantıları otomatik olarak küçük partiler hâlinde kontrol edilir. Yerel olarak elle başlatmak için:
+After scanning, listing links are automatically checked in small batches. To run manually locally:
 
 ```bash
 python main.py verify --limit 25 --timeout 8
 ```
 
-- HTTP 2xx yanıtları bağlantıyı **açık** olarak işaretler.
-- 404/410 ilk görüldüğünde **kapanmış olabilir** olarak işaretlenir. İkinci ayrı kontrolde de 404/410 alınırsa **kapalı** olarak doğrulanır.
-- 401/403/429, sunucu hataları ve yönlendirme/doğrulama sorunları kapanma kararı oluşturmaz; kontrol edilen yanıt **kontrol edilemedi** etiketi ve varsa HTTP koduyla gösterilir.
-- Zaman aşımı ve bağlantı/DNS hataları **erişim sorunu** olarak görünür; bunlar da kapalı ilan anlamına gelmez.
-- Kontroller 24 saatten eski veya henüz kontrol edilmemiş kayıtları sırayla ele alır. Her otomatik çalıştırma en fazla 15 ilanı kontrol eder.
-- Sonuçlar ilan kartında ve yerel panelde gösterilir. Bağlantı durumu, kullanıcının başvuru aşamasından (başvuruldu, mülakat, teklif vb.) bağımsızdır.
-- İlanlar yeniden taramada kaynakta tekrar görülürse önceki kapanma şüphesi sıfırlanır ve kayıt yeniden kontrol kuyruğuna alınır.
+- HTTP 2xx responses mark the link as **open**.
+- When 404/410 is seen for the first time, it is marked as **possibly closed**. If 404/410 is also received on a second separate check, it is verified as **closed**.
+- 401/403/429, server errors, and redirect/verification issues do not trigger a closed decision; the checked response is shown with the **could not verify** label and the HTTP code if available.
+- Timeouts and connection/DNS errors appear as **access issue**; these do not mean the listing is closed either.
+- Checks process records that are older than 24 hours or have not yet been checked in order. Each automated run checks at most 15 listings.
+- Results are shown on the listing card and in the local dashboard. Link status is independent of the user's application stage (applied, interview, offer, etc.).
+- If a listing appears again at the source during a rescan, the previous closure suspicion is reset and the record is placed back in the recheck queue.
 
-Kontrol, yalnızca HTTP/HTTPS ve herkese açık adreslere yönelir; yerel/özel ağ adresleri ve desteklenmeyen portlar reddedilir. GET yedeği gerekiyorsa yanıt gövdesi akış olarak açılır ve indirilmez.
+Checks only target HTTP/HTTPS and public addresses; local/private network addresses and unsupported ports are rejected. If a GET fallback is required, the response body is opened as a stream and is not downloaded.
 
-## Farklı kaynaklardaki mükerrer ilanlar
+## Duplicate listings across different sources
 
-Tarama sırasında aynı pozisyon birden fazla kariyer sayfasında veya iş platformunda bulunduğunda sistem, gereksiz tekrar kayıtlarını azaltmak için temkinli bir eşleştirme uygular:
+When the same position is found on multiple career pages or job platforms during scanning, the system applies conservative matching to reduce unnecessary duplicate records:
 
-- Şirket adı (yaygın şirket türü ekleri normalize edilir), pozisyon başlığı ve konum aynı olmalıdır.
-- Açıklamalar da yüksek oranda benzemelidir. Açıklama eksikse veya farklıysa ilanlar otomatik birleştirilmez.
-- Eşleşen kayıt tek ilan olarak tutulur; her kaynağın URL'si ve ilk/son görülme zamanı ayrı saklanır. İlan kartında alternatif kaynak bağlantıları gösterilir.
-- SQLite veritabanı eski sürümlerden otomatik olarak güncellenir ve mevcut ilanların ana kaynak bağlantısı geriye dönük kaydedilir.
-- Bu kontrol yeni taramalarda uygulanır; eski veritabanındaki farklı kayıtlar otomatik olarak silinmez veya topluca birleştirilmez.
+- Company name (common company-type suffixes are normalized), position title, and location must match.
+- Descriptions must also be highly similar. If a description is missing or different, listings are not merged automatically.
+- Matched records are kept as a single listing; each source's URL and first/last seen timestamps are stored separately. Alternative source links are shown on the listing card.
+- The SQLite database is automatically upgraded from older versions, and the primary source link of existing listings is recorded retroactively.
+- This check applies to new scans; distinct records in an older database are not automatically deleted or bulk-merged.
 
-Amaç, aynı başlıkla açılmış farklı şehir veya farklı gereksinimli pozisyonları kaybetmemektir. Bu nedenle sistem yüksek doğruluk için daha katı eşleşmeyi tercih eder; benzer ama aynı olduğu kanıtlanmayan ilanları ayrı bırakır.
+The goal is to avoid losing positions with the same title that are in different cities or have different requirements. Therefore, the system prefers stricter matching for high accuracy and leaves similar listings separate when they are not proven to be identical.
 
-## Kayıtlı aramalar ve yeni eşleşmeler
+## Saved searches and new matches
 
-İlan Radarı sekmesindeki **Kayıtlı aramalar ve yeni eşleşmeler** alanında arama oluşturabilirsiniz. Arama adı zorunludur; şirket, pozisyon/anahtar kelime, şehir ve beceri alanlarından en az biri doldurulmalıdır.
+You can create a search in the **Saved searches and new matches** section on the Job Radar tab. A search name is required; at least one of the company, position/keyword, city, or skill fields must be filled in.
 
-- Doldurulan farklı alanlar birlikte uygulanır (AND); aynı alana virgülle yazılan kelimelerden herhangi biri eşleşebilir (OR).
-- Arama kaydedildiğinde mevcut ilanlar başlangıç listesi kabul edilir; geçmiş ilanlar için bildirim oluşturulmaz.
-- Yeni ilanlar, `data/jobs.json` akışı sayfa açıldığında eşitlendiğinde eşleştirilir. Yeni eşleşmeler uygulama içinde kalıcı bildirim oluşturur; yeni akışı kontrol etmek için sayfayı yenileyin.
-- **Tarayıcı bildirimi aç** düğmesi yalnızca o kayıtlı arama için tarayıcı izni ister. Sayfa kapalıyken arka plan push bildirimi gönderilmez.
-- Kriterler, bilinen ilan kimlikleri ve bildirimler bu tarayıcının `localStorage` alanında kalır; sunucuya veya e-postaya gönderilmez.
-- Aramalar duraklatılabilir, yeniden etkinleştirilebilir veya silinebilir. Duraklatılmış arama, bu sırada gelen eşleşmeleri sessizce başlangıç listesine alır; yeniden etkinleştirildiğinde eski ilanlar için toplu/gecikmiş bildirim oluşturmaz.
+- Different populated fields are combined with AND; comma-separated terms within the same field match with OR.
+- When a search is saved, current listings are treated as the baseline list; no notifications are created for past listings.
+- New listings are matched when the `data/jobs.json` feed is synced upon opening the page. New matches create persistent in-app notifications; refresh the page to check for a new feed.
+- The **Enable browser notification** button requests browser permission only for that saved search. No background push notifications are sent while the page is closed.
+- Criteria, known listing IDs, and notifications stay in this browser's `localStorage`; they are not sent to any server or email.
+- Searches can be paused, re-enabled, or deleted. A paused search silently adds matches received during that time to its baseline list; when re-enabled, it does not emit bulk/delayed notifications for older listings.
 
-## E-posta ayarları
+## Email settings
 
-`.env` dosyasına SMTP bilgilerini girin. Gmail kullanıyorsanız hesabınızda iki adımlı doğrulamayı açıp Google Uygulama Şifresi oluşturun.
+Enter your SMTP details in the `.env` file. If you use Gmail, enable two-step verification on your account and create a Google App Password.
 
 ```dotenv
 SMTP_HOST=smtp.gmail.com
@@ -116,241 +116,221 @@ SMTP_PORT=587
 SMTP_USER=ornek@gmail.com
 SMTP_PASSWORD=uygulama_sifresi
 EMAIL_TO=bildirimlerin_gidecegi_adres@gmail.com
-EMAIL_FROM_NAME=İş Bulucu Radarı
+EMAIL_FROM_NAME=Job Finder Radar
 LIVE_SCAN=1
 ```
 
-GitHub Actions için aynı değerleri **Settings → Secrets and variables → Actions** bölümünden repository secret olarak ekleyin: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` ve `EMAIL_TO`.
+For GitHub Actions, add the same values as repository secrets under **Settings → Secrets and variables → Actions**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_TO`.
 
-## CV'ye uyan ilanları e-postayla alma
+## Receiving CV-matching listings by email
 
-CV'nizi açın, tüm metni seçip kopyalayın ve aynı yerden `CV_TEXT` adlı secret'a yapıştırın (en fazla 48 KB).
-Beceriler her taramada bu metinden çıkarılır; CV değişince secret'ı güncelleyin.
+Open your CV, select and copy all text, and paste it into a secret named `CV_TEXT` in the same place (up to 48 KB).
+Skills are extracted from this text on each scan; update the secret whenever your CV changes.
 
-İsteğe bağlı: `CV_NAME` (ön yazı imzası), `CV_SKILLS` (tanınmayan ek beceriler, virgülle).
+Optional: `CV_NAME` (cover letter signature), `CV_SKILLS` (additional unrecognized skills, comma-separated).
 
-E-postaya yalnızca uyan ilanlar, hazır ön yazı ve başvuru bağlantısıyla gelir.
-Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Başvuruyu siz gönderirsiniz.
+Only matching listings are emailed, along with a ready-to-use cover letter and application link.
+This information is not written to files or logs. Do not commit your CV file to the repository. You submit the application yourself.
 
-## Ayarlar ve yeni kaynak ekleme
+## Settings and adding new sources
 
-- Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
-- Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır. Her kaynağa `category: "savunma"` veya `category: "genel"` ekleyerek sektörünü belirtin; alan eksikse ilan güvenli varsayılan olarak genel sınıflanır. Savunma bonusu ve minimum puan istisnası yalnızca açıkça savunma olarak etiketlenen kaynaklara uygulanır.
-- Uzaktan iş API'si `sources.remote_apis` altında açılıp kapatılabilir.
-- Lever ve Greenhouse panoları `sources.ats_boards.lever` ve `sources.ats_boards.greenhouse` altında tanımlanır. Lever için `name` ve `slug`; Greenhouse için `name` ve `board_token` alanları gerekir. Lever Avrupa panosu için isteğe bağlı `region: "eu"` ekleyin. Slug/token değerlerini resmi kariyer sayfasından doğrulayın.
-- Yeni bir özel scraper, `src/scrapers/base.py` sınıfından türetilerek `src/scrapers/` altına eklenebilir.
+- Keywords, excluded keywords, preferred cities, and minimum score are managed in `config.yaml`.
+- Company career pages are defined under `sources.defense_companies`. Specify the sector by adding `category: "savunma"` or `category: "genel"` to each source; if omitted, the listing is classified as general as a safe default. The defense bonus and minimum score exception apply only to sources explicitly tagged as defense.
+- Remote job APIs can be toggled under `sources.remote_apis`.
+- Lever and Greenhouse boards are defined under `sources.ats_boards.lever` and `sources.ats_boards.greenhouse`. Lever requires `name` and `slug`; Greenhouse requires `name` and `board_token`. Add optional `region: "eu"` for European Lever boards. Verify slug/token values on the official career page.
+- A new custom scraper can be added under `src/scrapers/` by subclassing `src/scrapers/base.py`.
 
-## Gizlilik ve veri saklama
+## Privacy and data retention
 
-- `.env`, `applicant_profile.json` ve `browser_profile/` yerel kalır; repoya eklenmemelidir.
-- GitHub Pages'e yayımlanan `data/jobs.json` yalnızca ilan bilgilerini içerir. Başvuru durumu, kişisel notlar ve e-posta gönderim işaretleri dışa aktarılmaz.
-- Otomatik tarama veritabanı GitHub Actions cache ile saklanır. Cache anahtarı `job-db-v3-` öneki kullanır; iş akışı cache geri yükleme sonucunu ve SQLite bütünlük/tablo/sütun şemasını tarama öncesi ve sonrası doğrular. Loglarda ilan başlığı, şirket, URL veya kişisel notlar yazılmaz; yalnızca bütünlük ve toplam satır sayıları gösterilir. İlk cache kaydı 31.12.2026 tarihli manuel taramada oluşturuldu; ikinci bir ana dal çalıştırmasında `Actions cache bulundu:` mesajı görülmeden takipli `data/jobs.db` dosyası silinmemelidir. Manuel **workflow_dispatch** çalıştırmasında e-posta bildirimi varsayılan olarak kapalıdır; ilk cache oluşturma/doğrulama için GitHub Actions ekranından `Günlük İş İlanı Tarayıcı (3x/Gün)` iş akışını e-posta seçeneğini kapalı bırakarak çalıştırabilirsiniz. Zamanlanmış taramalarda mevcut e-posta davranışı korunur.
-- Depo herkese açık olduğundan, daha önce commit edilmiş veritabanı dosyasının eski Git geçmişinde de bulunabileceğini unutmayın. Geçmişten tamamen kaldırma gerekiyorsa ayrıca geçmiş temizliği yapılmalıdır.
+- `.env`, `applicant_profile.json`, and `browser_profile/` stay local and must not be added to the repository.
+- `data/jobs.json` published to GitHub Pages contains only listing information. Application status, personal notes, and email-sent flags are not exported.
+- The automated scan database is persisted with GitHub Actions cache. The cache key uses the `job-db-v3-` prefix; the workflow verifies the cache restore result and the SQLite integrity/table/column schema before and after scanning. Logs do not record job titles, companies, URLs, or personal notes; only integrity status and total row counts are shown. The initial cache entry was created during a manual scan on 31.12.2026; the tracked `data/jobs.db` file must not be deleted until the `Actions cache bulundu:` message is seen on a second main-branch run. On manual **workflow_dispatch** runs, email notifications are off by default; to create/verify the initial cache, you can run the `Günlük İş İlanı Tarayıcı (3x/Gün)` workflow from GitHub Actions with the email option disabled. Scheduled scans retain existing email behavior.
+- Because the repository is public, remember that previously committed database files may still exist in older Git history. If complete removal from history is needed, a separate history cleanup must be performed.
 
-## Otomatik başvuru güvenliği
+## Auto-apply safety
 
-Başvuru asistanı şifre istemez ve son **Başvuruyu Gönder** adımına otomatik tıklamaz. Başvuru gönderilmeden önce form alanlarını, ek soruları ve yüklenecek CV'yi kontrol edin. Playwright bileşeni isteğe bağlıdır:
+The application assistant does not ask for passwords and never clicks the final Submit Application step automatically. Before submitting an application, review the form fields, additional questions, and the CV to be uploaded. The Playwright component is optional:
 
 ```bash
 pip install -r requirements-assistant.txt
 playwright install chromium
 ```
 
-Kendi profilinizi kullanmak için `applicant_profile.example.json` dosyasını `applicant_profile.json` olarak kopyalayıp bilgilerinizi girin.
+To use your own profile, copy `applicant_profile.example.json` to `applicant_profile.json` and enter your details.
 
-## Profil bazlı ilan eşleştirme
+## Profile-based job matching
 
-Aday becerilerine göre yerel veritabanındaki ilanları sıralamak için:
+To rank listings in the local database according to candidate skills:
 
-1. `applicant_profile.example.json` dosyasını `applicant_profile.json` adıyla kopyalayın.
-2. `skills` alanını kendi becerilerinizle güncelleyin. Birden fazla beceriyi virgülle ayırabilirsiniz.
-3. İlanları taradıktan sonra şu komutu çalıştırın:
-
+1. Copy `applicant_profile.example.json` as `applicant_profile.json`.
+2. Update the `skills` field with your own skills. You can separate multiple skills with commas.
+3. After scanning listings, run:
 ```bash
 python main.py recommend --limit 20
 ```
 
-İsteğe bağlı parametreler:
+Optional parameters:
 
 ```bash
 python main.py recommend --profile applicant_profile.json --min-match 25 --limit 10
 ```
 
-Eşleştirici; başlıkta bulunan becerilere açıklamada bulunanlardan daha fazla ağırlık verir, Türkçe karakterleri normalize eder ve eşleşen becerileri ayrı ayrı gösterir. Bu yöntem açıklanabilir anahtar kelime eşleştirmesidir; semantik yapay zekâ değerlendirmesi veya işe alınma olasılığı tahmini değildir. Profil dosyası yerel kalır ve Git'e eklenmez.
+The matcher gives higher weight to skills found in the title than in the description, normalizes Turkish characters, and shows matched skills individually. This method is explainable keyword matching; it is not a semantic AI evaluation or a hiring probability estimate. The profile file stays local and is not committed to Git.
 
-## Gerçek AI kariyer asistanını çalıştırma
+## Running the live AI career assistant
 
-AI entegrasyonu, API anahtarını tarayıcıya veya GitHub deposuna koymamak için **yerel servis** olarak çalışır. Servis yalnızca `127.0.0.1` üzerinde dinler ve aynı zamanda web arayüzünü sunar.
+The AI integration runs as a local service so that your API key is not placed in the browser or the GitHub repository. The service listens only on `127.0.0.1` and also serves the web interface.
 
-1. OpenAI Platform üzerinden bir API anahtarı oluşturun ve API kullanım/billing ayarlarını kontrol edin.
-2. `.env.example` dosyasını `.env` olarak kopyalayın.
-3. Yerel `.env` dosyasındaki `OPENAI_API_KEY` alanına kendi anahtarınızı girin. Anahtarı GitHub'a, HTML'e veya ekran görüntülerine eklemeyin.
-4. `OPENAI_MODEL` varsayılanı `gpt-6-luna`'dır; hesabınızda erişiminiz olan başka bir Responses API modelini yazabilirsiniz.
-5. Bağımlılıkları kurup servisi başlatın:
-
+1. Create an API key on OpenAI Platform and check your API usage/billing settings.
+2. Copy `.env.example` to `.env`.
+3. Enter your own key in the `OPENAI_API_KEY` field in your local `.env` file. Do not add the key to GitHub, HTML, or screenshots.
+4. `OPENAI_MODEL` defaults to `gpt-6-luna`; you can enter another Responses API model available on your account.
+5. Install dependencies and start the service:
 ```bash
 pip install -r requirements.txt
 python ai_server.py
 ```
+6. Open `http://127.0.0.1:8765` in your browser. Profile information you use on GitHub Pages is stored separately in that origin's browser storage; you may need to re-enter your name, email, and phone fields. On a listing card, go to Cover Letter → AI Career Assistant; check the sharing confirmation box and start the analysis.
 
-6. Tarayıcıda `http://127.0.0.1:8765` adresini açın. GitHub Pages'te kullandığınız profil bilgileri bu adresin tarayıcı depolamasında ayrı tutulur; ad, e-posta ve telefon alanlarını yeniden doldurmanız gerekebilir. İlan kartında **Ön Yazı → AI Kariyer Asistanı** alanına gelin; paylaşım onay kutusunu işaretleyip analizi başlatın.
+## Backing up and migrating the candidate profile
 
-### Aday profilini yedekleme ve taşıma
+The **Download Profile JSON** and **Upload Profile Backup** buttons in the Settings tab can be used to move browser profiles across different origins such as GitHub Pages and localhost. First export the profile from the old address, then import the file at the new address. The backup contains only candidate profile fields; it does not transfer listings, API keys, CV files, or application history. Importing replaces existing profile fields after your confirmation. If the file contains a name, email, or phone number, store it privately and do not commit it to Git.
 
-Ayarlar sekmesindeki **Profili JSON İndir** ve **Profil Yedeği Yükle** düğmeleri, GitHub Pages ve localhost gibi farklı adreslerdeki tarayıcı profillerini taşımak için kullanılabilir. Önce eski adresteki profili dışa aktarın, yeni adreste dosyayı içe aktarın. Yedek yalnızca aday profil alanlarını içerir; ilanları, API anahtarını, CV dosyasını veya başvuru geçmişini taşımaz. İçe aktarma mevcut profil alanlarını onayınızla değiştirir. Dosya ad, e-posta ve telefon içeriyorsa onu özel saklayın ve Git'e eklemeyin.
+## GitHub Actions automation view
 
-## GitHub Actions otomasyon görünümü
+The automation panel in the Settings tab reads the latest run of the job scan workflow and the test workflow separately from the public GitHub Actions API. Status, run time in Turkey time, trigger type, and run number are displayed. The **Refresh Status** button re-queries both workflows. If the API is unreachable, the panel does not fabricate a successful status; it clearly reports the access issue. It also links to the Actions page for manual runs and detailed history.
 
-Ayarlar sekmesindeki otomasyon paneli, herkese açık GitHub Actions API'sinden ilan tarama workflow'u ve test workflow'unun son çalıştırmasını ayrı ayrı okur. Durum, çalıştırma zamanı Türkiye saatine göre, tetikleme türü ve çalıştırma numarasıyla gösterilir. **Durumu Yenile** düğmesi iki workflow'u yeniden sorgular. API erişilemezse panel başarılıymış gibi bir durum üretmez; erişim sorununu açıkça gösterir. Manuel çalıştırma ve ayrıntılı geçmiş için Actions sayfasına bağlantı verir.
+## Full application backup and restore
 
-## Tam uygulama yedekleme ve geri yükleme
+The **Download Full Backup** and **Restore from Backup** features in the Settings tab are designed to transfer application data across browsers/devices and protect against local data loss. The versioned JSON backup includes listings, notes, application history, follow-up dates, matching settings, candidate profile, preparation list, company application flags, favorite/hidden listing lists, saved searches, notifications, and alternative application links across sources.
 
-Ayarlar sekmesindeki **Tam Yedek İndir** ve **Yedekten Geri Yükle** işlevleri, tarayıcılar/cihazlar arasında başvuru verilerini taşımak ve yerel verilerin kaybolmasına karşı korumak için tasarlanmıştır. Sürümlü JSON yedeği ilanları, notları, başvuru geçmişini, takip tarihlerini, eşleşme ayarlarını, aday profilini, hazırlık listesini, şirket başvuru işaretlerini, favori/gizlenen ilan listelerini, kayıtlı aramaları, bildirimleri ve farklı kaynaklardaki alternatif başvuru bağlantılarını içerir.
+- Export includes only permitted fields. API keys, CV files, and raw CV text are not added to the backup.
+- Favorite and hidden listing flags are also exported; if these fields are absent in older full backups, the existing browser flags are preserved.
+- Before importing, JSON format, the 8 MB file limit, listing IDs, statuses, dates, link protocols, and field lengths are validated.
+- Only HTTP/HTTPS links are accepted. Addresses such as `javascript:`, duplicate IDs, and malformed date fields are rejected.
+- Before restoring, it explains that existing data will be replaced and requests user confirmation. If writing to browser storage fails, it attempts to restore the previous values.
+- Legacy `{ jobs, config }` JSON backups are also supported. In this format, the profile, preparation list, company flags, saved searches, and notifications are preserved.
+- If an earlier full backup version lacks saved search/notification fields, those existing values in the current browser are preserved.
 
-- Dışa aktarma yalnızca izin verilen alanları alır. API anahtarı, CV dosyası ve CV ham metni yedeğe eklenmez.
-- Favori ve gizlenen ilan işaretleri de dışa aktarılır; eski tam yedeklerde bu alan yoksa mevcut tarayıcıdaki işaretler korunur.
-- İçe aktarma öncesinde JSON biçimi, 8 MB dosya sınırı, ilan kimlikleri, durumlar, tarihler, bağlantı protokolleri ve alan uzunlukları doğrulanır.
-- Yalnızca HTTP/HTTPS bağlantıları kabul edilir. javascript: benzeri adresler, yinelenen kimlikler ve bozuk tarih alanları reddedilir.
-- Geri yükleme öncesinde mevcut verilerin değişeceği açıklanır ve kullanıcı onayı istenir. Tarayıcı depolamasına yazma başarısız olursa eski değerler geri yüklenmeye çalışılır.
-- Eski { jobs, config } JSON yedekleri de desteklenir. Bu biçimde profil, hazırlık listesi, şirket işaretleri, kayıtlı aramalar ve bildirimler korunur.
-- Daha önceki tam yedek sürümünde kayıtlı arama/bildirim alanları yoksa mevcut tarayıcıdaki bu veriler korunur.
+**Privacy:** A full backup may contain a name, email, phone number, personal notes, and application history. Do not upload the file to GitHub, a public channel, or a shared folder. The backup is created locally and is not sent to any application server. Store it only on your own trusted devices.
 
-**Gizlilik:** Tam yedek ad, e-posta, telefon, kişisel notlar ve başvuru geçmişi içerebilir. Dosyayı GitHub'a, herkese açık bir kanala veya paylaşılan klasöre yüklemeyin. Yedek yerel olarak oluşturulur; uygulamanın sunucusuna gönderilmez. Yalnızca kendi güvendiğiniz cihazlarda saklayın.
+### What information is sent to AI?
 
-### AI'ya hangi bilgiler gönderilir?
+Only when you explicitly start an analysis request are the selected listing's title/company/location/description along with profile skills/education and an optional brief experience/project summary sent to the OpenAI Responses API. Name, email, phone number, listing URL, or the CV file itself are not included as separate fields in the request. In addition, email, phone, and URL patterns inside all free-text fields sent to the model are masked beforehand; because automated masking may not catch every identifier, do not write personal information in these fields.
 
-Yalnızca analiz isteğini açıkça başlattığınızda, seçili ilanın başlığı/şirketi/konumu/açıklaması ile profil becerileri/eğitimi ve isteğe bağlı kısa deneyim-proje özeti OpenAI Responses API'ye gönderilir. Ad, e-posta, telefon, ilan URL'si veya CV dosyasının kendisi ayrı alanlar olarak isteğe dahil edilmez. Buna ek olarak modele giden tüm serbest metin alanlarındaki e-posta, telefon ve URL biçimleri gönderimden önce maskelenir; otomatik maskeleme her kimlik bilgisini yakalayamayabileceği için bu alanlara kişisel bilgi yazmayın.
+The API key stays inside `.env`; the server binds only to `127.0.0.1`. The service validates expected localhost Host/Origin values and limits POST bodies to a maximum of 16 KB even when no Content-Length header is present. The API request uses `store: false`, but this setting does not mean OpenAI's applicable service/data policies or potential security/abuse logs are eliminated. Review OpenAI's current [API data policies](https://platform.openai.com/docs/guides/your-data). Separate confirmation is requested before sending data to AI for each analysis. The service accepts at most 5 requests per 10 minutes per device/IP. Results are not saved to the application database or `localStorage`.
 
-API anahtarı `.env` içinde kalır; sunucu sadece `127.0.0.1` adresine bağlanır. Servis beklenen localhost Host/Origin değerlerini doğrular ve POST gövdelerini, Content-Length başlığı bulunmasa dahi, en fazla 16 KB ile sınırlar. API isteği `store: false` kullanır, fakat bu ayar OpenAI'nin geçerli servis/veri politikalarını veya olası güvenlik/abuse kayıtlarını ortadan kaldırdığı anlamına gelmez. OpenAI'nin güncel [API veri politikalarını](https://platform.openai.com/docs/guides/your-data) inceleyin. AI'ya veri gönderimi için her analizde ayrıca onay istenir. Servis, aynı cihaz/IP için 10 dakikada en fazla 5 istek kabul eder. Sonuçlar uygulama veritabanına veya localStorage'a kaydedilmez.
+This integration may incur API usage charges; a ChatGPT subscription does not substitute for API credits. AI evaluation is not a hiring decision or guarantee of success. Always review the cover letter before sending it.
 
-Bu entegrasyon bir API kullanım ücreti doğurabilir; ChatGPT aboneliği API kredisi yerine geçmez. AI değerlendirmesi işe alım kararı ya da başarı garantisi değildir. Ön yazıyı göndermeden önce mutlaka doğrulayın.
+**Note:** GitHub Pages hosts only static files and cannot hold secret API keys. For AI features, run the local server in this repository and open the interface from the localhost address above. If the local server is stopped, the AI button will not work.
 
-**Not:** GitHub Pages yalnızca statik dosya barındırır ve gizli API anahtarı tutamaz. AI özellikleri için bu repodaki yerel sunucuyu çalıştırıp arayüzü yukarıdaki localhost adresinden açın. Yerel sunucu kapalıysa AI butonu çalışmaz.
+## Per-listing application assistant
 
-## İlan bazlı başvuru asistanı
+The **Cover Letter** button on a listing card compares technical requirements recognized in the title and description against the skills in the candidate profile. The modal shows matched skills, requirements not verified in the profile, and the skill coverage ratio. Missing skills can be added to the preparation list. Turkish and English cover letter drafts are generated and can be edited by the user.
 
-İlan kartındaki **Ön Yazı** düğmesi, başlık ve açıklamada tanınan teknik gereksinimleri aday profilindeki becerilerle karşılaştırır. Pencere; eşleşen becerileri, profilde doğrulanamayan gereksinimleri ve beceri kapsam oranını gösterir. Eksik görünen beceriler hazırlık listesine eklenebilir. Türkçe ve İngilizce ön yazı taslağı üretilir ve kullanıcı tarafından düzenlenebilir.
+This feature currently does not use an external LLM/AI service. It is a catalog-based, deterministic comparison; it does not infer requirements not present in the listing text and is designed not to fabricate claims about candidate experience that are not in the profile. The skill coverage percentage is not a hiring probability. The draft should be reviewed by the candidate before sending.
 
-Bu özellik şu an harici bir LLM/AI servisi kullanmaz. Katalog tabanlı, deterministik bir karşılaştırmadır; ilan metninde olmayan gereksinimleri tahmin etmez ve adayın deneyimi hakkında profilinde bulunmayan iddialar üretmemek üzere tasarlanmıştır. Beceri kapsam yüzdesi işe alınma olasılığı değildir. Taslak gönderilmeden önce aday tarafından kontrol edilmelidir.
+## Application history and interview tracking
 
-## Başvuru geçmişi ve mülakat takibi
+The **History** button on a listing card opens a dated timeline for each application. General notes, application submissions, interviews, technical interviews, HR interviews, job offers, offer acceptances, and rejections can be added as separate entries. Interview and feedback notes can be written on entries.
 
-İlan kartındaki **Geçmiş** düğmesi her başvuru için tarihli bir zaman çizelgesi açar. Genel not, başvuru gönderimi, mülakat, teknik görüşme, İK görüşmesi, iş teklifi, teklif kabulü ve olumsuz sonuç ayrı kayıtlar olarak eklenebilir. Kayıtlara görüşme ve geri bildirim notları yazılabilir.
+Application, interview, and offer dates are displayed on the listing card; offer and acceptance are separate stages on Kanban. Changes to applied/interview/offer/accepted/rejected made from the status dropdown are also automatically recorded in the timeline. The Kanban summary counts process stages; CSV export includes application, interview, and offer dates along with outcome notes and history records.
 
-Başvuru, mülakat ve teklif tarihleri ilan kartında gösterilir; teklif ve kabul Kanban'da ayrı aşamalardır. Durum açılır menüsünden yapılan başvuru/mülakat/teklif/kabul/red değişiklikleri de otomatik olarak zaman çizelgesine kaydedilir. Kanban özeti süreç aşamalarını sayar; CSV dışa aktarımı başvuru, mülakat, teklif tarihleri ile sonuç notunu ve geçmiş kaydını içerir.
+Like listings, timeline entries are stored only in the current browser's `localStorage`. Up to the 100 most recent history entries are kept per listing. Listings without older records are not backfilled with fake entries.
 
-Zaman çizelgesi kayıtları ilanlarla aynı şekilde yalnızca mevcut tarayıcının `localStorage` alanında tutulur. Bir ilan için en fazla son 100 geçmiş kaydı saklanır. Eski kaydı olmayan ilanlar geriye dönük sahte kayıtla doldurulmaz.
+## Application follow-up dates and calendar
 
-## Başvuru takip tarihleri ve takvim
+Using the **Follow-up date** button on a listing card or Kanban column, you can set a separate check-in, interview prep, or re-contact date for each listing. The application tracking screen separately counts overdue items, items due today, items within the next 7 days, and later dates, displaying the first 8 upcoming follow-up records. On Job Radar, you can filter overdue, due today, and 7-day follow-ups with one click. Dates are also included in CSV export.
 
-İlan kartında veya Kanban sütununda **Takip tarihi** düğmesiyle her ilan için ayrı bir geri dönüş kontrolü, mülakat hazırlığı ya da yeniden iletişim tarihi belirlenebilir. Başvuru takibi ekranı gecikenleri, bugün yapılacakları, önümüzdeki 7 günü ve daha ileri tarihleri ayrı sayar; ilk 8 yakın takip kaydını gösterir. İlan Radarı'nda geciken, bugün yapılacak ve 7 gün içindeki takipleri tek tıkla filtreleyebilirsiniz. Tarihler CSV dışa aktarımına da eklenir.
+The card's calendar button downloads the saved follow-up date as an all-day `.ics` event. If no date is set yet, the next day is used. Like other application data in the app, follow-up dates are stored only in this browser's `localStorage`. No automatic notifications are sent while the app is closed; you can add the downloaded calendar event to your calendar app.
 
-Kartın takvim düğmesi, kayıtlı takip tarihini tüm gün süren bir `.ics` etkinliği olarak indirir. Henüz tarih belirlenmemişse ertesi gün kullanılır. Takip tarihleri uygulamanın diğer başvuru bilgileri gibi yalnızca bu tarayıcının `localStorage` alanında saklanır. Uygulama kapalıyken kendiliğinden bildirim göndermez; indirilen takvim etkinliğini kullandığınız takvim uygulamasına ekleyebilirsiniz.
+## Extracting skills from CV
 
-## CV'den beceri çıkarımı
+The **Extract Skills from CV** section in the Settings tab processes PDF and DOCX files in the browser. PDF text extraction uses PDF.js and DOCX text extraction uses Mammoth.js. Recognized technical skills are shown as a selectable list; the user selects items to add to profile skills and saves. A detected email address is suggested if the profile email field is empty.
 
-Ayarlar sekmesindeki **CV'den Beceri Çıkar** alanı PDF ve DOCX dosyalarını tarayıcıda işler. PDF metin çıkarımı PDF.js, DOCX metin çıkarımı Mammoth.js kullanır. Tanınan teknik beceriler seçilebilir liste olarak gösterilir; kullanıcı seçtiklerini profil becerilerine ekleyip kaydeder. Bulunan e-posta adresi, profil e-posta alanı boşsa öneri olarak doldurulur.
+- CV file contents are not sent to any backend or GitHub.
+- Raw CV text and the file itself are not saved to `localStorage` by the application.
+- Files up to 10 MB and the first 50 pages of a PDF are processed.
+- OCR for image-based/scanned PDFs is not included in this version; documents without a text layer must be filled in manually.
+- Skill extraction is keyword scanning over known skill names; it is not an AI model that semantically evaluates the entire CV.
 
-- CV dosyasının içeriği backend'e veya GitHub'a gönderilmez.
-- CV'nin ham metni ve dosyası uygulama tarafından `localStorage` içine kaydedilmez.
-- En fazla 10 MB dosya ve PDF için ilk 50 sayfa işlenir.
-- Görüntü tabanlı/taranmış PDF'ler için OCR bu sürümde yoktur; metin katmanı bulunmayan belgeler manuel doldurulmalıdır.
-- Beceri çıkarımı bilinen beceri adları üzerinde anahtar kelime taramasıdır; CV'nin tamamını semantik olarak değerlendiren bir AI modeli değildir.
+## Tests
 
-## Testler
+On every push and pull request, `.github/workflows/tests.yml` runs Python tests. The scan workflow also runs the same tests before live scanning.
 
-Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çalıştırır. Tarama iş akışı da canlı taramadan önce aynı testleri çalıştırır.
+## Company Directory
 
-## Yerel yarı otomatik başvuru asistanı
+The "Platform Search" tab includes career pages across industries (`data/companies.json`) and ready-made LinkedIn, Kariyer.net, Indeed, and Youthall searches based on profile skills. To add a new company, enter `name`, `sector`, `city`, and `url` fields (and `email` if available) in the file. Applications are not submitted automatically.
 
-`auto_apply_assistant.py` ilan sayfalarını görünür tarayıcıda açar; varsayılan olarak hiçbir kişisel profil alanını doldurmaz ve CV yüklemez. Ayrıca başvuru gönderme işlemini otomatik yapmaz.
+## Remote job listing sources
 
-```bash
-python auto_apply_assistant.py --limit 5 --min-score 40
-```
+The scanner uses three public JSON sources that can be toggled in configuration:
 
-- Otomatik form doldurma için `--allow-autofill` ekleyin. Her ilan sitesinde ad, e-posta, telefon ve ön yazı alanlarını doldurmadan önce ayrı onay istenir.
-- CV dosyası yüklemek için ayrıca `--allow-cv-upload` ekleyin. CV'nin her işveren/ATS sitesine gönderilmesi için ayrıca onay istenir.
-- Varsayılan tarayıcı oturumu geçicidir ve mevcut tarayıcı çerezlerini kullanmaz. `--reuse-browser-profile` yalnızca özellikle güvendiğiniz başvuru sitelerinde mevcut oturumları kullanmak istediğinizde tercih edilmelidir.
-- İlk URL ile tarayıcının ağ istekleri HTTP/HTTPS, standart port ve genel IP kontrollerinden geçirilir; localhost ve özel ağ hedefleri engellenir. Tarayıcı DNS çözümlemesi ayrı yapıldığı için bu kontrol mutlak DNS-rebinding koruması değildir.
-- Başvuru durumu varsayılan olarak değişmez. `basvuruldu` yalnızca kullanıcı başvuruyu gerçekten gönderdikten sonra `a` seçerse kaydedilir. `Enter` mevcut durumu korur; `s` yalnızca incelendi olarak işaretler.
-- Durum güncellemesi mevcut kişisel notları silmez.
+- **Remotive:** Fetches listings from the software development category.
+- **Jobicy:** Uses the `https://jobicy.com/api/jobs` feed, which does not require an API key. The default `geo=anywhere,europe` filter targets listings open worldwide and to Europe. This feed includes listings published within the last 7 days; the source applies a three-hour publication delay.
+- **Remote OK:** Uses the `https://remoteok.com/api` JSON feed, which does not require an API key. Default tags are `programming` and `devops`.
 
-## Şirket Dizini
+Each source is shown with its own `source` value, and a link to the original listing page is preserved. Per Remote OK's attribution terms, the UI and reports display the source name as **Remote OK**, and the record link points to the Remote OK listing. Jobicy records are likewise shown with the Jobicy source name and link. HTML descriptions in API responses are converted to plain text; records missing a title, company, or HTTP(S) link are skipped.
 
-"Platform Arama" sekmesinde her sektörden kariyer sayfaları (`data/companies.json`) ve profil becerilerine göre
-hazır LinkedIn, Kariyer.net, Indeed ve Youthall aramaları bulunur. Yeni şirket eklemek için dosyaya
-`name`, `sector`, `city`, `url` alanlarını (varsa `email`) yazın. Başvurular otomatik gönderilmez.
+You can manage these sources in the `sources.remote_apis` section of `config.yaml`: `remotive_enabled`, `jobicy_enabled`, and `remoteok_enabled` disable their respective sources. `jobicy_limit` and `remoteok_limit` set the per-scan cap, while `jobicy_geo` and `remoteok_tags` set source filters. A source error does not stop other scanners; the error is added to scan warnings.
 
-## Uzaktan iş ilanı kaynakları
+Note: All of these sources provide remote job listings; that does not mean every listing is open to applicants from Turkey. Check the country/work authorization requirements on the listing's application page.
 
-Tarayıcı, yapılandırmadan açılıp kapatılabilen üç herkese açık JSON kaynağını kullanır:
+## Private cloud backup (Supabase)
 
-- **Remotive:** Yazılım geliştirme kategorisindeki ilanları alır.
-- **Jobicy:** API anahtarı gerektirmeyen `https://jobicy.com/api/jobs` akışını kullanır. Varsayılan `geo=anywhere,europe` filtresi dünyanın her yerinden başvurulabilen ve Avrupa uygunluklu ilanları hedefler. Bu akış son 7 günde yayımlanan ilanları içerir; kaynak üç saatlik yayın gecikmesi uygular.
-- **Remote OK:** API anahtarı gerektirmeyen `https://remoteok.com/api` JSON akışını kullanır. Varsayılan etiketler `programming` ve `devops`'tur.
+Optional cloud backup requires your own Supabase project; the application does not provide a database on your behalf.
 
-Her kaynak ayrı `source` değeriyle gösterilir ve ilanın orijinal kaynak sayfasına bağlantı korunur. Remote OK'un kullanım koşullarındaki atıf gereği, arayüzde ve raporlarda kaynak adı **Remote OK** olarak belirtilir ve kayıt bağlantısı Remote OK ilanına gider. Jobicy kayıtları da Jobicy kaynak adı ve bağlantısıyla gösterilir. API yanıtlarındaki HTML açıklamalar düz metne çevrilir; eksik başlık/şirket/HTTP(S) bağlantısı olan kayıtlar atlanır.
+1. In the Supabase SQL Editor, run [supabase/migrations/20270102_create_application_backups.sql](supabase/migrations/20270102_create_application_backups.sql).
+2. Enable the Email provider in Authentication and add your full GitHub Pages URL to URL Configuration / Redirect URLs (e.g., `https://<kullanici>.github.io/Job-Finder-Radar/`).
+3. Copy the Project URL and **publishable key** (public `anon` key in older projects) from Project Settings / API.
+4. In the app, go to Settings → Candidate Profile, enter these values, and click **Save Connection**. Never enter `service_role` or `sb_secret_` keys into the browser.
+5. Sign in via email link. After checking explicit consent, click **Back Up to Cloud** or **Restore from Cloud**.
 
-Kaynakları `config.yaml` içindeki `sources.remote_apis` bölümünden yönetebilirsiniz: `remotive_enabled`, `jobicy_enabled`, `remoteok_enabled` anahtarları ilgili kaynağı kapatır. `jobicy_limit` ve `remoteok_limit` her taramadaki üst sınırı, `jobicy_geo` ve `remoteok_tags` ise kaynak filtrelerini belirler. Kaynak hatası diğer tarayıcıları durdurmaz; hata tarama uyarılarına eklenir.
+The backup may contain the candidate profile, listings, application notes/history, follow-up dates, saved searches, and preparation list. No automatic sync is performed. Restoring replaces local records with the backup data after confirmation. RLS policies restrict each account to its own `auth.uid()` row only. The publishable/anon key in the browser is not secret; data access is restricted by database Row Level Security policies. Backups are stored in your Supabase project and are governed by that project's retention/privacy settings.
 
-Not: Bu kaynakların tamamı uzaktan çalışma ilanı sunar; her ilanın Türkiye'den başvuruya açık olduğu anlamına gelmez. İlanın ülke/çalışma izni koşullarını başvuru sayfasında kontrol edin.
+Cloud operations will not work until the Supabase project, migration, email provider, and redirect URL setup are completed.
 
-## Özel bulut yedekleme (Supabase)
+## Location eligibility check from Turkey
 
-İsteğe bağlı bulut yedekleme için kendi Supabase projeniz gerekir; uygulama sizin adınıza veritabanı sağlamaz.
+Listing cards display three distinct signals regarding eligibility from Turkey based on location information provided by sources:
 
-1. Supabase SQL Editor'de [supabase/migrations/20270102_create_application_backups.sql](supabase/migrations/20270102_create_application_backups.sql) dosyasını çalıştırın.
-2. Authentication'da Email sağlayıcısını etkinleştirin ve URL Configuration / Redirect URLs listesine tam GitHub Pages URL'nizi ekleyin (ör. `https://<kullanici>.github.io/Job-Finder-Radar/`).
-3. Project Settings / API ekranından Project URL ve **publishable key** (eski projelerde public `anon` key) alın.
-4. Uygulamada Ayarlar → Aday Profili bölümüne bu değerleri girip **Bağlantıyı Kaydet** düğmesine basın. `service_role` veya `sb_secret_` anahtarını tarayıcıya asla girmeyin.
-5. E-posta bağlantısıyla giriş yapın. Açık rızayı işaretledikten sonra **Buluta Yedekle** veya **Buluttan Geri Yükle** düğmesine basın.
+- **Location: Turkey / worldwide** — the location field contains Turkey, a city in Turkey, or an explicit worldwide/anywhere/global indicator.
+- **Turkey location restriction** — the source location field is limited to another specific country or an explicit region such as US/UK/EU/EEA/North America only.
+- **Verify country eligibility** — labels like Europe, EMEA, Asia, or just Remote do not prove that Turkey is covered. If the description mentions country-specific right-to-work/authorization requirements or signals that visa sponsorship is not offered, the listing also remains in this group; the system does not assume the user's actual work authorization status.
 
-Yedek; aday profili, ilanlar, başvuru notları/geçmişi, takip tarihleri, kayıtlı aramalar ve hazırlık listesini içerebilir. Otomatik aktarım yapılmaz. Geri yükleme, onaydan sonra yerel kayıtları yedekteki verilerle değiştirir. RLS politikaları her hesap için yalnızca `auth.uid()` satırına erişim sağlar. Tarayıcıdaki publishable/anon anahtarı gizli değildir; veri erişimini veritabanındaki Row Level Security politikaları sınırlar. Yedekler sizin Supabase projenizde tutulur ve o projenin saklama/gizlilik ayarlarına tabidir.
+These statuses can be selected separately in the Radar filter. This indicator is not a work/residence permit determination and does not guarantee eligibility. In particular, work authorization, visa sponsorship, residency, and employer country policies must be verified on each listing's own application page. Conditions that are not explicitly stated are not automatically treated as eligible.
 
-Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tamamlanmadan bulut işlemleri çalışmaz.
+Explicit location restrictions (e.g., Remote - United States, US Only, or "must be based in Germany") are flagged as **Turkey location restriction**. Explicitly labeled location fields inside descriptions such as `Location: India-Remote` are also considered; casual mentions of companies/countries do not count as location restrictions. Work-authorization/sponsorship statements such as "Authorized/eligible/right to work in [country]", "visa sponsorship is not available", and "we don't sponsor visas" do not produce an automated legal verdict; they are placed under **Verify country eligibility**. This keeps geographic restrictions, employer sponsorship policy, and candidate personal work authorization separate.
 
-## Türkiye'den başvuru konum kontrolü
+## Visa sponsorship and work authorization signals
 
-İlan kartları, kaynakların verdiği konum bilgisini kullanarak Türkiye'den başvuru açısından üç ayrı sinyal gösterir:
+Listing cards scan explicit phrases in the listing title/description and show visa and work authorization status with a separate badge:
 
-- **Konum: Türkiye / worldwide** — konum alanında Türkiye, Türkiye'deki bir şehir veya açıkça worldwide/anywhere/global ifadesi bulunur.
-- **Türkiye konum kısıtı** — kaynak konum alanı belirli başka bir ülke ya da US/UK/EU/EEA/North America only gibi açık bir bölgeyle sınırlıdır.
-- **Ülke koşulunu doğrula** — Europe, EMEA, Asia veya yalnızca Remote gibi ifadeler Türkiye'nin kapsamda olduğunu kanıtlamaz. Açıklamada ülkeye özgü çalışma hakkı/izni şartı veya vize sponsorluğu sunulmadığına dair sinyal varsa da ilan bu grupta kalır; sistem kullanıcının gerçek çalışma izni durumunu varsaymaz.
+- **Visa sponsorship stated:** Contains an explicit statement that the employer offers visa/work permit sponsorship or support.
+- **Visa sponsorship not offered:** Contains an explicit statement that the employer does not sponsor.
+- **Existing work authorization required:** States that the candidate must already have the right/authorization to work; this alone does not prove the employer does not sponsor.
+- **Verify visa condition:** The text contains conflicting signals.
+- **Visa condition not specified:** No explicit signal is found in the text; this does not mean sponsorship is unavailable.
 
-Radar filtresinden bu durumlar ayrı ayrı seçilebilir. Bu gösterge iş/oturum izni kararı değildir ve başvuru garantisi vermez. Özellikle çalışma izni, sponsorlu vize, ikamet ve işverenin ülke politikası her ilanın kendi başvuru sayfasında kontrol edilmelidir. Açıkça belirtilmeyen koşullar otomatik olarak uygun kabul edilmez.
+These classes can be selected separately in the Radar filter. The **Turkey + Visa + Profile Match** sort considers the Turkey location signal first, then the visa/authorization signal, and finally saved profile match and listing score. Existing listing scores and profile match percentages are not changed.
 
-Açık konum kısıtları (ör. Remote - United States, US Only veya "must be based in Germany") **Türkiye konum kısıtı** olarak işaretlenir. Açıklama içindeki `Location: India-Remote` gibi açıkça etiketlenmiş konum alanları da dikkate alınır; sıradan şirket/ülke anmaları konum kısıtı sayılmaz. "Authorized/eligible/right to work in [country]", "visa sponsorship is not available", "we don't sponsor visas" ve benzeri çalışma hakkı/sponsorluk koşulları ise otomatik hukuki sonuç üretmez; **Ülke koşulunu doğrula** durumuna alınır. Böylece coğrafi kısıt, işverenin sponsor politikası ve adayın kişisel çalışma izni birbirine karıştırılmaz.
+This feature is keyword/phrase-based pre-screening; it does not verify the employer's current policy, a person's legal right to work, or whether sponsorship will actually be provided. No visa/permit decisions are made automatically. Verify conditions on the official application page before applying.
 
-## Vize sponsorluğu ve çalışma izni sinyalleri
+### Scope of listing descriptions
 
-İlan kartları, ilan başlığı/açıklaması içindeki açık ifadeleri tarayarak vize ve çalışma izni durumunu ayrı bir rozetle gösterir:
+For listings from Remotive, Jobicy, and Remote OK, the first 5,000 cleaned characters of the full description are stored whenever possible (summary field up to 6,000 characters). For Jobicy, the full description is preferred over the short excerpt when available. This reduces the chance of losing statements such as visa sponsorship, work authorization, and country requirements that appear later in the listing. If the source itself provides an incomplete description, the app does not claim to fill in the missing text.
 
-- **Vize sponsorluğu belirtilmiş:** İşverenin vize/çalışma izni sponsorluğu veya desteği sunduğunu belirten açık ifade bulunur.
-- **Vize sponsorluğu sunulmuyor:** İşverenin sponsor olmadığını belirten açık ifade bulunur.
-- **Mevcut çalışma izni şartı:** Adayın önceden çalışma hakkına/iznine sahip olması istendiği yazılıdır; bu, işverenin sponsor olmadığını tek başına kanıtlamaz.
-- **Vize koşulunu doğrula:** Metin birbiriyle çelişen sinyaller içerir.
-- **Vize koşulu belirtilmemiş:** Metinde açık bir sinyal bulunmaz; bu, sponsorluğun olmadığı anlamına gelmez.
+## Listing filters
 
-Radar filtresinde bu sınıflar ayrı ayrı seçilebilir. **Türkiye + Vize + Profil Uyumu** sıralaması önce Türkiye konum sinyalini, sonra vize/izin sinyalini, ardından kayıtlı profil uyumunu ve ilan puanını dikkate alır. Var olan ilan puanı veya profil uyumu yüzdesi değiştirilmez.
+Filter by city, company, level, work mode, and date added; favorites and "Not interested".
+Level and work mode are inferred from the listing text. Selections are stored only in that browser.
 
-**Öncelikli doğrulama (60+)** hızlı filtresi, eşleşme puanı en az 60 olan gerçek ilanlardan Türkiye konum kapsamı belirsiz (verify) veya vize/çalışma izni bilgisi bilinmeyen/doğrulanması gereken kayıtları listeler. Açıkça Türkiye dışı konumla sınırlandırılmış ilanlar bu listeye alınmaz. Kart üzerinde ayrıca “Öncelikli doğrulama” rozeti gösterilir. Bu görünüm, başvuru uygunluğu kararı değil; resmi ilan sayfasından koşulları kontrol etmek için bir öncelik sırasıdır.
+## Author & Contact
 
-Bu özellik anahtar ifade tabanlı bir ön elemedir; işverenin güncel politikasını, kişinin hukuki çalışma hakkını veya sponsorluğun gerçekten sağlanacağını doğrulamaz. Otomatik olarak hiçbir vize/izin kararı verilmez. Başvurmadan önce ilanın resmi başvuru sayfasındaki koşulları kontrol edin.
+**Haluk Can Sarıöz** — System & Test Engineer @ TÜBİTAK BİLGEM
 
-
-
-### Başvuru önerileri ve sonraki adım kuyruğu
-
-İlan kartları; başvuru geçmişini, takip tarihini, Türkiye'den çalışma kapsamı sinyallerini, vize/çalışma izni sınıflandırmasını ve son otomatik bağlantı kontrolünü birlikte değerlendirerek **önerilen sonraki adımı** gösterir. **Başvuru önerileri** hızlı filtresi; takip tarihi geciken/bugün gelen kayıtları, bağlantı sorunu olan ilanları, konum veya çalışma izni bilgisi doğrulanması gerekenleri ve başvuru takibi için tarih belirlenmesi gereken kayıtları önceliklendirir. Sıralama; aciliyet, takip tarihi ve eşleşme puanını kullanır.
-
-Bu liste otomatik başvuru yapmaz ve işe alınma olasılığı tahmini değildir. Kaynak URL'si bir ilan/kaynak bağlantısıdır; her kaynak bağlantısı işverenin resmi başvuru sayfası olarak doğrulanmış sayılmaz. Kapanmış veya erişilemeyen bağlantılar, ilan kesin olarak kapandı anlamına gelmeyebilir. Vize, çalışma izni ve Türkiye'den çalışma koşulları yalnızca ön eleme sinyalleridir; başvuru öncesinde işverenin güncel ilan koşullarını doğrulayın.
-
-### İlan açıklamalarının kapsamı
-
-Remotive, Jobicy ve Remote OK kaynaklarından gelen ilanlarda mümkün olduğunda tam açıklamanın temizlenmiş ilk 5.000 karakteri saklanır (özet alanı en fazla 6.000 karakter). Jobicy kaynağında tam açıklama varsa kısa alıntı yerine tam açıklama tercih edilir. Böylece vize sponsorluğu, çalışma izni ve ülke koşulları gibi ilanın ilerleyen kısımlarında yer alan ifadelerin kaybolma olasılığı azaltılır. Kaynağın kendisi açıklamayı eksik veriyorsa uygulama eksik metni tamamladığını iddia etmez.
-
-## İlan filtreleri
-
-Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
-Düzey ve çalışma şekli ilan metninden tahmin edilir. Seçimler yalnızca o tarayıcıda saklanır.
+- [Portfolio](https://halukcansarioz.github.io/)
+- [LinkedIn](https://www.linkedin.com/in/halukcan-sar%C4%B1%C3%B6z/)
+- [GitHub](https://github.com/halukcansarioz)
+- [X](https://x.com/OzHalukcan)
+- [Email](mailto:halukcansarioz19@gmail.com)
