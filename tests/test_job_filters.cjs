@@ -35,3 +35,17 @@ test('favori ve gizlenen ilan işaretleri dışa aktarım için normalize edilir
   assert.throws(() => filters.normalizeMarks({ favorites: ['x'.repeat(181)], hidden: [] }), /çok uzun/);
   assert.throws(() => filters.normalizeMarks({ favorites: Array(10001).fill('job'), hidden: [] }), /en fazla 10000/);
 });
+
+
+test('Türkiye uygunluğu filtresi yalnızca ilgili sınıftaki ilanları döndürür', () => {
+  const candidates = [
+    { id: 'tr', title: 'Backend', company: 'A', location: 'İstanbul' },
+    { id: 'us', title: 'Backend', company: 'B', location: 'US Only' },
+    { id: 'world', title: 'Backend', company: 'C', location: 'Worldwide' },
+    { id: 'eu', title: 'Backend', company: 'D', location: 'Europe' }
+  ];
+  const filter = status => filters.filterJobs(candidates, { turkeyEligibility: status }).map(job => job.id);
+  assert.deepStrictEqual(filter('eligible'), ['tr', 'world']);
+  assert.deepStrictEqual(filter('restricted'), ['us']);
+  assert.deepStrictEqual(filter('verify'), ['eu']);
+});
