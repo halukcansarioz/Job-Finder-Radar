@@ -85,6 +85,9 @@ def fetch_unapplied_jobs(db_path: Path, min_score: int, limit: int) -> List[Dict
     if not db_path.exists():
         print(f"Veritabanı bulunamadı: {db_path}\nÖnce `python main.py scan` çalıştırın.")
         return []
+    # Ensure old SQLite files have the listing_type migration before filtering.
+    from src.storage import JobStorage
+    JobStorage(db_path)
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
@@ -92,6 +95,7 @@ def fetch_unapplied_jobs(db_path: Path, min_score: int, limit: int) -> List[Dict
             SELECT job_id, title, company, source, url, location, score, status
             FROM jobs
             WHERE status IN ('yeni', 'incelendi', 'kaydedildi')
+              AND listing_type = 'job'
               AND score >= ?
             ORDER BY score DESC, discovered_at DESC
             LIMIT ?
