@@ -112,6 +112,8 @@ sources:
       parser: "generic"
 
   remote_apis:
+    # Yalnızca kaynak yayın tarihini açıkça sağladığında eski ilanları eler.
+    max_listing_age_days: 60
     remotive_enabled: true
     remotive_limit: 20
     # Jobicy: Son 7 günlük remote ilan akışı; "anywhere,europe" uygunluk filtresi.
