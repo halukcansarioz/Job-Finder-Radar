@@ -18,6 +18,7 @@ class JobPosting:
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
     job_id: str = ""
+    listing_type: str = "job"
 
     def __post_init__(self) -> None:
         if not self.job_id:
