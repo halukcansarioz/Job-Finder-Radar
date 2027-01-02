@@ -41,6 +41,11 @@ class DefenseCompanyScraper(BaseScraper):
         self.live_scan = live_scan
         self.timeout = timeout
 
+    @staticmethod
+    def _category(company: Dict) -> str:
+        """Return the explicitly configured employer sector; unknown sources are general."""
+        return "savunma" if str(company.get("category", "genel")).strip().lower() == "savunma" else "genel"
+
     def _parse_generic(self, company: Dict, html: str) -> List[JobPosting]:
         soup = _clean_soup(html)
         jobs: List[JobPosting] = []
@@ -71,7 +76,7 @@ class DefenseCompanyScraper(BaseScraper):
                         source=company["name"],
                         url=href,
                         location="Türkiye",
-                        category="savunma",
+                        category=self._category(company),
                         summary=f"{company['name']} resmi kariyer sayfasından algılanan bağlantı.",
                     )
                 )
@@ -101,7 +106,7 @@ class DefenseCompanyScraper(BaseScraper):
                             source="Baykar Kariyer",
                             url=href,
                             location="İstanbul / Türkiye",
-                            category="savunma",
+                            category=self._category(company),
                             summary="Baykar resmi açık pozisyonlar sayfası.",
                         )
                     )
@@ -123,7 +128,7 @@ class DefenseCompanyScraper(BaseScraper):
                 source=company["name"],
                 url=company["url"],
                 location="Türkiye",
-                category="savunma",
+                category=self._category(company),
                 summary=f"{company['name']} resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
             )
 
