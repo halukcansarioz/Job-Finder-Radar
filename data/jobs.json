@@ -1,144 +1,351 @@
 {
-  "generated_at": "2027-01-02T07:29:22.648064+00:00",
+  "generated_at": "2027-01-02T09:39:36.014021+00:00",
   "stats": {
-    "total": 50
+    "total": 71
   },
   "jobs": [
     {
-      "job_id": "3bed656d3b5acb06",
-      "title": "Partner Eğitim Uzman Yardımcısı Hepsiburada Uzaktan / Remote Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-egitim-uzman-yardimcisi-4615407",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645749+00:00",
+      "job_id": "89b345fb4e9f7405",
+      "title": "Staff Software Engineer, AI – Post-Training, Inference & Full-Stack (Model Efficiency, XTM One)",
+      "company": "Filigran",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173807-staff-software-engineer-ai-post-training-inference-full-stack-model-efficiency-xtm-one",
+      "location": "France",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | Software Engineering | Full-Time | The Company Founded in 2022, Filigran is a global cybersecurity company on a mission to empower defense teams to be proactive through open-source solutions that uncover threats and drive action. Filigran stands out in the cybersecurity ecosystem through its open-source, AI-powered and threat-informed approach to Continuous Threat Exposure Management (CTEM). Our eXtended Threat Management…",
+      "score": 85,
+      "discovered_at": "2027-01-02T09:39:34.383864+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:22+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-egitim-uzman-yardimcisi-4615407",
-          "first_seen_at": "2027-01-02T07:29:20.645749+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645749+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173807-staff-software-engineer-ai-post-training-inference-full-stack-model-efficiency-xtm-one",
+          "first_seen_at": "2027-01-02T09:39:34.383864+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383864+00:00"
         }
       ]
     },
     {
-      "job_id": "9038877f08f6b842",
-      "title": "Partner İnceleme Uzman Yardımcısı Hepsiburada Uzaktan / Remote Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-inceleme-uzman-yardimcisi-4615417",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645711+00:00",
+      "job_id": "26282d64c82db020",
+      "title": "Golang Software Engineer, Commercial Systems",
+      "company": "Canonical",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173786-golang-software-engineer-commercial-systems-2",
+      "location": "EMEA",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | Software Engineering | Full-Time | Canonical is a leading provider of open-source software and operating systems for global enterprise and technology markets. Our platform, Ubuntu, is very widely used in breakthrough enterprise initiatives such as public cloud, data science, AI, engineering innovation and IoT. Our customers include the world's leading public cloud and silicon providers, and industry leaders in many…",
+      "score": 81,
+      "discovered_at": "2027-01-02T09:39:34.384163+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-inceleme-uzman-yardimcisi-4615417",
-          "first_seen_at": "2027-01-02T07:29:20.645711+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645711+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173786-golang-software-engineer-commercial-systems-2",
+          "first_seen_at": "2027-01-02T09:39:34.384163+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.384163+00:00"
         }
       ]
     },
     {
-      "job_id": "5d3f919ae76e51dc",
-      "title": "İdari İşler Uzmanı Hepsiburada İstanbul(Avr.) İş Yerinde Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-idari-isler-uzmani-4616447",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645608+00:00",
+      "job_id": "b3dbb52fa11a35ab",
+      "title": "Senior Backend Engineer, Platform (f/m/d)",
+      "company": "Apaleo",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173811-senior-backend-engineer-platform-f-m-d-2",
+      "location": "Germany",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | DevOps & Infrastructure | Full-Time | Join Apaleo and shape the future of hospitality tech Apaleo is the world’s most open, API-first property management platform, powering the next generation of hospitality operations. Our modular, AI-powered infrastructure lets hoteliers customise their tech stack, automate routine work and deliver seamless, personalised guest experiences, powered by best-in-class apps and autonomous AI agents that adapt…",
+      "score": 81,
+      "discovered_at": "2027-01-02T09:39:34.383767+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-idari-isler-uzmani-4616447",
-          "first_seen_at": "2027-01-02T07:29:20.645608+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645608+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173811-senior-backend-engineer-platform-f-m-d-2",
+          "first_seen_at": "2027-01-02T09:39:34.383767+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383767+00:00"
         }
       ]
     },
     {
-      "job_id": "93396945c8dfdbed",
-      "title": "Genel Başvuru-Engelli Personel (Trump Ofis) Hepsiburada İstanbul (Tümü) Hibrit Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-genel-basvuru-engelli-personel-trump-ofis-4606899",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645566+00:00",
+      "job_id": "cc8ab907e375df46",
+      "title": "Software Engineer in Hardware Infrastructure",
+      "company": "Nebius",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174525-software-engineer-in-hardware-infrastructure",
+      "location": "Europe",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Software Engineering | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
+      "score": 81,
+      "discovered_at": "2027-01-02T09:39:34.379331+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-genel-basvuru-engelli-personel-trump-ofis-4606899",
-          "first_seen_at": "2027-01-02T07:29:20.645566+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645566+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174525-software-engineer-in-hardware-infrastructure",
+          "first_seen_at": "2027-01-02T09:39:34.379331+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.379331+00:00"
         }
       ]
     },
     {
-      "job_id": "53311d6948a37204",
-      "title": "Fraud Operasyonları Uzmanı Hepsiburada Kocaeli İş Yerinde Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-fraud-operasyonlari-uzmani-4585059",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645517+00:00",
+      "job_id": "153f50734126f966",
+      "title": "Backend Engineer (Go), Primitives: Workflow Engine",
+      "company": "GitLab",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
+      "location": "UK",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
+      "score": 73,
+      "discovered_at": "2027-01-02T09:39:34.382936+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-fraud-operasyonlari-uzmani-4585059",
-          "first_seen_at": "2027-01-02T07:29:20.645517+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645517+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
+          "first_seen_at": "2027-01-02T09:39:34.382936+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.382936+00:00"
         }
       ]
     },
     {
-      "job_id": "74687b98986b320e",
-      "title": "Kıdemli Tahsilat Uzmanı Hepsiburada İstanbul(Avr.) Hibrit Tam Zamanlı",
-      "company": "Hepsiburada",
-      "source": "Hepsiburada",
-      "url": "https://www.kariyer.net/is-ilani/hepsiburada-kidemli-tahsilat-uzmani-4568870",
-      "location": "Türkiye",
-      "category": "savunma",
-      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
-      "score": 40,
-      "discovered_at": "2027-01-02T07:29:20.645409+00:00",
+      "job_id": "b05bc51c6236a93b",
+      "title": "Software Engineer - Mobile iOS (Remote Eligible in Bulgaria)",
+      "company": "Smartsheet",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174470-software-engineer-mobile-ios-remote-eligible-in-bulgaria-2",
+      "location": "Bulgaria",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Software Engineering | Full-Time | For over 20 years, Smartsheet has empowered teams to manage work seamlessly and scale solutions smarter. Now, in our most ambitious chapter yet, we are uniting human teams with AI agents. By orchestrating the work agents do best, automating manual tasks and uncovering insights at scale, we create the space for people to focus on…",
+      "score": 73,
+      "discovered_at": "2027-01-02T09:39:34.381190+00:00",
       "availability": "active",
-      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
       "availability_http_status": 200,
       "source_links": [
         {
-          "source": "Hepsiburada",
-          "url": "https://www.kariyer.net/is-ilani/hepsiburada-kidemli-tahsilat-uzmani-4568870",
-          "first_seen_at": "2027-01-02T07:29:20.645409+00:00",
-          "last_seen_at": "2027-01-02T07:29:20.645409+00:00"
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174470-software-engineer-mobile-ios-remote-eligible-in-bulgaria-2",
+          "first_seen_at": "2027-01-02T09:39:34.381190+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381190+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "f09e143fb8fb49ea",
+      "title": "Enterprise Applications Engineer",
+      "company": "Nebius",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174524-enterprise-applications-engineer-2",
+      "location": "Europe",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | DevOps & Infrastructure | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
+      "score": 69,
+      "discovered_at": "2027-01-02T09:39:34.379476+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174524-enterprise-applications-engineer-2",
+          "first_seen_at": "2027-01-02T09:39:34.379476+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.379476+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "3a7cd85cae6d6d35",
+      "title": "Senior Software Engineer, Windows/Enterprise",
+      "company": "Mozilla",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174077-senior-software-engineer-windows-enterprise-2",
+      "location": "France",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | Why Mozilla? Mozilla Corporation is the non-profit-backed technology company that has shaped the internet for the better over the last 25 years. We make pioneering brands like Firefox, the privacy-minded web browser. Now, with more than 225 million people around the world using our products each month, we’re shaping the next 25 years of technology…",
+      "score": 65,
+      "discovered_at": "2027-01-02T09:39:34.383470+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174077-senior-software-engineer-windows-enterprise-2",
+          "first_seen_at": "2027-01-02T09:39:34.383470+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383470+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "61a923d65bb480c4",
+      "title": "Staff Software Engineer, Windows/Enterprise",
+      "company": "Mozilla",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174082-staff-software-engineer-windows-enterprise-2",
+      "location": "Finland",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | Why Mozilla? Mozilla Corporation is the non-profit-backed technology company that has shaped the internet for the better over the last 25 years. We make pioneering brands like Firefox, the privacy-minded web browser. Now, with more than 225 million people around the world using our products each month, we’re shaping the next 25 years of technology…",
+      "score": 65,
+      "discovered_at": "2027-01-02T09:39:34.383266+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174082-staff-software-engineer-windows-enterprise-2",
+          "first_seen_at": "2027-01-02T09:39:34.383266+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383266+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "ecfe1d03ab8e3172",
+      "title": "Senior Design Engineer",
+      "company": "Enode",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173787-senior-design-engineer-2",
+      "location": "Europe",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | Web, UI & UX Design | Full-Time | About Enode The grid was built for predictable, centralised power. Today it's absorbing intermittent supply from grid scale solar and wind, alongside dynamic demand from EVs, heat pumps, and home batteries. The missing piece is software that can connect and orchestrate these devices at scale. We’re the layer between the home and the grid. Our…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.384064+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:36+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173787-senior-design-engineer-2",
+          "first_seen_at": "2027-01-02T09:39:34.384064+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.384064+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "3a6a72a888102fa9",
+      "title": "Project Sceptrum - Multilingual AI Coding Evaluation Specialist - French",
+      "company": "Welo Global",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173880-project-sceptrum-multilingual-ai-coding-evaluation-specialist-french-2",
+      "location": "France",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | Content & Editorial | Contract | Join a short, paid project that tests whether AI coding agents work as well on instructions written in the target language as they do in English. Your language skills and technical background decide where you fit. About the project Welo Data is helping evaluate how well AI coding agents perform when the instructions they receive…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.383667+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173880-project-sceptrum-multilingual-ai-coding-evaluation-specialist-french-2",
+          "first_seen_at": "2027-01-02T09:39:34.383667+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383667+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "8d39c37fa80dec30",
+      "title": "Project Sceptrum - Multilingual AI Coding Evaluation Specialist - German",
+      "company": "Welo Global",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/173881-project-sceptrum-multilingual-ai-coding-evaluation-specialist-german-2",
+      "location": "Germany",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-31 | Content & Editorial | Contract | Join a short, paid project that tests whether AI coding agents work as well on instructions written in the target language as they do in English. Your language skills and technical background decide where you fit. About the project Welo Data is helping evaluate how well AI coding agents perform when the instructions they receive…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.383569+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/173881-project-sceptrum-multilingual-ai-coding-evaluation-specialist-german-2",
+          "first_seen_at": "2027-01-02T09:39:34.383569+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.383569+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "506a871a6d52b2f9",
+      "title": "E-invoicing & EDI Integration Engineer (f/m/d) - with German & English",
+      "company": "ecosio",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174128-e-invoicing-edi-integration-engineer-f-m-d-with-german-english-2",
+      "location": "Austria,  Croatia,  France,  Germany,  Hungary,  Italy,  Poland,  Portugal,  Spain,  UK",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Project & Program Management | Full-Time | Company Description ecosio is a fast-growing, innovative service company and a leading provider of B2B integration, specialising in electronic data interchange (EDI), Web EDI and e-invoicing. ecosio is part of Vertex, Inc., a leading global provider of indirect tax solutions listed on Nasdaq (VERX). Our brand slogan is Connections That Work as we believe strong…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.382643+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174128-e-invoicing-edi-integration-engineer-f-m-d-with-german-english-2",
+          "first_seen_at": "2027-01-02T09:39:34.382643+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.382643+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "a8f9ef4fa29469b1",
+      "title": "Principal Sales Engineer - France",
+      "company": "Zscaler",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174476-principal-sales-engineer-france-2",
+      "location": "France",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Sales | Full-Time | Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and data loss by securely connecting users, devices, and applications in any location. Distributed across 200+ public data centers globally and thousands of private sites at the…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.380893+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174476-principal-sales-engineer-france-2",
+          "first_seen_at": "2027-01-02T09:39:34.380893+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.380893+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "4f8c421968e16ac2",
+      "title": "Support Engineer (EMEA)",
+      "company": "Supabase",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
+      "location": "EMEA",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Technical Support | Full-Time | Supabase is the Postgres development platform, built by developers for developers. We provide a complete backend solution including Database, Auth, Storage, Edge Functions, Realtime, and Vector Search. All services are deeply integrated and designed for growth. We are seeking Support Engineers to provide world-class developer support for anyone experiencing issues or seeking guidance when using…",
+      "score": 53,
+      "discovered_at": "2027-01-02T09:39:34.379806+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
+          "first_seen_at": "2027-01-02T09:39:34.379806+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.379806+00:00"
         }
       ]
     },
@@ -151,7 +358,7 @@
       "location": "USA, Canada, USA timezones",
       "category": "remote",
       "summary": "Yayın: 2026-12-14 | Kategori: Software Development",
-      "score": 38,
+      "score": 53,
       "discovered_at": "2027-01-02T07:29:20.707209+00:00",
       "availability": "active",
       "availability_checked_at": "2027-01-02T07:29:22+00:00",
@@ -162,6 +369,144 @@
           "url": "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
           "first_seen_at": "2027-01-02T07:29:20.707209+00:00",
           "last_seen_at": "2027-01-02T07:29:20.707209+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "5f7e045e3fb2c35e",
+      "title": "Sr Lead, Developer Education & Engagement",
+      "company": "Chainguard",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
+      "location": "Spain,  UK,  USA",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Education & E-learning | Full-Time | Chainguard is the trusted source for open source. By delivering hardened, secure, and production-ready builds of all the open source software engineers and AI agents rely on, Chainguard helps organizations build faster, stay compliant, and eliminate risk. Our customers include Fortune 500 enterprises and global industry leaders, including Anduril, Canva, Fortinet, Hewlett Packard Enterprise, OpenAI,…",
+      "score": 41,
+      "discovered_at": "2027-01-02T09:39:34.382742+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
+          "first_seen_at": "2027-01-02T09:39:34.382742+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.382742+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "2a1553cfbda95605",
+      "title": "Technical Project Manager (Managed Kubernetes)",
+      "company": "Nebius",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174184-technical-project-manager-managed-kubernetes-2",
+      "location": "Europe",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Project & Program Management | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
+      "score": 41,
+      "discovered_at": "2027-01-02T09:39:34.381933+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174184-technical-project-manager-managed-kubernetes-2",
+          "first_seen_at": "2027-01-02T09:39:34.381933+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381933+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "fcfc358862d1eaaf",
+      "title": "iOS Developer",
+      "company": "Airalo",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174334-ios-developer-2",
+      "location": "Spain",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | Help Us Build The Future of Travel At Airalo, we're making it easier for people to stay connected wherever they travel. As the world's first eSIM store, we help millions of travelers access affordable mobile data in 200+ countries and regions around the world. Today, we're a team of 400+ people across 60+ countries, building…",
+      "score": 41,
+      "discovered_at": "2027-01-02T09:39:34.381732+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174334-ios-developer-2",
+          "first_seen_at": "2027-01-02T09:39:34.381732+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381732+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "32762625d57b2fa8",
+      "title": "Professional Services Technical Architect, EMEA",
+      "company": "GitLab",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
+      "location": "France,  Spain",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | DevOps & Infrastructure | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
+      "score": 41,
+      "discovered_at": "2027-01-02T09:39:34.381091+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
+          "first_seen_at": "2027-01-02T09:39:34.381091+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381091+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "6b7abd43abc93979",
+      "title": "Development Lead",
+      "company": "Nebius",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174522-development-lead-2",
+      "location": "Europe",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Project & Program Management | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
+      "score": 41,
+      "discovered_at": "2027-01-02T09:39:34.379590+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174522-development-lead-2",
+          "first_seen_at": "2027-01-02T09:39:34.379590+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.379590+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "017b134677382793",
+      "title": "Tier III Service Desk Engineer",
+      "company": "Unio Digital",
+      "source": "Remotive",
+      "url": "https://remotive.com/remote-jobs/information-technology/tier-iii-service-desk-engineer-2091045",
+      "location": "Worldwide",
+      "category": "remote",
+      "summary": "Yayın: 2026-12-07 | Kategori: Information Technology",
+      "score": 35,
+      "discovered_at": "2027-01-02T09:39:34.152059+00:00",
+      "availability": "unknown",
+      "availability_checked_at": null,
+      "availability_http_status": null,
+      "source_links": [
+        {
+          "source": "Remotive",
+          "url": "https://remotive.com/remote-jobs/information-technology/tier-iii-service-desk-engineer-2091045",
+          "first_seen_at": "2027-01-02T09:39:34.152059+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.152059+00:00"
         }
       ]
     },
@@ -622,6 +967,144 @@
           "url": "https://www.linkedin.com/jobs/search/?keywords=yaz%C4%B1l%C4%B1m&location=T%C3%BCrkiye",
           "first_seen_at": "2027-01-02T07:29:20.707781+00:00",
           "last_seen_at": "2027-01-02T07:29:20.707781+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "3bed656d3b5acb06",
+      "title": "Partner Eğitim Uzman Yardımcısı Hepsiburada Uzaktan / Remote Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-egitim-uzman-yardimcisi-4615407",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645749+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:22+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-egitim-uzman-yardimcisi-4615407",
+          "first_seen_at": "2027-01-02T07:29:20.645749+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645749+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "9038877f08f6b842",
+      "title": "Partner İnceleme Uzman Yardımcısı Hepsiburada Uzaktan / Remote Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-inceleme-uzman-yardimcisi-4615417",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645711+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-partner-inceleme-uzman-yardimcisi-4615417",
+          "first_seen_at": "2027-01-02T07:29:20.645711+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645711+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "5d3f919ae76e51dc",
+      "title": "İdari İşler Uzmanı Hepsiburada İstanbul(Avr.) İş Yerinde Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-idari-isler-uzmani-4616447",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645608+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-idari-isler-uzmani-4616447",
+          "first_seen_at": "2027-01-02T07:29:20.645608+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645608+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "93396945c8dfdbed",
+      "title": "Genel Başvuru-Engelli Personel (Trump Ofis) Hepsiburada İstanbul (Tümü) Hibrit Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-genel-basvuru-engelli-personel-trump-ofis-4606899",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645566+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-genel-basvuru-engelli-personel-trump-ofis-4606899",
+          "first_seen_at": "2027-01-02T07:29:20.645566+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645566+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "53311d6948a37204",
+      "title": "Fraud Operasyonları Uzmanı Hepsiburada Kocaeli İş Yerinde Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-fraud-operasyonlari-uzmani-4585059",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645517+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-fraud-operasyonlari-uzmani-4585059",
+          "first_seen_at": "2027-01-02T07:29:20.645517+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645517+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "74687b98986b320e",
+      "title": "Kıdemli Tahsilat Uzmanı Hepsiburada İstanbul(Avr.) Hibrit Tam Zamanlı",
+      "company": "Hepsiburada",
+      "source": "Hepsiburada",
+      "url": "https://www.kariyer.net/is-ilani/hepsiburada-kidemli-tahsilat-uzmani-4568870",
+      "location": "Türkiye",
+      "category": "savunma",
+      "summary": "Hepsiburada resmi kariyer sayfasından algılanan bağlantı.",
+      "score": 25,
+      "discovered_at": "2027-01-02T07:29:20.645409+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T07:29:21+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Hepsiburada",
+          "url": "https://www.kariyer.net/is-ilani/hepsiburada-kidemli-tahsilat-uzmani-4568870",
+          "first_seen_at": "2027-01-02T07:29:20.645409+00:00",
+          "last_seen_at": "2027-01-02T07:29:20.645409+00:00"
         }
       ]
     },
