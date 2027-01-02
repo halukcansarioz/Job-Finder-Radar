@@ -25,7 +25,7 @@ def _response_json(response: requests.Response) -> Any:
 
 # Reversible mojibake patterns caused by UTF-8 bytes being decoded as Latin-1.
 _MOJIBAKE_SEQUENCE = re.compile(
-    r"(?:Ã[\\x80-\\xBF]|Â[\\xA0-\\xBF]|â[\\x80-\\xBF]{1,2})"
+    r"(?:Ã[\x80-\xBF]|Â[\xA0-\xBF]|â[\x80-\xBF]{1,2})"
 )
 
 

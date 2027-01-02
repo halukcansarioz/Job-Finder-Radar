@@ -133,7 +133,7 @@ class TestRemoteOkApiScraper(unittest.TestCase):
                 "location": "Worldwide",
                 "tags": ["programming"],
                 "description": (
-                    "NVIDIAâ\\u0080\\u0099s team supports cafÃ© projects in İstanbul — worldwide."
+                    "NVIDIAâ\u0080\u0099s team supports cafÃ© projects in İstanbul — worldwide."
                 ),
             }
         ]
