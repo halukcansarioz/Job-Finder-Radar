@@ -59,6 +59,10 @@ jobs:
           else
             echo "::notice::Henüz Actions cache yok; takipli başlangıç veritabanı geçici kaynak olarak kullanılacak."
           fi
+          if [ ! -f data/jobs.db ]; then
+            echo "::notice::İlk çalıştırma: temiz data/jobs.db oluşturulacak."
+            exit 0
+          fi
           python -m src.cache_health data/jobs.db
 
       - name: İş İlanlarını Tara ve E-posta Gönder
