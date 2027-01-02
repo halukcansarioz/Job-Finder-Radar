@@ -26,6 +26,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List
 
+from src.availability import _resolve_public_url
+
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "data" / "jobs.db"
 PROFILE_PATH = ROOT / "applicant_profile.json"
@@ -105,16 +107,46 @@ def fetch_unapplied_jobs(db_path: Path, min_score: int, limit: int) -> List[Dict
     return [dict(r) for r in rows]
 
 
-def mark_status(db_path: Path, job_id: str, new_status: str, note: str = "") -> None:
+def mark_status(db_path: Path, job_id: str, new_status: str) -> None:
+    """Update the application status without overwriting the user's existing notes."""
     with sqlite3.connect(db_path) as conn:
         conn.execute(
-            "UPDATE jobs SET status = ?, notes = ? WHERE job_id = ?",
-            (new_status, note, job_id),
+            "UPDATE jobs SET status = ? WHERE job_id = ?",
+            (new_status, job_id),
         )
 
 
-def try_autofill(page, profile: Dict[str, str], cover_letter: str) -> List[str]:
-    """Yalnızca görünür ve standart input alanlarını güvenli şekilde doldurmayı dener."""
+def validate_job_navigation_url(raw_url: str) -> str:
+    """Allow only public HTTP(S) destinations on standard ports.
+
+    This validates every initial/navigation/resource URL through the same DNS and
+    IP checks used by the availability checker. The browser still performs its
+    own connection, so this is defence in depth rather than DNS pinning.
+    """
+    return _resolve_public_url(raw_url).url
+
+
+def guard_browser_route(route) -> None:
+    """Abort requests to local/private/non-HTTP destinations in the browser."""
+    try:
+        validate_job_navigation_url(route.request.url)
+    except Exception:
+        route.abort()
+        return
+    route.continue_()
+
+
+def try_autofill(
+    page,
+    profile: Dict[str, str],
+    cover_letter: str,
+    *,
+    allow_autofill: bool = False,
+    allow_cv_upload: bool = False,
+) -> List[str]:
+    """Fill visible standard fields only after explicit consent from the user."""
+    if not allow_autofill:
+        return []
     filled: List[str] = []
     field_rules = [
         ("input[name*='first' i], input[autocomplete='given-name']", profile.get("first_name", ""), "ad"),
@@ -144,7 +176,7 @@ def try_autofill(page, profile: Dict[str, str], cover_letter: str) -> List[str]:
         pass
 
     cv_path = profile.get("cv_pdf_path", "")
-    if cv_path and Path(cv_path).exists():
+    if allow_cv_upload and cv_path and Path(cv_path).exists():
         try:
             fi = page.locator("input[type='file']").first
             if fi.count() > 0:
@@ -157,11 +189,28 @@ def try_autofill(page, profile: Dict[str, str], cover_letter: str) -> List[str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Yarı otomatik başvuru asistanı")
+    parser = argparse.ArgumentParser(description="Güvenli, yarı otomatik başvuru asistanı")
     parser.add_argument("--limit", type=int, default=5, help="Tek oturumda açılacak en fazla ilan sayısı")
     parser.add_argument("--min-score", type=int, default=35, help="Minimum eşleşme skoru")
     parser.add_argument("--db", type=Path, default=DB_PATH, help="SQLite veritabanı yolu")
+    parser.add_argument(
+        "--allow-autofill",
+        action="store_true",
+        help="Her ilan sitesinde ayrıca onay verdikten sonra profil alanlarını doldurmayı etkinleştir",
+    )
+    parser.add_argument(
+        "--allow-cv-upload",
+        action="store_true",
+        help="CV yüklemeyi etkinleştir; her ilan için ayrıca açık onay istenir",
+    )
+    parser.add_argument(
+        "--reuse-browser-profile",
+        action="store_true",
+        help="Mevcut tarayıcı oturumlarını kullanır; yalnızca güvendiğiniz ilan sitelerinde tercih edin",
+    )
     args = parser.parse_args()
+    if args.allow_cv_upload and not args.allow_autofill:
+        parser.error("--allow-cv-upload kullanmak için --allow-autofill da gereklidir.")
 
     jobs = fetch_unapplied_jobs(args.db, args.min_score, args.limit)
     if not jobs:
@@ -171,53 +220,113 @@ def main() -> None:
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        print("Playwright kurulu değil. Kurmak için:\n  pip install playwright\n  playwright install chromium")
+        print("Playwright kurulu değil. Kurmak için:
+  pip install playwright
+  playwright install chromium")
         return
 
     profile = load_profile()
-    BROWSER_PROFILE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"{len(jobs)} ilan sıraya alındı. Tarayıcı penceresi açılıyor...")
+    if args.allow_autofill:
+        print("Profil alanlarını otomatik doldurma etkin; her site için ayrıca onay istenecek.")
+    else:
+        print("Güvenli varsayılan: kişisel profil alanları otomatik doldurulmaz.")
+    if args.allow_cv_upload:
+        print("CV yükleme etkin; PDF her ilan için ayrıca onaylanmadan yüklenmez.")
+    if args.reuse_browser_profile:
+        print("UYARI: Mevcut tarayıcı oturumları kullanılacak. Yalnızca güvendiğiniz işveren/ATS sayfalarında devam edin.")
 
     with sync_playwright() as p:
-        context = p.chromium.launch_persistent_context(
-            user_data_dir=str(BROWSER_PROFILE_DIR),
-            headless=False,
-            viewport={"width": 1280, "height": 840},
-        )
-        page = context.pages[0] if context.pages else context.new_page()
+        browser = None
+        if args.reuse_browser_profile:
+            BROWSER_PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+            context = p.chromium.launch_persistent_context(
+                user_data_dir=str(BROWSER_PROFILE_DIR),
+                headless=False,
+                viewport={"width": 1280, "height": 840},
+                service_workers="block",
+            )
+            page = context.pages[0] if context.pages else context.new_page()
+        else:
+            browser = p.chromium.launch(headless=False)
+            context = browser.new_context(
+                viewport={"width": 1280, "height": 840},
+                service_workers="block",
+            )
+            page = context.new_page()
 
-        for idx, job in enumerate(jobs, start=1):
-            print("\n" + "=" * 68)
-            print(f"[{idx}/{len(jobs)}] {job['company']} — {job['title']} (Skor: {job['score']})")
-            print(f"URL: {job['url']}")
+        context.route("**/*", guard_browser_route)
 
-            cover = build_cover_letter(job, profile)
-            if copy_to_clipboard(cover):
-                print("-> Ön yazı panoya kopyalandı (Ctrl+V ile yapıştırabilirsiniz).")
+        try:
+            for idx, job in enumerate(jobs, start=1):
+                print("
+" + "=" * 68)
+                print(f"[{idx}/{len(jobs)}] {job['company']} — {job['title']} (Skor: {job['score']})")
 
-            try:
-                page.goto(job["url"], wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(1500)
-                filled = try_autofill(page, profile, cover)
-                if filled:
-                    print(f"-> Otomatik doldurulan alanlar: {', '.join(filled)}")
+                try:
+                    safe_url = validate_job_navigation_url(job["url"])
+                except Exception as exc:
+                    print(f"-> Güvenli olmayan veya doğrulanamayan ilan bağlantısı açılmadı ({type(exc).__name__}).")
+                    choice = input("[s] = İncelendi işaretle | [q] = Çık | [Enter] = Durumu koru : ").strip().lower()
+                    if choice == "q":
+                        break
+                    if choice == "s":
+                        mark_status(args.db, job["job_id"], "incelendi")
+                    continue
+
+                print(f"URL: {safe_url}")
+                cover = build_cover_letter(job, profile)
+                if copy_to_clipboard(cover):
+                    print("-> Ön yazı panoya kopyalandı (Ctrl+V ile yapıştırabilirsiniz).")
+
+                try:
+                    page.goto(safe_url, wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(1200)
+                except Exception as exc:
+                    print(f"-> Sayfa açılırken uyarı: {type(exc).__name__}")
+                    print("-> Güvenlik filtresi doğrulanamayan veya özel ağ hedefine giden isteği engellemiş olabilir.")
+
+                if args.allow_autofill:
+                    consent = input("Bu sitede ad/e-posta/telefon/ön yazı alanlarını doldurmaya izin veriyor musunuz? [e/H]: ").strip().lower()
+                    if consent in {"e", "evet", "y", "yes"}:
+                        upload_cv = False
+                        if args.allow_cv_upload and profile.get("cv_pdf_path"):
+                            cv_consent = input("Kişisel CV PDF dosyasının bu siteye yüklenmesini ayrıca onaylıyor musunuz? [e/H]: ").strip().lower()
+                            upload_cv = cv_consent in {"e", "evet", "y", "yes"}
+                        filled = try_autofill(
+                            page,
+                            profile,
+                            cover,
+                            allow_autofill=True,
+                            allow_cv_upload=upload_cv,
+                        )
+                        if filled:
+                            print(f"-> Onayınızla doldurulan alanlar: {', '.join(filled)}")
+                        else:
+                            print("-> Onay verildi ancak doldurulabilecek boş ve görünür standart alan bulunamadı.")
+                    else:
+                        print("-> Otomatik doldurma bu site için atlandı.")
                 else:
-                    print("-> Bu sayfada otomatik doldurulabilir standart alan bulunamadı; formu manuel tamamlayın.")
-            except Exception as exc:
-                print(f"-> Sayfa açılırken uyarı: {exc}")
+                    print("-> Form alanlarına kişisel bilgi veya CV otomatik yerleştirilmedi.")
 
-            print("NOT: Başvuruyu göndermeden önce bilgileri ve ek soruları mutlaka kontrol edin.")
-            choice = input("[Enter] = Başvuruldu işaretle | [s] = Atla | [q] = Çık : ").strip().lower()
-            if choice == "q":
-                break
-            if choice == "s":
-                mark_status(args.db, job["job_id"], "incelendi", "Asistan ile atlandı")
-                print("-> 'incelendi' olarak işaretlendi.")
-            else:
-                mark_status(args.db, job["job_id"], "basvuruldu", "Playwright asistanı ile başvuruldu")
-                print("-> 'basvuruldu' olarak işaretlendi.")
-
-        context.close()
+                print("NOT: Başvuruyu işveren sitesinde kendiniz inceleyip göndermelisiniz.")
+                choice = input(
+                    "[a] = Başvuruyu gerçekten gönderdiysen 'başvuruldu' işaretle | "
+                    "[s] = İncelendi işaretle | [Enter] = Durumu koru | [q] = Çık : "
+                ).strip().lower()
+                if choice == "q":
+                    break
+                if choice == "s":
+                    mark_status(args.db, job["job_id"], "incelendi")
+                    print("-> 'incelendi' olarak işaretlendi.")
+                elif choice in {"a", "applied"}:
+                    mark_status(args.db, job["job_id"], "basvuruldu")
+                    print("-> Kullanıcı onayıyla 'basvuruldu' olarak işaretlendi.")
+                else:
+                    print("-> Başvuru durumu değiştirilmedi.")
+        finally:
+            context.close()
+            if browser is not None:
+                browser.close()
     print("Oturum tamamlandı.")
 
 
