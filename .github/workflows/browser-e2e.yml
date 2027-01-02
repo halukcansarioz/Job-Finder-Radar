@@ -1,0 +1,55 @@
+name: Browser E2E
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Chromium browser workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Python ve Playwright bağımlılıklarını yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-assistant.txt
+
+      - name: Chromium ve sistem bağımlılıklarını yükle
+        run: python -m playwright install --with-deps chromium
+
+      - name: Yerel web sunucusunu başlat
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory . > /tmp/job-finder-http.log 2>&1 &
+          echo $! > /tmp/job-finder-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/job-finder-http.log
+          exit 1
+
+      - name: Gerçek tarayıcı testlerini çalıştır
+        env:
+          JOB_FINDER_BASE_URL: http://127.0.0.1:8765
+        run: python -m pytest tests/e2e -q
+
+      - name: Hata durumunda sunucu logunu göster
+        if: failure()
+        run: cat /tmp/job-finder-http.log || true
