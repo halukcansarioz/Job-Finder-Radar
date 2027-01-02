@@ -14,13 +14,19 @@ def _safe_http_url(raw: str) -> str:
     value = str(raw or "").strip()
     if not value:
         return ""
-    parsed = urlparse(value)
+    try:
+        parsed = urlparse(value)
+        # Accessing .port validates malformed and out-of-range port values.
+        parsed.port
+    except ValueError:
+        return ""
     if (
         parsed.scheme.lower() in ("http", "https")
         and parsed.hostname
         and parsed.netloc
-        and not parsed.username
-        and not parsed.password
+        and parsed.username is None
+        and parsed.password is None
+        and not any(char.isspace() for char in parsed.hostname)
     ):
         return value
     return ""
