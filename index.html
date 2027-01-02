@@ -22,6 +22,7 @@
   <script src="./turkey-eligibility.js"></script>
   <script src="./visa-support.js"></script>
   <script src="./job-filters.js"></script>
+  <script src="./application-next-step.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -191,6 +192,7 @@
           <button type="button" data-chip="remote" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Remote / Uzaktan</button>
           <button type="button" data-chip="profile" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Profilimle Eşleşen</button>
           <button type="button" data-chip="priority-verification" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer">Öncelikli doğrulama (60+)</button>
+          <button type="button" data-chip="next-step" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 cursor-pointer">Başvuru önerileri</button>
           <button type="button" data-chip="followup-overdue" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Takibi Gecikenler</button>
           <button type="button" data-chip="followup-today" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Bugün Takip</button>
           <button type="button" data-chip="followup-upcoming" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">7 Gün İçinde Takip</button>
@@ -1365,11 +1367,14 @@
       else if (activeChip === 'unapplied') list = list.filter(j => j.listingType === 'job' && !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
       else if (activeChip === 'profile') list = list.filter(j => j.listingType === 'job' && j._profileMatch.score > 0);
       else if (activeChip === 'priority-verification') list = list.filter(j => window.JobFilters?.isPriorityVerification(j));
+       else if (activeChip === 'next-step' && window.ApplicationNextStep) list = window.ApplicationNextStep.getActionQueue(list, getLocalDateOnly());
        else if (activeChip === 'availability-review') list = list.filter(j => j.listingType === 'job' && ['suspected_closed', 'closed'].includes(j.availability));
        else if (activeChip === 'availability-unreachable') list = list.filter(j => j.listingType === 'job' && j.availability === 'unreachable');
        else if (activeChip === 'availability-unknown') list = list.filter(j => j.listingType === 'job' && j.availability === 'unknown' && j.availabilityCheckedAt);
 
-      if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
+      if (activeChip === 'next-step' && window.ApplicationNextStep) {
+        // getActionQueue already sorts by action urgency, due date and match score.
+      } else if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
         const followUpFilter = activeChip.slice('followup-'.length);
         list = list.filter(j => j.listingType === 'job');
         list = window.FollowUpTracker.filterJobsByFollowUp(list, followUpFilter, getLocalDateOnly(), 7);
@@ -1412,6 +1417,9 @@
         window.JobFilters?.isPriorityVerification({ ...job, _score: computeScore(job) })
       ).length;
       const priorityChip = document.querySelector('[data-chip="priority-verification"]');
+      const nextStepCount = window.ApplicationNextStep ? window.ApplicationNextStep.getActionQueue(jobs, getLocalDateOnly()).length : 0;
+      const nextStepChip = document.querySelector('[data-chip="next-step"]');
+      if (nextStepChip) nextStepChip.textContent = `Başvuru önerileri (${nextStepCount})`;
       if (priorityChip) priorityChip.textContent = `Öncelikli doğrulama (${priorityVerificationCount})`;
 
       const filtered = getFilteredJobs();
@@ -1448,6 +1456,11 @@
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
         const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
         const historyCount = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).length : 0;
+        const nextStep = !isCareerPortal && window.ApplicationNextStep ? window.ApplicationNextStep.getNextStep(j, getLocalDateOnly()) : null;
+        const nextStepTone = nextStep && nextStep.priority <= 1 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-sky-100 bg-sky-50 text-sky-900';
+        const checkedAt = j.availabilityCheckedAt ? new Date(j.availabilityCheckedAt) : null;
+        const checkedAtText = checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt.toLocaleString('tr-TR') : 'Henüz kontrol edilmedi';
+        const checkedHttpText = Number.isInteger(j.availabilityHttpStatus) ? ' · HTTP ' + j.availabilityHttpStatus : '';
         const allSourceLinks = Array.isArray(j.sourceLinks) ? j.sourceLinks : [];
         const primaryUrl = safeHttpUrl(j.url);
         const alternativeSourceLinks = allSourceLinks.filter(link => link && link.url && safeHttpUrl(link.url) !== '#' && safeHttpUrl(link.url) !== primaryUrl);
@@ -1472,6 +1485,8 @@
               <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
               ${sourceLinksHtml}
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
+              ${nextStep && nextStep.priority < 5 ? `<div class="mt-2 rounded-lg border px-3 py-2 ${nextStepTone}"><p class="text-[11px] font-bold">Önerilen sonraki adım: ${escapeHtml(nextStep.label)}</p><p class="text-[11px] mt-0.5 opacity-90">${escapeHtml(nextStep.detail)}</p></div>` : ''}
+              ${!isCareerPortal ? `<p class="text-[10px] text-slate-400 mt-1">Son bağlantı kontrolü: ${escapeHtml(checkedAtText)}${escapeHtml(checkedHttpText)}</p>` : ''}
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
               ${j._profileMatch.missingRequiredSkills.length ? `<p class="text-[11px] text-amber-700 mt-1">Zorunlu gereksinim olup profilde doğrulanamayan: ${j._profileMatch.missingRequiredSkills.slice(0, 4).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
