@@ -503,14 +503,26 @@ class JobStorage:
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         return out
 
-    def update_status(self, job_id: str, new_status: str, notes: str = "") -> Tuple[bool, str]:
+    def update_status(self, job_id: str, new_status: str, notes: str | None = None) -> Tuple[bool, str]:
+        """Update status; preserve notes unless the caller explicitly supplies a new value."""
         if new_status not in VALID_STATUSES:
             return False, f"Geçersiz durum: {new_status}"
+        if notes is not None and not isinstance(notes, str):
+            return False, "Not alanı metin olmalıdır."
+        if notes is not None and len(notes) > 5000:
+            return False, "Not alanı 5000 karakteri aşamaz."
+
         with self._connect() as conn:
-            cur = conn.execute(
-                "UPDATE jobs SET status = ?, notes = ? WHERE job_id = ?",
-                (new_status, notes, job_id),
-            )
+            if notes is None:
+                cur = conn.execute(
+                    "UPDATE jobs SET status = ? WHERE job_id = ?",
+                    (new_status, job_id),
+                )
+            else:
+                cur = conn.execute(
+                    "UPDATE jobs SET status = ?, notes = ? WHERE job_id = ?",
+                    (new_status, notes, job_id),
+                )
             if cur.rowcount == 0:
                 return False, "İlan bulunamadı."
         return True, "Güncellendi."
