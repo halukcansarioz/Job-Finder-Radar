@@ -109,6 +109,34 @@ class TestMatcher(unittest.TestCase):
 
 
 class TestStorage(unittest.TestCase):
+    def test_existing_legacy_summaries_are_repaired_without_changing_user_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "legacy-mojibake.db"
+            storage = JobStorage(db_path)
+            legacy_summary = (
+                "By " + "\u00e2\u0080\u009c" + "Connecting Convenience"
+                + "\u00e2\u0080\u009d" + " and caf\u00c3\u00a9."
+            )
+            job = JobPosting(
+                title="Senior Director of Engineering",
+                company="Example",
+                source="Remote OK",
+                url="https://example.com/jobs/legacy-summary",
+                location="Worldwide",
+                category="remote",
+                summary=legacy_summary,
+            )
+            storage.upsert_jobs([job])
+            storage.update_status(job.job_id, "basvuruldu", "Mülakat notu korunmalı")
+
+            # Opening an existing database applies the safe, idempotent text backfill.
+            reopened = JobStorage(db_path)
+            saved = reopened.list_jobs()[0]
+
+            self.assertEqual(saved["summary"], "By “Connecting Convenience” and café.")
+            self.assertEqual(saved["status"], "basvuruldu")
+            self.assertEqual(saved["notes"], "Mülakat notu korunmalı")
+
     def test_storage_deduplication_status_and_export_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
