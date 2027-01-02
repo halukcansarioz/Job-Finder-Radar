@@ -8,6 +8,7 @@ from src.availability import verify_job_availability
 from src.config import DATA_DIR, DB_PATH, get_env_settings, load_config
 from src.dashboard import run_dashboard
 from src.matcher import score_job
+from src.listing_quality import filter_fresh_listings
 from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.ats import GreenhouseApiScraper, LeverApiScraper
@@ -25,7 +26,8 @@ from src.scan_metrics import format_source_counts
 def cmd_scan(notify: bool = False) -> None:
     cfg = load_config()
     env = get_env_settings()
-    storage = JobStorage(DB_PATH)
+    max_listing_age_days = cfg["search"].get("max_listing_age_days", 90)
+    storage = JobStorage(DB_PATH, max_listing_age_days=max_listing_age_days)
 
     scrapers = [
         DefenseCompanyScraper(
@@ -95,11 +97,15 @@ def cmd_scan(notify: bool = False) -> None:
         all_jobs.extend(found)
         all_errors.extend(errs)
 
+    fresh_jobs, quality_metrics = filter_fresh_listings(
+        all_jobs, max_age_days=max_listing_age_days
+    )
+
     min_score = cfg["search"].get("min_score", 0)
     scored = []
     excluded_count = 0
     below_min_count = 0
-    for job in all_jobs:
+    for job in fresh_jobs:
         listing_type = getattr(job, "listing_type", "job")
         if listing_type == "career_portal":
             job.score = 0
@@ -128,11 +134,23 @@ def cmd_scan(notify: bool = False) -> None:
         f"Bulunan: {len(all_jobs)} | Gerçek ilan: {actual_matches} | "
         f"Kariyer portalı: {portal_count} | Yeni kayıt: {len(new_jobs)}"
     )
+    stale_count = sum(item["stale"] for item in quality_metrics.values())
+    expired_count = sum(item["expired"] for item in quality_metrics.values())
     print(
         "Filtre özeti | "
+        f"Eski yayın tarihi: {stale_count} | Süresi dolmuş: {expired_count} | "
         f"Hariç tutulan (score=0): {excluded_count} | "
         f"Eşik altı (<{min_score}): {below_min_count}"
     )
+    if quality_metrics:
+        print("Kaynak kalite özeti | yayın tarihi bilinmeyen kayıtlar korunur:")
+        for source, stats in sorted(quality_metrics.items()):
+            print(
+                f"  - {source}: {stats['kept']}/{stats['scanned']} tutuldu | "
+                f"{stats['stale']} eski | {stats['expired']} süresi dolmuş | "
+                f"{stats['missing_publication_date']} yayın tarihi yok | "
+                f"{stats['future_publication_date']} ileri tarihli"
+            )
     if all_errors:
         print("Uyarılar:", " | ".join(all_errors))
 
