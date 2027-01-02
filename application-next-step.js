@@ -111,11 +111,11 @@
     if (location.status === "restricted") {
       return result("location-restricted", 3, "Konum kısıtını doğrula", "İlanın coğrafi kapsamı Türkiye dışıyla sınırlı görünüyor. Türkiye'den başvuru kabul edilip edilmediğini kaynak metninden doğrula.");
     }
-    if (location.status === "verify") {
-      return result("location-verify", 2, "Türkiye'den çalışma kapsamını doğrula", "Konum veya uzaktan çalışma kapsamı net değil. Türkiye'den çalışmaya ve başvuruya izin verilip verilmediğini işverenden doğrula.");
-    }
     if (visa.status === "authorization_required") {
       return result("work-authorization", 2, "Çalışma izni şartını doğrula", "İlan mevcut çalışma izni/çalışma yetkisi arıyor. Ülke ve aday koşullarını başvuru sayfasında kontrol et.");
+    }
+    if (location.status === "verify") {
+      return result("location-verify", 2, "Türkiye'den çalışma kapsamını doğrula", "Konum veya uzaktan çalışma kapsamı net değil. Türkiye'den çalışmaya ve başvuruya izin verilip verilmediğini işverenden doğrula.");
     }
     if (visa.status === "verify") {
       return result("visa-verify", 2, "Vize ve sponsorluğu doğrula", "Açıklamada kesin olmayan sponsor/izin ifadeleri var. İşverenin güncel politikasını doğrudan doğrula.");
