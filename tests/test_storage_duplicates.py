@@ -98,6 +98,71 @@ class TestCrossSourceDeduplication(unittest.TestCase):
             self.assertNotIn("dedupe_key", item)
             self.assertIn("expires_at", item)
 
+    def test_source_expiry_date_survives_refreshes_that_omit_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            expiry = "2100-01-01T00:00:00+00:00"
+            first = posting(
+                "Source A",
+                "https://company.example/jobs/123",
+                expires_at=expiry,
+            )
+            storage.upsert_jobs([first])
+
+            refreshed = posting("Source A", first.url)
+            self.assertEqual(refreshed.job_id, first.job_id)
+            storage.upsert_jobs([refreshed])
+
+            stored = storage.list_jobs()[0]
+            self.assertEqual(stored["expires_at"], expiry)
+
+    def test_expired_and_source_stale_jobs_are_hidden_but_history_is_retained(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db", max_listing_age_days=30)
+            now = datetime.now(timezone.utc)
+            expired = posting(
+                "Source",
+                "https://jobs.example/expired",
+                title="Expired Backend Developer",
+                published_at=(now - timedelta(days=5)).isoformat(),
+                expires_at=(now - timedelta(hours=1)).isoformat(),
+            )
+            stale = posting(
+                "Source",
+                "https://jobs.example/stale",
+                title="Stale Backend Developer",
+                published_at=(now - timedelta(days=45)).isoformat(),
+            )
+            fresh = posting(
+                "Source",
+                "https://jobs.example/fresh",
+                title="Fresh Backend Developer",
+                published_at=(now - timedelta(days=10)).isoformat(),
+                expires_at=(now + timedelta(days=10)).isoformat(),
+            )
+            undated = posting(
+                "Source",
+                "https://jobs.example/undated",
+                title="Undated Backend Developer",
+            )
+            storage.upsert_jobs([expired, stale, fresh, undated])
+
+            expected_current = {fresh.job_id, undated.job_id}
+            current_ids = {item["job_id"] for item in storage.list_recent_jobs()}
+            notification_ids = {item["job_id"] for item in storage.list_unnotified_jobs()}
+            availability_ids = {
+                item["job_id"] for item in storage.list_jobs_needing_availability_check()
+            }
+            history_ids = {item["job_id"] for item in storage.list_jobs()}
+
+            self.assertEqual(current_ids, expected_current)
+            self.assertEqual(notification_ids, expected_current)
+            self.assertEqual(availability_ids, expected_current)
+            self.assertEqual(
+                history_ids,
+                {expired.job_id, stale.job_id, fresh.job_id, undated.job_id},
+            )
+
     def test_legacy_database_backfills_primary_source_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "legacy.db"
