@@ -281,6 +281,20 @@ Kaynakları `config.yaml` içindeki `sources.remote_apis` bölümünden yöneteb
 
 Not: Bu kaynakların tamamı uzaktan çalışma ilanı sunar; her ilanın Türkiye'den başvuruya açık olduğu anlamına gelmez. İlanın ülke/çalışma izni koşullarını başvuru sayfasında kontrol edin.
 
+## Özel bulut yedekleme (Supabase)
+
+İsteğe bağlı bulut yedekleme için kendi Supabase projeniz gerekir; uygulama sizin adınıza veritabanı sağlamaz.
+
+1. Supabase SQL Editor'de [supabase/migrations/20270102_create_application_backups.sql](supabase/migrations/20270102_create_application_backups.sql) dosyasını çalıştırın.
+2. Authentication'da Email sağlayıcısını etkinleştirin ve URL Configuration / Redirect URLs listesine tam GitHub Pages URL'nizi ekleyin (ör. `https://<kullanici>.github.io/Job-Finder-Radar/`).
+3. Project Settings / API ekranından Project URL ve **publishable key** (eski projelerde public `anon` key) alın.
+4. Uygulamada Ayarlar → Aday Profili bölümüne bu değerleri girip **Bağlantıyı Kaydet** düğmesine basın. `service_role` veya `sb_secret_` anahtarını tarayıcıya asla girmeyin.
+5. E-posta bağlantısıyla giriş yapın. Açık rızayı işaretledikten sonra **Buluta Yedekle** veya **Buluttan Geri Yükle** düğmesine basın.
+
+Yedek; aday profili, ilanlar, başvuru notları/geçmişi, takip tarihleri, kayıtlı aramalar ve hazırlık listesini içerebilir. Otomatik aktarım yapılmaz. Geri yükleme, onaydan sonra yerel kayıtları yedekteki verilerle değiştirir. RLS politikaları her hesap için yalnızca `auth.uid()` satırına erişim sağlar. Tarayıcıdaki publishable/anon anahtarı gizli değildir; veri erişimini veritabanındaki Row Level Security politikaları sınırlar. Yedekler sizin Supabase projenizde tutulur ve o projenin saklama/gizlilik ayarlarına tabidir.
+
+Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tamamlanmadan bulut işlemleri çalışmaz.
+
 ## İlan filtreleri
 
 Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".

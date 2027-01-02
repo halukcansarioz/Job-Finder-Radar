@@ -14,6 +14,8 @@
   <script src="./follow-up-tracker.js"></script>
   <script src="./profile-transfer.js"></script>
   <script src="./application-backup.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./cloud-sync.js"></script>
   <script src="./automation-status.js"></script>
   <script src="./company-directory.js"></script>
   <script src="./saved-searches.js"></script>
@@ -421,6 +423,25 @@
               </label>
             </div>
             <p class="text-[10px] text-amber-700 mb-3">Yedek dosyası ad, e-posta ve telefon içerebilir. Dosyayı özel saklayın; GitHub'a veya herkese açık alanlara yüklemeyin. Dışa/içe aktarma yalnızca bu tarayıcıda yapılır.</p>
+            <div class="mt-4 rounded-xl border border-sky-200 bg-sky-50/50 p-3 space-y-3">
+              <div><h4 class="text-xs font-bold text-slate-900">Özel Bulut Yedekleme (Supabase)</h4><p class="text-[11px] text-slate-600 mt-0.5">Kendi Supabase projenizi bağlayın. Yedek yalnızca siz giriş yapıp düğmeye bastığınızda yüklenir; otomatik aktarım yapılmaz.</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="text-[10px] font-semibold text-slate-700">Supabase Project URL<input id="cloudProjectUrl" type="url" placeholder="https://proje-kimligi.supabase.co" autocomplete="url" class="mt-1 w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-normal" /></label>
+                <label class="text-[10px] font-semibold text-slate-700">Publishable / anon key (gizli service key değil)<input id="cloudPublishableKey" type="password" placeholder="sb_publishable_... veya anon key" autocomplete="off" class="mt-1 w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-normal" /></label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2"><button id="btnSaveCloudConfig" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold cursor-pointer">Bağlantıyı Kaydet</button><span class="text-[10px] text-slate-500">Publishable/anon anahtarı tarayıcıda saklanır; gizli service key değildir.</span></div>
+              <div class="border-t border-sky-200 pt-3 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+                <label class="text-[10px] font-semibold text-slate-700">E-posta adresi<input id="cloudEmail" type="email" placeholder="ornek@eposta.com" autocomplete="email" class="mt-1 w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-normal" /></label>
+                <div class="flex items-end"><button id="btnCloudLogin" type="button" class="w-full px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Giriş bağlantısı gönder</button></div>
+              </div>
+              <label class="flex items-start gap-2 text-[10px] leading-relaxed text-slate-700"><input id="cloudDataConsent" type="checkbox" class="mt-0.5 rounded border-slate-300" /><span>Ad, iletişim bilgileri, ilan notları, başvuru geçmişi, aramalar ve hazırlık listesi içerebilen tam uygulama yedeğinin kendi Supabase projemde saklanmasını ve gerektiğinde geri yüklenmesini onaylıyorum.</span></label>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnCloudSave" type="button" disabled class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer">Buluta Yedekle</button>
+                <button id="btnCloudRestore" type="button" disabled class="px-3 py-2 rounded-lg border border-sky-300 bg-white hover:bg-sky-100 disabled:opacity-40 disabled:cursor-not-allowed text-sky-900 text-[11px] font-semibold cursor-pointer">Buluttan Geri Yükle</button>
+                <button id="btnCloudLogout" type="button" disabled class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold cursor-pointer">Oturumu Kapat</button>
+              </div>
+              <p id="cloudSyncStatus" role="status" aria-live="polite" class="text-[11px] text-slate-600">Önce kendi Supabase projenizin URL ve publishable/anon anahtarını girin.</p>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input id="profName" type="text" placeholder="Ad Soyad" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
               <input id="profEmail" type="email" placeholder="E-posta" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -1236,24 +1257,15 @@
     }
 
     function computeProfileMatch(job) {
-      if (job.listingType && job.listingType !== 'job') {
-        return { score: null, matchedSkills: [] };
-      }
-      const skills = [...new Set(String(profile.skills || '')
-        .split(/[,;|\n]+/)
-        .map(skill => skill.trim())
-        .filter(Boolean))];
-      if (!skills.length) return { score: null, matchedSkills: [] };
-
-      const title = normaliseProfileText(job.title);
-      const summary = normaliseProfileText(job.summary);
-      const matchedSkills = skills.filter(skill => {
-        const phrase = normaliseProfileText(skill);
-        return containsProfilePhrase(title, phrase) || containsProfilePhrase(summary, phrase);
-      });
+      if (job.listingType && job.listingType !== 'job') return { score: null, matchedSkills: [], missingSkills: [], missingRequiredSkills: [] };
+      if (!window.ApplicationAssistant) return { score: null, matchedSkills: [], missingSkills: [], missingRequiredSkills: [] };
+      const analysis = window.ApplicationAssistant.analyseApplication(job, profile);
       return {
-        score: Math.round((matchedSkills.length / skills.length) * 100),
-        matchedSkills
+        score: analysis.score ?? analysis.coverage ?? null,
+        matchedSkills: analysis.matchedSkills || [],
+        missingSkills: analysis.missingSkills || [],
+        missingRequiredSkills: analysis.missingRequiredSkills || [],
+        confidence: analysis.confidence || 'low'
       };
     }
 
@@ -1431,6 +1443,7 @@
               ${sourceLinksHtml}
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
               ${j._profileMatch.matchedSkills.length ? `<p class="text-[11px] text-violet-700 mt-1.5">Eşleşen beceriler: ${j._profileMatch.matchedSkills.slice(0, 5).map(escapeHtml).join(', ')}</p>` : ''}
+              ${j._profileMatch.missingRequiredSkills.length ? `<p class="text-[11px] text-amber-700 mt-1">Zorunlu gereksinim olup profilde doğrulanamayan: ${j._profileMatch.missingRequiredSkills.slice(0, 4).map(escapeHtml).join(', ')}</p>` : ''}
               ${j.notes ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Not:</strong> ${escapeHtml(j.notes)}</p>` : ''}
               ${followUpDateText ? `<p class="text-[11px] text-sky-700 mt-1.5"><strong>Takip tarihi:</strong> ${escapeHtml(followUpDateText)}</p>` : ''}
               ${milestones.applicationDate || milestones.interviewDate || milestones.offerDate ? `<p class="text-[11px] text-slate-500 mt-1.5">${milestones.applicationDate ? 'Başvuru: ' + escapeHtml(formatHistoryDate(milestones.applicationDate)) : ''}${milestones.interviewDate ? (milestones.applicationDate ? ' · ' : '') + 'Mülakat: ' + escapeHtml(formatHistoryDate(milestones.interviewDate)) : ''}${milestones.offerDate ? ((milestones.applicationDate || milestones.interviewDate) ? ' · ' : '') + 'Teklif: ' + escapeHtml(formatHistoryDate(milestones.offerDate)) : ''}</p>` : ''}
@@ -2254,81 +2267,111 @@
       }
     });
 
-    document.getElementById('inputImportJson').addEventListener('change', async (event) => {
-      const input = event.target;
-      const file = input.files && input.files[0];
-      if (!file) return;
-      try {
-        if (!window.ApplicationBackup) throw new Error('Tam yedekleme modülü yüklenemedi.');
-        if (file.size > window.ApplicationBackup.MAX_FILE_BYTES) {
-          throw new Error('Yedek dosyası 8 MB sınırını aşıyor.');
-        }
-        const imported = window.ApplicationBackup.parseImport(await file.text());
-        if (imported.legacy) {
-          const accepted = window.confirm(
-            'Bu, eski biçimli bir JSON yedeği. ' + imported.state.jobs.length +
-            ' ilan ve eşleşme ayarları geri yüklenecek. Profiliniz, hazırlık listeniz, şirket başvuru işaretleriniz, kayıtlı aramalarınız ve bildirimleriniz korunacak. Devam edilsin mi?'
-          );
-          if (!accepted) return;
-          persistImportedValues([
-            [STORAGE_KEY_JOBS, JSON.stringify(imported.state.jobs)],
-            [STORAGE_KEY_CFG, JSON.stringify(imported.state.config)]
-          ]);
-          jobs = imported.state.jobs;
-          config = imported.state.config;
-        } else {
-          const state = imported.state;
-          const accepted = window.confirm(
-            'Tam yedek geri yüklenecek: ' + state.jobs.length + ' ilan, ' +
-            state.jobs.reduce((total, job) => total + job.history.length, 0) +
-            ' geçmiş kaydı, ' + state.prepItems.length +
-            ' hazırlık maddesi, ' + state.savedSearches.length +
-            ' kayıtlı arama, ' + state.jobFilterMarks.favorites.length +
-            ' favori ve ' + state.jobFilterMarks.hidden.length +
-            ' gizlenmiş ilan. Mevcut veriler, yedekte bulunan alanlarla değiştirilecek. Devam edilsin mi?'
-          );
-          if (!accepted) return;
-          const values = [
-            [STORAGE_KEY_JOBS, JSON.stringify(state.jobs)],
-            [STORAGE_KEY_CFG, JSON.stringify(state.config)],
-            [STORAGE_KEY_PROFILE, JSON.stringify(state.profile)],
-            [STORAGE_KEY_PREP, JSON.stringify(state.prepItems)],
-            ['is_bulucu_company_applied_v1', JSON.stringify(state.companyApplications)]
-          ];
-          if (imported.includesSearchData) {
-            values.push(
-              [STORAGE_KEY_SAVED_SEARCHES, JSON.stringify(state.savedSearches)],
-              [STORAGE_KEY_SEARCH_NOTIFICATIONS, JSON.stringify(state.searchNotifications)]
-            );
-          }
-          if (imported.includesJobFilterMarks) {
-            values.push(['is_bulucu_filters_v1', JSON.stringify(state.jobFilterMarks)]);
-          }
-          persistImportedValues(values);
-          jobs = state.jobs;
-          config = state.config;
-          profile = state.profile;
-          prepItems = state.prepItems;
-          if (imported.includesSearchData) {
-            savedSearches = state.savedSearches;
-            savedSearchNotifications = state.searchNotifications;
-          }
-          if (window.CompanyDirectory && window.CompanyDirectory.setApplied) {
-            window.CompanyDirectory.setApplied(state.companyApplications, { persist: false });
-          }
-          if (imported.includesJobFilterMarks && window.JobFilters && window.JobFilters.setMarks) {
-            window.JobFilters.setMarks(state.jobFilterMarks, { persist: false, render: false });
-          }
-        }
-        renderAll();
-        showToast(imported.legacy
-          ? 'Eski biçimli JSON yedeği geri yüklendi.'
-          : 'Tam uygulama yedeği geri yüklendi.', 'success');
-      } catch (error) {
-        showToast(error.message || 'Yedek içe aktarılamadı.', 'error');
-      } finally {
-        input.value = '';
+    function createCurrentApplicationBackup() {
+      if (!window.ApplicationBackup) throw new Error('Tam yedekleme modülü yüklenemedi.');
+      return window.ApplicationBackup.createExport({
+        jobs, config, profile, prepItems,
+        companyApplications: window.CompanyDirectory?.getApplied ? window.CompanyDirectory.getApplied() : readCompanyApplicationsForBackup(),
+        jobFilterMarks: window.JobFilters?.getMarks ? window.JobFilters.getMarks() : readJobFilterMarksForBackup(),
+        savedSearches, searchNotifications: savedSearchNotifications
+      });
+    }
+    function applyImportedBackup(imported, sourceLabel) {
+      if (imported.legacy) {
+        if (!window.confirm('Eski biçimli yedek ' + imported.state.jobs.length + ' ilan ve eşleşme ayarını geri yükleyecek; diğer veriler korunacak. Devam edilsin mi?')) return false;
+        persistImportedValues([[STORAGE_KEY_JOBS,JSON.stringify(imported.state.jobs)],[STORAGE_KEY_CFG,JSON.stringify(imported.state.config)]]);
+        jobs=imported.state.jobs;config=imported.state.config;
+      } else {
+        const state=imported.state;
+        if (!window.confirm('Tam yedek ' + state.jobs.length + ' ilan, ' + state.savedSearches.length + ' kayıtlı arama ve başvuru geçmişini geri yükleyecek. Yerel veriler yedekteki alanlarla değiştirilecek. Devam edilsin mi?')) return false;
+        const values=[[STORAGE_KEY_JOBS,JSON.stringify(state.jobs)],[STORAGE_KEY_CFG,JSON.stringify(state.config)],[STORAGE_KEY_PROFILE,JSON.stringify(state.profile)],[STORAGE_KEY_PREP,JSON.stringify(state.prepItems)],['is_bulucu_company_applied_v1',JSON.stringify(state.companyApplications)]];
+        if(imported.includesSearchData)values.push([STORAGE_KEY_SAVED_SEARCHES,JSON.stringify(state.savedSearches)],[STORAGE_KEY_SEARCH_NOTIFICATIONS,JSON.stringify(state.searchNotifications)]);
+        if(imported.includesJobFilterMarks)values.push(['is_bulucu_filters_v1',JSON.stringify(state.jobFilterMarks)]);
+        persistImportedValues(values);
+        jobs=state.jobs;config=state.config;profile=state.profile;prepItems=state.prepItems;
+        if(imported.includesSearchData){savedSearches=state.savedSearches;savedSearchNotifications=state.searchNotifications;}
+        if(window.CompanyDirectory?.setApplied)window.CompanyDirectory.setApplied(state.companyApplications,{persist:false});
+        if(imported.includesJobFilterMarks&&window.JobFilters?.setMarks)window.JobFilters.setMarks(state.jobFilterMarks,{persist:false,render:false});
       }
+      renderAll();showToast(sourceLabel+' geri yüklendi.','success');return true;
+    }
+    document.getElementById('btnExportJson').addEventListener('click',()=>{
+      try {
+        const backup=createCurrentApplicationBackup();
+        const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='is-bulucu-tam-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+        document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+        showToast('Tam uygulama yedeği indirildi. Dosyayı gizli tutun.','success');
+      } catch(error){showToast(error.message||'Tam yedek oluşturulamadı.','error');}
+    });
+    document.getElementById('inputImportJson').addEventListener('change',async event=>{
+      const input=event.target,file=input.files&&input.files[0];if(!file)return;
+      try {
+        if(!window.ApplicationBackup)throw new Error('Tam yedekleme modülü yüklenemedi.');
+        if(file.size>window.ApplicationBackup.MAX_FILE_BYTES)throw new Error('Yedek dosyası 8 MB sınırını aşıyor.');
+        applyImportedBackup(window.ApplicationBackup.parseImport(await file.text()),'JSON yedeği');
+      } catch(error){showToast(error.message||'Yedek içe aktarılamadı.','error');}
+      finally{input.value='';}
+    });
+    let cloudSync=null,cloudAuthSubscription=null;
+    function setCloudStatus(message,isError){
+      const status=document.getElementById('cloudSyncStatus');status.textContent=message;
+      status.className='text-[11px] '+(isError?'text-rose-700':'text-slate-600');
+    }
+    async function refreshCloudSession(){
+      const consent=document.getElementById('cloudDataConsent').checked,ids=['btnCloudSave','btnCloudRestore','btnCloudLogout'];
+      if(!cloudSync||!cloudSync.getConfig()){ids.forEach(id=>document.getElementById(id).disabled=true);return;}
+      try{
+        const session=await cloudSync.getSession(),signedIn=Boolean(session&&session.user);
+        document.getElementById('btnCloudSave').disabled=!signedIn||!consent;
+        document.getElementById('btnCloudRestore').disabled=!signedIn||!consent;
+        document.getElementById('btnCloudLogout').disabled=!signedIn;
+        setCloudStatus(signedIn?'Supabase oturumu açık: '+(session.user.email||'e-posta doğrulandı')+'. Bulut işlemleri düğmeyle başlatılır.':'Supabase bağlantısı hazır. E-posta adresinize giriş bağlantısı gönderin.');
+      }catch(error){ids.forEach(id=>document.getElementById(id).disabled=true);setCloudStatus(error.message||'Bulut oturumu okunamadı.',true);}
+    }
+    function watchCloudAuth(){
+      if(cloudAuthSubscription){try{cloudAuthSubscription.unsubscribe();}catch(_){}cloudAuthSubscription=null;}
+      if(!cloudSync||!cloudSync.getConfig())return;
+      try{cloudAuthSubscription=cloudSync.onAuthStateChange(()=>{refreshCloudSession();});}
+      catch(error){setCloudStatus(error.message||'Supabase oturumu dinlenemedi.',true);}
+      refreshCloudSession();
+    }
+    if(window.JobFinderCloudSync){
+      cloudSync=window.JobFinderCloudSync.create();const saved=cloudSync.getConfig();
+      if(saved){document.getElementById('cloudProjectUrl').value=saved.url;document.getElementById('cloudPublishableKey').value=saved.key;watchCloudAuth();}
+    }else setCloudStatus('Bulut modülü yüklenemedi. İnternet bağlantısını ve sayfayı kontrol edin.',true);
+    document.getElementById('btnSaveCloudConfig').addEventListener('click',()=>{
+      try{cloudSync.configure(document.getElementById('cloudProjectUrl').value,document.getElementById('cloudPublishableKey').value);watchCloudAuth();setCloudStatus('Supabase bağlantı ayarları bu tarayıcıya kaydedildi.');}
+      catch(error){setCloudStatus(error.message||'Supabase ayarları kaydedilemedi.',true);}
+    });
+    document.getElementById('btnCloudLogin').addEventListener('click',async()=>{
+      try{
+        if(!cloudSync||!cloudSync.getConfig())throw new Error('Önce Supabase Project URL ve publishable/anon key ayarlarını kaydedin.');
+        await cloudSync.sendMagicLink(document.getElementById('cloudEmail').value.trim(),window.location.href.split('#')[0].split('?')[0]);
+        setCloudStatus('Giriş bağlantısı e-posta adresinize gönderildi. E-postadaki bağlantıyı aynı tarayıcıda açın.');
+      }catch(error){setCloudStatus(error.message||'Giriş bağlantısı gönderilemedi.',true);}
+    });
+    document.getElementById('cloudDataConsent').addEventListener('change',refreshCloudSession);
+    document.getElementById('btnCloudSave').addEventListener('click',async()=>{
+      try{
+        if(!document.getElementById('cloudDataConsent').checked)throw new Error('Önce bulut yedekleme onayını işaretleyin.');
+        const result=await cloudSync.saveBackup(createCurrentApplicationBackup());
+        setCloudStatus('Tam yedek Supabase hesabınıza kaydedildi: '+result.updatedAt+'.');showToast('Bulut yedeği kaydedildi.','success');
+      }catch(error){setCloudStatus(error.message||'Bulut yedeği kaydedilemedi.',true);}
+    });
+    document.getElementById('btnCloudRestore').addEventListener('click',async()=>{
+      try{
+        if(!document.getElementById('cloudDataConsent').checked)throw new Error('Önce bulut yedekleme onayını işaretleyin.');
+        const result=await cloudSync.restoreBackup();
+        if(!result){setCloudStatus('Bu Supabase hesabında henüz bulut yedeği bulunmuyor.');return;}
+        const imported=window.ApplicationBackup.parseImport(JSON.stringify(result.backup));
+        if(applyImportedBackup(imported,'Bulut yedeği'))setCloudStatus('Bulut yedeği geri yüklendi. Son kayıt: '+result.updatedAt+'.');
+      }catch(error){setCloudStatus(error.message||'Bulut yedeği geri yüklenemedi.',true);}
+    });
+    document.getElementById('btnCloudLogout').addEventListener('click',async()=>{
+      try{await cloudSync.signOut();setCloudStatus('Supabase oturumu kapatıldı.');await refreshCloudSession();}
+      catch(error){setCloudStatus(error.message||'Oturum kapatılamadı.',true);}
     });
 
     function renderCharts() {
@@ -2382,9 +2425,12 @@
         coverage.textContent = 'Yeterli teknik gereksinim bulunamadı';
         note.textContent = 'İlanın başlık ve açıklamasında beceri kataloğuyla eşleşen teknik terim bulunmadı. İlan metnini manuel inceleyin; bu durum adayın uygun olmadığı anlamına gelmez.';
       } else {
-        coverage.textContent = 'Beceri kapsamı: %' + analysis.coverage;
+        coverage.textContent = 'Ağırlıklı beceri kapsamı: %' + analysis.coverage;
+        const requiredText = analysis.requiredCoverage == null ? '' : ' Zorunlu/başlık gereksinim kapsamı: %' + analysis.requiredCoverage + '.';
         note.textContent = analysis.matchedSkills.length + ' / ' + analysis.requirements.length +
-          ' tanınan teknik gereksinim profilinizde bulundu. Bu oran işe alınma olasılığı değildir; yalnızca ilan metnindeki katalog becerilerinin profil alanınızla örtüşmesini gösterir.';
+          ' tanınan teknik gereksinim profilinizde bulundu.' + requiredText +
+          ' Bu oran işe alınma olasılığı değildir; ilan metnindeki kanıtlara dayalı beceri eşleşmesidir. Güven düzeyi: ' +
+          (analysis.confidence === 'high' ? 'yüksek' : 'orta') + '.';
       }
 
       matched.innerHTML = analysis.matchedSkills.length
