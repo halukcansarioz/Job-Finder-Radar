@@ -305,7 +305,7 @@ Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tama
 
 Radar filtresinden bu durumlar ayrı ayrı seçilebilir. Bu gösterge iş/oturum izni kararı değildir ve başvuru garantisi vermez. Özellikle çalışma izni, sponsorlu vize, ikamet ve işverenin ülke politikası her ilanın kendi başvuru sayfasında kontrol edilmelidir. Açıkça belirtilmeyen koşullar otomatik olarak uygun kabul edilmez.
 
-Açık konum kısıtları (ör. Remote - United States, US Only veya "must be based in Germany") **Türkiye konum kısıtı** olarak işaretlenir. "Authorized/eligible/right to work in [country]", "visa sponsorship is not available", "we don't sponsor visas" ve benzeri çalışma hakkı/sponsorluk koşulları ise otomatik hukuki sonuç üretmez; **Ülke koşulunu doğrula** durumuna alınır. Böylece coğrafi kısıt, işverenin sponsor politikası ve adayın kişisel çalışma izni birbirine karıştırılmaz.
+Açık konum kısıtları (ör. Remote - United States, US Only veya "must be based in Germany") **Türkiye konum kısıtı** olarak işaretlenir. Açıklama içindeki `Location: India-Remote` gibi açıkça etiketlenmiş konum alanları da dikkate alınır; sıradan şirket/ülke anmaları konum kısıtı sayılmaz. "Authorized/eligible/right to work in [country]", "visa sponsorship is not available", "we don't sponsor visas" ve benzeri çalışma hakkı/sponsorluk koşulları ise otomatik hukuki sonuç üretmez; **Ülke koşulunu doğrula** durumuna alınır. Böylece coğrafi kısıt, işverenin sponsor politikası ve adayın kişisel çalışma izni birbirine karıştırılmaz.
 
 ## Vize sponsorluğu ve çalışma izni sinyalleri
 
