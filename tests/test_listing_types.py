@@ -150,7 +150,7 @@ class TestListingTypes(unittest.TestCase):
 
             self.assertEqual(types["platform-1"], "search_link")
             self.assertEqual(types["portal-1"], "career_portal")
-            self.assertEqual(portal, ("savunma", 0))
+            self.assertEqual(portal, ("portal", 0))
 
 
 if __name__ == "__main__":
