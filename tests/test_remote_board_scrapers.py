@@ -288,8 +288,8 @@ class TestRemoteOkApiScraper(unittest.TestCase):
 
     def test_repairs_nonbreaking_space_before_whitespace_normalization(self):
         legacy_description = (
-            "GasBuddy." + "\\u00c2\\u00a0" + "We"
-            + "\\u00e2\\u0080\\u0099" + "re a global team."
+            "GasBuddy." + "\u00c2\u00a0" + "We"
+            + "\u00e2\u0080\u0099" + "re a global team."
         )
         payload = [
             {
