@@ -47,8 +47,9 @@ def _plain_text(value: Any, max_length: int = 900) -> str:
     soup = BeautifulSoup(str(value), "html.parser")
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
-    plain = " ".join(unescape(soup.get_text(" ", strip=True)).split())
-    return repair_utf8_mojibake(plain)[:max_length]
+    raw_text = unescape(soup.get_text(" ", strip=True))
+    repaired = repair_utf8_mojibake(raw_text)
+    return " ".join(repaired.split())[:max_length]
 
 
 def _join_value(value: Any) -> str:
