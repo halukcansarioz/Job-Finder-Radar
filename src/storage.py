@@ -22,6 +22,7 @@ PUBLIC_JOB_FIELDS = (
     "category",
     "listing_type",
     "summary",
+    "published_at",
     "score",
     "discovered_at",
     "last_seen_at",
@@ -57,6 +58,7 @@ class JobStorage:
                     category TEXT,
                     listing_type TEXT NOT NULL DEFAULT 'job',
                     summary TEXT,
+                    published_at TEXT NOT NULL DEFAULT '',
                     score INTEGER DEFAULT 0,
                     status TEXT DEFAULT 'yeni',
                     notes TEXT DEFAULT '',
@@ -110,6 +112,7 @@ class JobStorage:
                 "dedupe_key": "TEXT",
                 "url_key": "TEXT",
                 "last_seen_at": "TEXT NOT NULL DEFAULT ''",
+                "published_at": "TEXT NOT NULL DEFAULT ''",
             }
             for column, definition in migrations.items():
                 if column not in columns:
@@ -268,13 +271,14 @@ class JobStorage:
                             category = ?,
                             dedupe_key = ?,
                             url_key = ?,
+                            published_at = COALESCE(NULLIF(?, ''), published_at),
                             last_seen_at = ?
                         WHERE job_id = ?
                         """,
                         (
                             job.title, job.company, job.source, job.url, job.location,
                             job.listing_type, job.summary, job.score, job.category,
-                            dedupe_key, url_key, observed_at, job.job_id,
+                            dedupe_key, url_key, job.published_at, observed_at, job.job_id,
                         ),
                     )
                     self._record_job_links(conn, job, job.job_id, observed_at)
@@ -303,6 +307,10 @@ class JobStorage:
                 if url_canonical is not None:
                     canonical_id = url_canonical["job_id"]
                     self._record_job_links(conn, job, canonical_id, observed_at)
+                    conn.execute(
+                        "UPDATE jobs SET published_at = COALESCE(NULLIF(?, ''), published_at) WHERE job_id = ?",
+                        (job.published_at, canonical_id),
+                    )
                     if job.source == "Himalayas":
                         # When a Himalayas listing is merged into an existing record,
                         # keep its API applicationLink as the primary Apply action.
@@ -352,9 +360,9 @@ class JobStorage:
                     """
                     INSERT INTO jobs (
                         job_id, title, company, source, url, location,
-                        category, listing_type, summary, score, status, dedupe_key,
+                        category, listing_type, summary, published_at, score, status, dedupe_key,
                         url_key, discovered_at, last_seen_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         job.job_id,
@@ -366,6 +374,7 @@ class JobStorage:
                         job.category,
                         job.listing_type,
                         job.summary,
+                        job.published_at,
                         job.score,
                         job.status,
                         dedupe_key,
