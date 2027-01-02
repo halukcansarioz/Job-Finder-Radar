@@ -12,6 +12,7 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 from typing import Any, Mapping
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 
 _MISSING_VALUES = {"", "belirtilmemis", "belirtilmedi", "unknown", "n a", "na"}
@@ -49,6 +50,50 @@ def normalize_company(value: Any) -> str:
                 changed = True
                 break
     return " ".join(tokens)
+
+
+_TRACKING_PARAMETERS = {
+    "fbclid", "gclid", "dclid", "msclkid", "gbraid", "wbraid",
+    "mc_cid", "mc_eid", "_ga", "_gl",
+}
+
+
+def build_url_key(value: Any) -> str | None:
+    """Build a stable URL identity without changing the URL shown to applicants.
+
+    Only well-formed HTTP(S) URLs are accepted. Known analytics parameters and
+    fragments are removed for duplicate detection; the stored application URL
+    is never rewritten.
+    """
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = urlsplit(raw)
+        scheme = parsed.scheme.lower()
+        host = (parsed.hostname or "").lower()
+        if scheme not in {"http", "https"} or not host or parsed.username or parsed.password:
+            return None
+        try:
+            port = parsed.port
+        except ValueError:
+            return None
+        if port and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
+            netloc = f"{host}:{port}"
+        else:
+            netloc = host
+        if ":" in host and not host.startswith("["):
+            netloc = f"[{host}]" + (f":{port}" if port else "")
+        query_items = []
+        for key, item_value in parse_qsl(parsed.query, keep_blank_values=True):
+            lowered = key.lower()
+            if lowered in _TRACKING_PARAMETERS or lowered.startswith("utm_"):
+                continue
+            query_items.append((key, item_value))
+        canonical = urlunsplit((scheme, netloc, parsed.path or "/", urlencode(sorted(query_items)), ""))
+    except (TypeError, ValueError):
+        return None
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def build_duplicate_key(job: Mapping[str, Any]) -> str | None:

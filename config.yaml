@@ -124,6 +124,22 @@ sources:
     remoteok_tags:
       - "programming"
       - "devops"
+    # Himalayas: public search API; applicationLink remains unchanged (Himalayas attribution).
+    himalayas_enabled: true
+    himalayas_limit: 40
+    himalayas_queries:
+      - "software engineer"
+      - "python engineer"
+      - "QA engineer"
+      - "embedded software"
+    # We Work Remotely: official public RSS feed; postings link back to WWR.
+    weworkremotely_enabled: true
+    weworkremotely_limit: 50
+    weworkremotely_feed: "https://weworkremotely.com/categories/remote-programming-jobs.rss"
+    # Arbeitnow: public ATS-backed feed; default keeps explicitly remote listings only.
+    arbeitnow_enabled: true
+    arbeitnow_limit: 50
+    arbeitnow_remote_only: true
 
   ats_boards:
     lever:

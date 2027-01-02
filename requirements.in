@@ -1,0 +1,11 @@
+# Direct runtime and test dependencies for Python 3.12.
+# Keep exact versions here; requirements.txt is the resolved, fully pinned install lock.
+requests==2.34.2
+urllib3==2.8.1
+beautifulsoup4==4.15.0
+PyYAML==6.0.5
+python-dotenv==1.2.5
+pytest==9.2.0
+fastapi==0.170.10
+uvicorn==0.58.0
+pydantic==2.14.4
