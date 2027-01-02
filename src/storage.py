@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 from datetime import datetime, timedelta, timezone
 from .models import JobPosting
-from .deduplication import are_duplicate_postings, build_duplicate_key
+from .deduplication import are_duplicate_postings, build_duplicate_key, build_url_key, normalize_company
 from .text_normalization import repair_utf8_mojibake
 
 VALID_STATUSES = ("yeni", "incelendi", "kaydedildi", "basvuruldu", "mulakat", "teklif", "kabul", "red")
@@ -66,6 +66,7 @@ class JobStorage:
                     availability_http_status INTEGER,
                     availability_not_found_count INTEGER NOT NULL DEFAULT 0,
                     dedupe_key TEXT,
+                    url_key TEXT,
                     last_seen_at TEXT NOT NULL DEFAULT '',
                     discovered_at TEXT NOT NULL
                 )
@@ -113,6 +114,7 @@ class JobStorage:
                 if column not in columns:
                     conn.execute(f"ALTER TABLE jobs ADD COLUMN {column} {definition}")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dedupe_key ON jobs(dedupe_key)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_url_key ON jobs(url_key)")
 
             # Classify old pseudo-records before they can be emailed or recommended.
             conn.execute(
@@ -139,7 +141,7 @@ class JobStorage:
             )
 
             # Backfill keys and primary source links for databases created by older versions.
-            for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key, summary FROM jobs").fetchall():
+            for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key, url_key, summary FROM jobs").fetchall():
                 legacy_summary = row["summary"] or ""
                 repaired_summary = repair_utf8_mojibake(legacy_summary)
                 if repaired_summary != legacy_summary:
@@ -150,6 +152,9 @@ class JobStorage:
                 key = row["dedupe_key"] or build_duplicate_key(dict(row))
                 if key and not row["dedupe_key"]:
                     conn.execute("UPDATE jobs SET dedupe_key = ? WHERE job_id = ?", (key, row["job_id"]))
+                url_key = row["url_key"] or build_url_key(row["url"])
+                if url_key and not row["url_key"]:
+                    conn.execute("UPDATE jobs SET url_key = ? WHERE job_id = ?", (url_key, row["job_id"]))
                 if row["url"]:
                     # Legacy databases cannot recover the exact first scan time.
                     # Keep existing source history intact; seed only missing links.
@@ -230,6 +235,7 @@ class JobStorage:
                     "summary": job.summary,
                 }
                 dedupe_key = build_duplicate_key(job_data)
+                url_key = build_url_key(job.url)
                 current = conn.execute(
                     "SELECT job_id FROM jobs WHERE job_id = ?", (job.job_id,)
                 ).fetchone()
@@ -248,18 +254,51 @@ class JobStorage:
                             score = ?,
                             category = ?,
                             dedupe_key = ?,
+                            url_key = ?,
                             last_seen_at = ?
                         WHERE job_id = ?
                         """,
                         (
                             job.title, job.company, job.source, job.url, job.location,
                             job.listing_type, job.summary, job.score, job.category,
-                            dedupe_key, observed_at, job.job_id,
+                            dedupe_key, url_key, observed_at, job.job_id,
                         ),
                     )
                     self._record_source_link(
                         conn, job.job_id, job.source, job.url,
                         observed_at, observed_at,
+                    )
+                    continue
+
+                # First catch exact posting URLs whose only differences are analytics
+                # parameters (utm_source, fbclid, etc.). The displayed/apply URL itself
+                # is never modified. Require the same normalized employer to avoid
+                # merging a recycled URL belonging to a different company.
+                url_canonical = None
+                if url_key:
+                    url_candidates = conn.execute(
+                        "SELECT job_id, company FROM jobs WHERE url_key = ? ORDER BY discovered_at ASC",
+                        (url_key,),
+                    ).fetchall()
+                    incoming_company = normalize_company(job.company)
+                    for candidate in url_candidates:
+                        if (
+                            candidate["job_id"] != job.job_id
+                            and incoming_company
+                            and incoming_company == normalize_company(candidate["company"])
+                        ):
+                            url_canonical = candidate
+                            break
+
+                if url_canonical is not None:
+                    canonical_id = url_canonical["job_id"]
+                    self._record_source_link(
+                        conn, canonical_id, job.source, job.url,
+                        observed_at, observed_at,
+                    )
+                    conn.execute(
+                        "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
+                        (job.score, observed_at, canonical_id),
                     )
                     continue
 
@@ -296,8 +335,8 @@ class JobStorage:
                     INSERT INTO jobs (
                         job_id, title, company, source, url, location,
                         category, listing_type, summary, score, status, dedupe_key,
-                        discovered_at, last_seen_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        url_key, discovered_at, last_seen_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         job.job_id,
@@ -312,6 +351,7 @@ class JobStorage:
                         job.score,
                         job.status,
                         dedupe_key,
+                        url_key,
                         job.discovered_at,
                         observed_at,
                     ),
