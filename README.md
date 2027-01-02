@@ -281,6 +281,20 @@ Kaynakları `config.yaml` içindeki `sources.remote_apis` bölümünden yöneteb
 
 Not: Bu kaynakların tamamı uzaktan çalışma ilanı sunar; her ilanın Türkiye'den başvuruya açık olduğu anlamına gelmez. İlanın ülke/çalışma izni koşullarını başvuru sayfasında kontrol edin.
 
+## Özel bulut yedekleme (Supabase)
+
+Uygulama isteğe bağlı, manuel bulut yedeği sunar. Bunun için kendi Supabase projenizi oluşturmanız gerekir; uygulama sizin adınıza bir bulut veritabanı sağlamaz.
+
+1. Supabase projenizde SQL Editor'ü açın ve [supabase/migrations/20270102_create_application_backups.sql](supabase/migrations/20270102_create_application_backups.sql) dosyasını çalıştırın.
+2. Supabase Authentication ayarlarında Email sağlayıcısını açın. URL Configuration / Redirect URLs listesine uygulamanızın tam GitHub Pages URL'sini ekleyin (ör. `https://<kullanici>.github.io/Job-Finder-Radar/`).
+3. Project Settings / API bölümünden Project URL ve **publishable key** (eski projelerde public `anon` key) değerlerini alın.
+4. Uygulamadaki Ayarlar → Aday Profili bölümüne bu iki değeri girip **Bağlantıyı Kaydet** düğmesine basın. `service_role` veya `sb_secret_` anahtarını asla tarayıcıya girmeyin.
+5. E-postanıza gelen giriş bağlantısını aynı tarayıcıda açın. Tam yedeğin buluta gitmesini onayladıktan sonra **Buluta Yedekle** veya **Buluttan Geri Yükle** düğmesini kullanın.
+
+Yedek; aday profili, ilanlar, başvuru notları/geçmişi, takip tarihleri, kayıtlı aramalar ve hazırlık listesini içerebilir. Otomatik yükleme yoktur; her işlem kullanıcı tarafından başlatılır. Geri yükleme, onaydan sonra yerel verileri yedekteki verilerle değiştirir. RLS politikaları her Supabase hesabının yalnızca kendi `auth.uid()` satırına erişmesini sağlar. Tarayıcıdaki publishable/anon anahtarı gizli anahtar değildir; erişim sınırını veritabanındaki Row Level Security politikaları uygular. Yedekler sizin Supabase projenizde tutulur; projenizin saklama ve gizlilik ayarları size aittir.
+
+Supabase projesi, SQL migration'ı, e-posta sağlayıcısı ve redirect URL ayarları tamamlanmadan bu özellik çalışmaz.
+
 ## İlan filtreleri
 
 Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
