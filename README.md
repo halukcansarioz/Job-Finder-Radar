@@ -130,7 +130,7 @@ EMAIL_FROM_NAME=Job Finder Radar
 LIVE_SCAN=1
 ```
 
-For GitHub Actions, add the same values as repository secrets under **Settings → Secrets and variables → Actions**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_TO`.
+For GitHub Actions, add repository secrets under **Settings → Secrets and variables → Actions**: `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_TO` are required. `SMTP_HOST` and `SMTP_PORT` are optional; they default to Gmail (`smtp.gmail.com`, port `587`). Set them only when you use another SMTP provider.
 
 ## Receiving CV-matching listings by email
 
