@@ -16,7 +16,7 @@
   const POSITIVE = [
     /\bvisa sponsorship (?:is )?(?:available|offered|provided)\b/,
     /\b(?:work )?visa sponsorship available\b/,
-    /\b(?:we|our company|the company|employer) (?:can|will|does|may) sponsor (?:a )?(?:work )?visas?\b/,
+    /\b(?:we|our company|the company|employer) (?:will|does) sponsor (?:a )?(?:work )?visas?\b/,
     /\bwe sponsor (?:work )?visas?\b/,
     /\b(?:work permit|work authorization) support (?:is )?(?:available|offered|provided)\b/,
     /\bimmigration support (?:is )?(?:available|offered|provided)\b/,
@@ -39,8 +39,9 @@
   ];
 
   const POSSIBLE = [
-    /\bvisa sponsorship (?:may|might|could) be available\b/,
-    /\bvisa sponsorship may be considered\b/,
+    /\bvisa sponsorship (?:can|may|might|could) be (?:available|offered|provided|considered)\b/,
+    /\b(?:we|our company|the company|employer) (?:can|may|might|could) sponsor (?:a )?(?:work )?visas?\b/,
+    /\b(?:we|our company|the company|employer) (?:can|may|might|could) (?:provide|offer) (?:any )?(?:visa )?sponsorship\b/,
     /\b(?:may|might|could) be able to provide (?:visa )?sponsorship\b/
   ];
 
