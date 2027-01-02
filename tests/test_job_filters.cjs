@@ -23,3 +23,15 @@ test('gizlenenler listeden çıkar, favoriler ayrı görüntülenir', () => {
   assert.deepStrictEqual(ids({ view: 'favorites' }, marks), ['2']);
   assert.deepStrictEqual(ids({ view: 'hidden' }, marks), ['1']);
 });
+
+
+test('favori ve gizlenen ilan işaretleri dışa aktarım için normalize edilir', () => {
+  assert.deepStrictEqual(filters.normalizeMarks({
+    favorites: [' 1 ', '2', '1', ''],
+    hidden: ['3', '3']
+  }), { favorites: ['1', '2'], hidden: ['3'] });
+  assert.throws(() => filters.normalizeMarks({ favorites: '1', hidden: [] }), /ilan kimliği listesi/);
+  assert.throws(() => filters.normalizeMarks({ favorites: [1], hidden: [] }), /metin olmalıdır/);
+  assert.throws(() => filters.normalizeMarks({ favorites: ['x'.repeat(181)], hidden: [] }), /çok uzun/);
+  assert.throws(() => filters.normalizeMarks({ favorites: Array(10001).fill('job'), hidden: [] }), /en fazla 10000/);
+});

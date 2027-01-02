@@ -2179,6 +2179,17 @@
       }
     }
 
+    function readJobFilterMarksForBackup() {
+      try {
+        const value = JSON.parse(localStorage.getItem('is_bulucu_filters_v1') || '{}');
+        return value && typeof value === 'object' && !Array.isArray(value)
+          ? value
+          : { favorites: [], hidden: [] };
+      } catch (_) {
+        return { favorites: [], hidden: [] };
+      }
+    }
+
     function persistImportedValues(values) {
       const previous = new Map();
       for (const [key] of values) previous.set(key, localStorage.getItem(key));
@@ -2207,6 +2218,9 @@
           companyApplications: window.CompanyDirectory && window.CompanyDirectory.getApplied
             ? window.CompanyDirectory.getApplied()
             : readCompanyApplicationsForBackup(),
+          jobFilterMarks: window.JobFilters && window.JobFilters.getMarks
+            ? window.JobFilters.getMarks()
+            : readJobFilterMarksForBackup(),
           savedSearches,
           searchNotifications: savedSearchNotifications
         });
@@ -2253,8 +2267,10 @@
             'Tam yedek geri yüklenecek: ' + state.jobs.length + ' ilan, ' +
             state.jobs.reduce((total, job) => total + job.history.length, 0) +
             ' geçmiş kaydı, ' + state.prepItems.length +
-            ' hazırlık maddesi ve ' + state.savedSearches.length +
-            ' kayıtlı arama. Mevcut veriler, yedekte bulunan alanlarla değiştirilecek. Devam edilsin mi?'
+            ' hazırlık maddesi, ' + state.savedSearches.length +
+            ' kayıtlı arama, ' + state.jobFilterMarks.favorites.length +
+            ' favori ve ' + state.jobFilterMarks.hidden.length +
+            ' gizlenmiş ilan. Mevcut veriler, yedekte bulunan alanlarla değiştirilecek. Devam edilsin mi?'
           );
           if (!accepted) return;
           const values = [
@@ -2270,6 +2286,9 @@
               [STORAGE_KEY_SEARCH_NOTIFICATIONS, JSON.stringify(state.searchNotifications)]
             );
           }
+          if (imported.includesJobFilterMarks) {
+            values.push(['is_bulucu_filters_v1', JSON.stringify(state.jobFilterMarks)]);
+          }
           persistImportedValues(values);
           jobs = state.jobs;
           config = state.config;
@@ -2281,6 +2300,9 @@
           }
           if (window.CompanyDirectory && window.CompanyDirectory.setApplied) {
             window.CompanyDirectory.setApplied(state.companyApplications, { persist: false });
+          }
+          if (imported.includesJobFilterMarks && window.JobFilters && window.JobFilters.setMarks) {
+            window.JobFilters.setMarks(state.jobFilterMarks, { persist: false, render: false });
           }
         }
         renderAll();
