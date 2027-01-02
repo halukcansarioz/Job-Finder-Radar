@@ -11,6 +11,7 @@ running the other scrapers.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from html import unescape
 from email.utils import parsedate_to_datetime
 import hashlib
 import xml.etree.ElementTree as ET
@@ -53,6 +54,17 @@ def _timestamp(value: Any) -> Optional[datetime]:
         return parsed.astimezone(timezone.utc)
     except (OverflowError, OSError, TypeError, ValueError):
         return None
+
+
+def _html_text(value: Any, max_length: int = 5000) -> str:
+    """Handle both normal and HTML-entity-encoded descriptions."""
+    text = str(value or "")
+    for _ in range(2):
+        decoded = unescape(text)
+        if decoded == text:
+            break
+        text = decoded
+    return _plain_text(text, max_length=max_length)
 
 
 def _as_bool(value: Any) -> Optional[bool]:
@@ -152,8 +164,8 @@ class HimalayasApiScraper(BaseScraper):
         if minimum is not None and maximum is not None and currency:
             details.append(f"Maaş: {currency} {minimum}–{maximum} ({period})")
 
-        excerpt = _plain_text(item.get("excerpt"), max_length=1200)
-        description = _plain_text(item.get("description") or item.get("excerpt"), max_length=5000)
+        excerpt = _html_text(item.get("excerpt"), max_length=1200)
+        description = _html_text(item.get("description") or item.get("excerpt"), max_length=5000)
         summary = " | ".join(part for part in details if part)
         if excerpt and excerpt not in description:
             summary = f"{summary} | {excerpt}" if summary else excerpt
@@ -307,7 +319,7 @@ class WeWorkRemotelyRssScraper(BaseScraper):
                 skills = self._item_text(item, "skills")
                 category = self._item_text(item, "category")
                 employment = self._item_text(item, "type")
-                description = _plain_text(self._item_text(item, "description"), max_length=5000)
+                description = _html_text(self._item_text(item, "description"), max_length=5000)
                 location = country or region or "Remote (konum koşulunu doğrula)"
                 details = [
                     f"Yayın: {published.date().isoformat()}" if published else "",
@@ -414,7 +426,7 @@ class ArbeitnowApiScraper(BaseScraper):
                     location = "Remote (konum koşulunu doğrula)" if is_remote else "Belirtilmemiş"
                 tags = _join_value(item.get("tags"))
                 job_types = _join_value(item.get("job_types"))
-                description = _plain_text(item.get("description"), max_length=5000)
+                description = _html_text(item.get("description"), max_length=5000)
                 details = [
                     f"Yayın: {created.date().isoformat()}" if created else "",
                     tags,
