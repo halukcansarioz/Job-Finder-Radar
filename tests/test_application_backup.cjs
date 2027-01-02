@@ -276,12 +276,12 @@ test('ilan kayıt türü tam yedekte korunur ve doğrulanır', () => {
   const portalState = sampleState();
   portalState.jobs[0].listingType = 'career_portal';
   const exported = Backup.createExport(portalState);
-  const imported = Backup.parseImport(exported);
+  const imported = Backup.parseImport(JSON.stringify(exported));
   assert.equal(imported.state.jobs[0].listingType, 'career_portal');
 
   const legacy = sampleState();
   delete legacy.jobs[0].listingType;
-  const legacyImported = Backup.parseImport(Backup.createExport(legacy));
+  const legacyImported = Backup.parseImport(JSON.stringify(Backup.createExport(legacy)));
   assert.equal(legacyImported.state.jobs[0].listingType, 'job');
 
   const invalid = sampleState();
