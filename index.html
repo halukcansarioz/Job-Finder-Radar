@@ -2319,11 +2319,11 @@
       const status=document.getElementById('cloudSyncStatus');status.textContent=message;
       status.className='text-[11px] '+(isError?'text-rose-700':'text-slate-600');
     }
-    async function refreshCloudSession(){
+    async function refreshCloudSession(eventSession,fromAuthEvent){
       const consent=document.getElementById('cloudDataConsent').checked,ids=['btnCloudSave','btnCloudRestore','btnCloudLogout'];
       if(!cloudSync||!cloudSync.getConfig()){ids.forEach(id=>document.getElementById(id).disabled=true);return;}
       try{
-        const session=await cloudSync.getSession(),signedIn=Boolean(session&&session.user);
+        const session=fromAuthEvent?eventSession:await cloudSync.getSession(),signedIn=Boolean(session&&session.user);
         document.getElementById('btnCloudSave').disabled=!signedIn||!consent;
         document.getElementById('btnCloudRestore').disabled=!signedIn||!consent;
         document.getElementById('btnCloudLogout').disabled=!signedIn;
@@ -2333,7 +2333,7 @@
     function watchCloudAuth(){
       if(cloudAuthSubscription){try{cloudAuthSubscription.unsubscribe();}catch(_){}cloudAuthSubscription=null;}
       if(!cloudSync||!cloudSync.getConfig())return;
-      try{cloudAuthSubscription=cloudSync.onAuthStateChange(()=>{refreshCloudSession();});}
+      try{cloudAuthSubscription=cloudSync.onAuthStateChange((_event,session)=>{refreshCloudSession(session,true);});}
       catch(error){setCloudStatus(error.message||'Supabase oturumu dinlenemedi.',true);}
       refreshCloudSession();
     }
