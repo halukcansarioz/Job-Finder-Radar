@@ -44,3 +44,51 @@ test("returns an evidence explanation for each status", () => {
     assert.ok(result.reason.length > 0);
   }
 });
+
+
+test("finds country-scoped remote locations, not only country-only labels", () => {
+  for (const location of ["Remote - United States", "Remote Germany", "Remote in Canada", "Toronto, Canada (Remote)"]) {
+    assert.equal(Eligibility.classify({ location }).status, "restricted", location);
+  }
+});
+
+test("treats work-authorisation requirements as a manual check, not a legal verdict", () => {
+  for (const summary of [
+    "Candidates must already be authorized to work in the United States without sponsorship.",
+    "Applicants must have the right to work in the UK.",
+    "Must be eligible to work in Germany.",
+    "Must hold a valid work permit in Canada."
+  ]) {
+    const result = Eligibility.classify({ location: "Remote", summary });
+    assert.equal(result.status, "verify", summary);
+    assert.match(result.reason, /çalışma hakkı|çalışma izni/);
+  }
+});
+
+test("flags unavailable visa sponsorship even when the location says worldwide", () => {
+  for (const summary of [
+    "Visa sponsorship is not available for this role.",
+    "We do not offer visa sponsorship.",
+    "The company is unable to provide visa sponsorship.",
+    "Must not require visa sponsorship."
+  ]) {
+    assert.equal(Eligibility.classify({ location: "Worldwide", summary }).status, "verify", summary);
+  }
+});
+
+test("does not flag sponsorship that the employer offers", () => {
+  const result = Eligibility.classify({
+    location: "Worldwide",
+    summary: "Visa sponsorship may be available for qualified candidates."
+  });
+  assert.equal(result.status, "eligible");
+});
+
+
+test("keeps exact short country names and explicit geography ahead of generic sponsorship text", () => {
+  assert.equal(Eligibility.classify({ location: "UK" }).status, "restricted");
+  assert.equal(Eligibility.classify({
+    location: "US Only",
+    summary: "Visa sponsorship is not available for this role."
+  }).status, "restricted");
+});
