@@ -1,5 +1,6 @@
 import json
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 
 from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
@@ -77,7 +78,7 @@ class TestRemotiveApiScraper(unittest.TestCase):
                     "company_name": "Example",
                     "url": "https://remotive.com/remote-jobs/backend-engineer",
                     "candidate_required_location": "Worldwide",
-                    "publication_date": "2027-01-02",
+                    "publication_date": datetime.now(timezone.utc).date().isoformat(),
                     "category": "Software Development",
                     "description": description,
                 }]
@@ -105,7 +106,7 @@ class TestJobicyApiScraper(unittest.TestCase):
                     "jobGeo": "Anywhere",
                     "jobIndustry": ["Engineering"],
                     "jobType": ["Full-Time"],
-                    "pubDate": "2027-01-01T10:00:00+00:00",
+                    "pubDate": datetime.now(timezone.utc).isoformat(),
                     "jobDescription": "<p>Build APIs <b>with Python</b>.</p><script>alert(1)</script>",
                 }
             ],
