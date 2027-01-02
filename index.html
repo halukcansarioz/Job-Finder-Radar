@@ -1236,6 +1236,9 @@
     }
 
     function computeProfileMatch(job) {
+      if (job.listingType && job.listingType !== 'job') {
+        return { score: null, matchedSkills: [] };
+      }
       const skills = [...new Set(String(profile.skills || '')
         .split(/[,;|\n]+/)
         .map(skill => skill.trim())
@@ -1255,6 +1258,7 @@
     }
 
     function computeScore(job) {
+      if (job.listingType && job.listingType !== 'job') return 0;
       const titleLow = (job.title || '').toLowerCase();
       const text = `${job.title} ${job.company} ${job.summary} ${job.location}`.toLowerCase();
       if ((config.excludes || []).some(ex => ex && text.includes(ex.toLowerCase()))) return 0;
@@ -1290,13 +1294,16 @@
     }
 
     function renderKPIs() {
-      const total = jobs.length;
-      const defense = jobs.filter(j => j.category === 'savunma').length;
-      const applied = jobs.filter(j => ['basvuruldu', 'mulakat', 'teklif', 'kabul'].includes(j.status)).length;
-      const highMatch = jobs.filter(j => computeScore(j) >= 60).length;
+      const vacancies = jobs.filter(j => (j.listingType || 'job') === 'job');
+      const total = vacancies.length;
+      const portals = jobs.filter(j => j.listingType === 'career_portal').length;
+      const defense = vacancies.filter(j => j.category === 'savunma').length;
+      const applied = vacancies.filter(j => ['basvuruldu', 'mulakat', 'teklif', 'kabul'].includes(j.status)).length;
+      const highMatch = vacancies.filter(j => computeScore(j) >= 60).length;
 
       const cards = [
         { label: 'Toplam İlan', value: total, icon: 'briefcase', tone: 'text-slate-900 bg-slate-100' },
+        { label: 'Kariyer Portalı', value: portals, icon: 'external-link', tone: 'text-slate-700 bg-slate-100' },
         { label: 'Savunma & Büyük Şirket', value: defense, icon: 'shield-check', tone: 'text-emerald-700 bg-emerald-50' },
         { label: 'Yüksek Eşleşme (60+)', value: highMatch, icon: 'sparkles', tone: 'text-indigo-700 bg-indigo-50' },
         { label: 'Başvuru Süreci', value: applied, icon: 'send', tone: 'text-sky-700 bg-sky-50' }
@@ -1331,14 +1338,15 @@
       else if (activeChip === 'savunma') list = list.filter(j => j.category === 'savunma');
       else if (activeChip === 'staj') list = list.filter(j => `${j.title} ${j.summary}`.toLowerCase().includes('staj'));
       else if (activeChip === 'remote') list = list.filter(j => j.category === 'remote' || `${j.location} ${j.summary}`.toLowerCase().includes('remote') || `${j.location}`.toLowerCase().includes('uzaktan'));
-      else if (activeChip === 'unapplied') list = list.filter(j => !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
-      else if (activeChip === 'profile') list = list.filter(j => j._profileMatch.score > 0);
-       else if (activeChip === 'availability-review') list = list.filter(j => ['suspected_closed', 'closed'].includes(j.availability));
-       else if (activeChip === 'availability-unreachable') list = list.filter(j => j.availability === 'unreachable');
-       else if (activeChip === 'availability-unknown') list = list.filter(j => j.availability === 'unknown' && j.availabilityCheckedAt);
+      else if (activeChip === 'unapplied') list = list.filter(j => j.listingType === 'job' && !['basvuruldu', 'mulakat', 'teklif', 'kabul', 'red'].includes(j.status));
+      else if (activeChip === 'profile') list = list.filter(j => j.listingType === 'job' && j._profileMatch.score > 0);
+       else if (activeChip === 'availability-review') list = list.filter(j => j.listingType === 'job' && ['suspected_closed', 'closed'].includes(j.availability));
+       else if (activeChip === 'availability-unreachable') list = list.filter(j => j.listingType === 'job' && j.availability === 'unreachable');
+       else if (activeChip === 'availability-unknown') list = list.filter(j => j.listingType === 'job' && j.availability === 'unknown' && j.availabilityCheckedAt);
 
       if (activeChip.startsWith('followup-') && window.FollowUpTracker) {
         const followUpFilter = activeChip.slice('followup-'.length);
+        list = list.filter(j => j.listingType === 'job');
         list = window.FollowUpTracker.filterJobsByFollowUp(list, followUpFilter, getLocalDateOnly(), 7);
         list.sort((a, b) => String(a.followUpDate || '').localeCompare(String(b.followUpDate || '')));
       } else if (sort === 'score') list.sort((a, b) => b._score - a._score);
