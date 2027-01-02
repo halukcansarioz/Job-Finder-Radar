@@ -23,6 +23,7 @@
     "yeni", "incelendi", "kaydedildi", "basvuruldu",
     "mulakat", "teklif", "kabul", "red"
   ]);
+  const LISTING_TYPES = new Set(["job", "career_portal", "search_link"]);
   const HISTORY_TYPES = new Set([
     "note", "applied", "interview", "technical_interview",
     "hr_interview", "offer", "accepted", "rejected", "status"
@@ -172,6 +173,15 @@
 
     const status = cleanString(value.status, "İlan durumu", 30, "yeni") || "yeni";
     if (!JOB_STATUSES.has(status)) throw new Error((index + 1) + ". ilanın durumu desteklenmiyor.");
+    const listingType = cleanString(
+      value.listingType ?? value.listing_type,
+      "Kayıt türü",
+      30,
+      "job"
+    ) || "job";
+    if (!LISTING_TYPES.has(listingType)) {
+      throw new Error((index + 1) + ". ilanın kayıt türü desteklenmiyor.");
+    }
 
     const job = {
       id,
@@ -179,6 +189,7 @@
       company: cleanString(value.company, "Şirket", 200),
       source: cleanString(value.source, "Kaynak", 200),
       category: cleanString(value.category, "Kategori", 80),
+      listingType,
       location: cleanString(value.location, "Konum", 160),
       url,
       date: cleanDate(value.date, "İlan tarihi"),
