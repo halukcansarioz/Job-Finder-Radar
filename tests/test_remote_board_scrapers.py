@@ -115,7 +115,7 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertEqual(jobs[0].title, "Python Developer")
         self.assertIn("Write Python services", jobs[0].summary)
         self.assertTrue(any("geçersiz kayıt atlandı" in item for item in errors))
-        self.assertEqual(get.call_args.kwargs["params"], {"tags": "programming,devops"})
+        self.assertNotIn("params", get.call_args.kwargs)
 
     def test_handles_malformed_api_payload(self):
         with patch(
@@ -135,6 +135,66 @@ class TestRemoteOkApiScraper(unittest.TestCase):
 
         self.assertEqual(jobs, [])
         self.assertTrue(any("HTTP 503" in item for item in errors))
+
+
+    def test_applies_configured_tags_locally_and_accepts_any_matching_tag(self):
+        payload = [
+            {
+                "position": "Python Backend Developer",
+                "company": "Example Python",
+                "url": "https://remoteok.com/remote-jobs/python-1",
+                "tags": ["python", "backend"],
+                "description": "<p>Build APIs.</p>",
+            },
+            {
+                "position": "Marketing Manager",
+                "company": "Example Marketing",
+                "url": "https://remoteok.com/remote-jobs/marketing-2",
+                "tags": ["marketing", "content"],
+                "description": "<p>Plan campaigns.</p>",
+            },
+            {
+                "position": "DevOps Engineer",
+                "company": "Example Cloud",
+                "url": "https://remoteok.com/remote-jobs/devops-3",
+                "tags": ["devops", "cloud"],
+                "description": "<p>Maintain infrastructure.</p>",
+            },
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ) as get:
+            jobs, errors = RemoteOkApiScraper(tags=["python", "devops"]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual([job.title for job in jobs], ["Python Backend Developer", "DevOps Engineer"])
+        self.assertNotIn("params", get.call_args.kwargs)
+
+    def test_without_tag_filters_keeps_all_valid_jobs(self):
+        payload = [
+            {
+                "position": "QA Engineer",
+                "company": "Example",
+                "url": "https://remoteok.com/remote-jobs/qa-1",
+                "tags": ["qa"],
+            },
+            {
+                "position": "Designer",
+                "company": "Example",
+                "url": "https://remoteok.com/remote-jobs/design-2",
+                "tags": ["design"],
+            },
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 2)
+
 
 
 if __name__ == "__main__":
