@@ -244,3 +244,8 @@ Her push ve pull request'te `.github/workflows/tests.yml` Python testlerini çal
 "Platform Arama" sekmesinde her sektörden kariyer sayfaları (`data/companies.json`) ve profil becerilerine göre
 hazır LinkedIn, Kariyer.net, Indeed ve Youthall aramaları bulunur. Yeni şirket eklemek için dosyaya
 `name`, `sector`, `city`, `url` alanlarını (varsa `email`) yazın. Başvurular otomatik gönderilmez.
+
+## İlan filtreleri
+
+Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
+Düzey ve çalışma şekli ilan metninden tahmin edilir. Seçimler yalnızca o tarayıcıda saklanır.

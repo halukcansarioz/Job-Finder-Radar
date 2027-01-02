@@ -1,0 +1,25 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const filters = require('../job-filters.js');
+
+const jobs = [
+  { id: '1', title: 'Yazılım Stajyeri', company: 'A', location: 'Ankara', date: '2026-12-30' },
+  { id: '2', title: 'Senior Backend Developer', company: 'B', location: 'İstanbul (Hibrit)', date: '2026-11-01' },
+  { id: '3', title: 'Elektronik Teknisyeni', company: 'A', location: 'İzmir', category: 'remote', date: '2026-12-31' }
+];
+const ids = (f, marks) => filters.filterJobs(jobs, f, marks, new Date('2026-12-31T12:00:00Z')).map(j => j.id);
+
+test('şehir, düzey, çalışma şekli, şirket ve tarih filtreleri', () => {
+  assert.deepStrictEqual(ids({ city: 'İzmir' }), ['3']);
+  assert.deepStrictEqual(ids({ level: 'staj' }), ['1']);
+  assert.deepStrictEqual(ids({ level: 'kidemli', mode: 'hibrit' }), ['2']);
+  assert.deepStrictEqual(ids({ company: 'A', days: '7' }), ['1', '3']);
+  assert.strictEqual(filters.level({ title: 'International Sales' }), 'diger');
+});
+
+test('gizlenenler listeden çıkar, favoriler ayrı görüntülenir', () => {
+  const marks = { favorites: ['2'], hidden: ['1'] };
+  assert.deepStrictEqual(ids({}, marks), ['2', '3']);
+  assert.deepStrictEqual(ids({ view: 'favorites' }, marks), ['2']);
+  assert.deepStrictEqual(ids({ view: 'hidden' }, marks), ['1']);
+});
