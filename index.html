@@ -1390,7 +1390,8 @@
 
       container.innerHTML = (window.JobFilters?.page(filtered) ?? filtered).map(j => {
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
-        const catLabel = j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
+        const isCareerPortal = j.listingType === 'career_portal';
+        const catLabel = isCareerPortal ? 'Kariyer Portalı' : j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
         const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
         const historyCount = window.ApplicationHistory ? window.ApplicationHistory.getTimeline(j.history).length : 0;
@@ -1404,7 +1405,7 @@
           <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${j._score} Puan</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${isCareerPortal ? 'Portal bağlantısı' : j._score + ' Puan'}</span>
                 ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
@@ -1447,7 +1448,7 @@
               <button type="button" data-jf-fav="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-700 cursor-pointer">${window.JobFilters?.isFavorite(j.id) ? '★ Favoride' : '☆ Favori'}</button>
               <button type="button" data-jf-hide="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500 cursor-pointer">${window.JobFilters?.isHidden(j.id) ? 'Geri getir' : 'İlgilenmiyorum'}</button>
               <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                <span>Başvur</span>
+                <span>${isCareerPortal ? 'Portalı Aç' : 'Başvur'}</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </a>
             </div>
@@ -3132,6 +3133,20 @@
 
           if (existing) {
             const incomingSourceLinks = Array.isArray(row.source_links) ? row.source_links : [];
+            if (row.listing_type && existing.listingType !== row.listing_type) {
+              existing.listingType = row.listing_type;
+              updated++;
+            }
+            const metadata = [
+              ['title', row.title], ['company', row.company], ['source', row.source],
+              ['category', row.category], ['location', row.location], ['summary', row.summary]
+            ];
+            metadata.forEach(([key, value]) => {
+              if (typeof value === 'string' && value && existing[key] !== value) {
+                existing[key] = value;
+                updated++;
+              }
+            });
             if (incomingSourceLinks.length && JSON.stringify(existing.sourceLinks || []) !== JSON.stringify(incomingSourceLinks)) {
               existing.sourceLinks = incomingSourceLinks;
               updated++;
@@ -3151,6 +3166,7 @@
 
           const newJob = {
             id,
+            listingType: row.listing_type || 'job',
             title: row.title || 'Pozisyon',
             company: row.company || '',
             source: row.source || '',
@@ -3184,7 +3200,9 @@
     renderAll();
     if (window.AutomationStatus) window.AutomationStatus.init();
     syncFromScannedJson().then(function () {
-      const newlyAddedJobs = jobs.filter(function (job) { return !jobIdsBeforeFeedSync.has(String(job.id)); });
+      const newlyAddedJobs = jobs.filter(function (job) {
+        return !jobIdsBeforeFeedSync.has(String(job.id)) && job.listingType !== 'career_portal';
+      });
       evaluateSavedSearchMatches(newlyAddedJobs);
     });
   </script>
