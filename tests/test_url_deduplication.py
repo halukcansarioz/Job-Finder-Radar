@@ -195,5 +195,44 @@ class TestSeparateSourceAttribution(unittest.TestCase):
         self.assertEqual(source_only[0]["source"], "Himalayas")
 
 
+    def test_himalayas_apply_url_becomes_primary_when_cross_source_duplicates_merge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            first = JobPosting(
+                title="Senior Backend Engineer",
+                company="Example Systems",
+                source="Other Source",
+                url="https://jobs.example.com/roles/backend-engineer",
+                location="Worldwide",
+                summary=LONG_DESCRIPTION,
+                job_id="other-source-posting",
+            )
+            apply_url = "https://apply.example.com/jobs/backend-engineer"
+            source_url = "https://himalayas.app/companies/example/jobs/backend-engineer"
+            from_himalayas = JobPosting(
+                title="Senior Backend Engineer",
+                company="Example Systems",
+                source="Himalayas",
+                url=apply_url,
+                location="Worldwide",
+                summary=LONG_DESCRIPTION,
+                job_id="himalayas-posting",
+                source_url=source_url,
+            )
+
+            storage.upsert_jobs([first])
+            added = storage.upsert_jobs([from_himalayas])
+            rows = storage.list_jobs(limit=10)
+
+        self.assertEqual(added, [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], apply_url)
+        self.assertEqual(rows[0]["source"], "Himalayas")
+        self.assertEqual(
+            {link["url"] for link in rows[0]["source_links"]},
+            {first.url, apply_url, source_url},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
