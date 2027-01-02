@@ -200,6 +200,18 @@ class JobStorage:
             (job_id, source or "", url, first_seen_at, last_seen_at),
         )
 
+    @classmethod
+    def _record_job_links(cls, conn, job: JobPosting, job_id: str, observed_at: str) -> None:
+        """Persist the application URL plus any separate visible source-attribution URL."""
+        cls._record_source_link(
+            conn, job_id, job.source, job.url, observed_at, observed_at,
+        )
+        source_url = str(getattr(job, "source_url", "") or "").strip()
+        if source_url and source_url != job.url:
+            cls._record_source_link(
+                conn, job_id, job.source, source_url, observed_at, observed_at,
+            )
+
     @staticmethod
     def _attach_source_links(conn, rows):
         jobs = [dict(row) for row in rows]
@@ -265,10 +277,7 @@ class JobStorage:
                             dedupe_key, url_key, observed_at, job.job_id,
                         ),
                     )
-                    self._record_source_link(
-                        conn, job.job_id, job.source, job.url,
-                        observed_at, observed_at,
-                    )
+                    self._record_job_links(conn, job, job.job_id, observed_at)
                     continue
 
                 # First catch exact posting URLs whose only differences are analytics
@@ -293,10 +302,7 @@ class JobStorage:
 
                 if url_canonical is not None:
                     canonical_id = url_canonical["job_id"]
-                    self._record_source_link(
-                        conn, canonical_id, job.source, job.url,
-                        observed_at, observed_at,
-                    )
+                    self._record_job_links(conn, job, canonical_id, observed_at)
                     conn.execute(
                         "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
                         (job.score, observed_at, canonical_id),
@@ -321,10 +327,7 @@ class JobStorage:
 
                 if canonical is not None:
                     canonical_id = canonical["job_id"]
-                    self._record_source_link(
-                        conn, canonical_id, job.source, job.url,
-                        observed_at, observed_at,
-                    )
+                    self._record_job_links(conn, job, canonical_id, observed_at)
                     conn.execute(
                         "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
                         (job.score, observed_at, canonical_id),
@@ -357,10 +360,7 @@ class JobStorage:
                         observed_at,
                     ),
                 )
-                self._record_source_link(
-                    conn, job.job_id, job.source, job.url,
-                    observed_at, observed_at,
-                )
+                self._record_job_links(conn, job, job.job_id, observed_at)
                 new_jobs.append(job)
         return new_jobs
 
