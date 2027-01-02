@@ -108,6 +108,7 @@ def test_local_app_serves_every_local_script_referenced_by_the_ui():
         "saved-searches.js": ai_api.serve_saved_searches,
         "turkey-eligibility.js": ai_api.serve_turkey_eligibility,
         "visa-support.js": ai_api.serve_visa_support,
+        "application-next-step.js": ai_api.serve_application_next_step,
     }
     for filename, handler in expected.items():
         assert handler().path.as_posix().endswith(filename)
