@@ -40,6 +40,9 @@ search:
     - "Europe"
     - "Global"
   min_score: 25
+  # Kaynağın yayın tarihi bu süreden eskiyse ilan yeni taramalara alınmaz.
+  # Yayın tarihi bulunmayan kayıtlar, yanlışlıkla elenmemesi için korunur.
+  max_listing_age_days: 90
 
 notifications:
   email_enabled: true
