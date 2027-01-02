@@ -45,8 +45,8 @@
   ];
 
   const AUTH_REQUIRED = [
-    /\bmust (?:already be )?(?:legally )?authorized to work\b/,
-    /\bmust (?:already be )?(?:legally )?authorised to work\b/,
+    /\bmust (?:already )?(?:be )?(?:legally )?authorized to work\b/,
+    /\bmust (?:already )?(?:be )?(?:legally )?authorised to work\b/,
     /\bmust be legally entitled to work\b/,
     /\bmust be eligible to work in\b/,
     /\bmust have (?:existing )?(?:work authorization|work authorisation|the right to work)\b/,
