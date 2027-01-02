@@ -110,7 +110,7 @@ sources:
     lever:
       - name: "Trendyol"
         slug: "trendyol"
-        category: "savunma"
+        category: "genel"
         default_location: "İstanbul / Türkiye"
         limit: 40
         enabled: true
