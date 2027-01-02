@@ -56,6 +56,16 @@ jobs:
           node --check profile-transfer.js
           node --test tests/test_profile_transfer.cjs
 
+      - name: Tam uygulama yedekleme yardımcılarını test et
+        run: |
+          node --check application-backup.js
+          node --test tests/test_application_backup.cjs
+
+      - name: GitHub Actions durum modülünü test et
+        run: |
+          node --check automation-status.js
+          node --test tests/test_automation_status.cjs
+
       - name: Başvuru asistanı testlerini çalıştır
         run: |
           node --check application-assistant.js
