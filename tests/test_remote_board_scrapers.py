@@ -223,7 +223,7 @@ class TestRemoteOkApiScraper(unittest.TestCase):
                 "company": "Example Inc.",
                 "url": "https://remoteok.com/remote-jobs/python-developer-123",
                 "location": "Worldwide",
-                "date": "2027-01-01T08:00:00+00:00",
+                "date": datetime.now(timezone.utc).isoformat(),
                 "tags": ["programming", "python"],
                 "description": "<p>Write <b>Python</b> services.</p>",
             },
