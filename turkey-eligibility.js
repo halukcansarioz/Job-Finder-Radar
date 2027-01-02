@@ -111,6 +111,8 @@
       /\bno (?:visa|work|immigration) sponsorship (?:is )?(?:available|provided|offered)\b/,
       /\b(?:we|our company|the company|employer|this role|this position) (?:do not|don t|does not|doesn t|cannot|can t|will not|won t) (?:provide|offer|support|sponsor)(?: \w+){0,3} (?:visa|work|immigration)? ?sponsorship\b/,
       /\b(?:unable|not able) to (?:provide|offer|support|sponsor)(?: \w+){0,3} (?:visa|work|immigration)? ?sponsorship\b/,
+      /\b(?:we|our company|the company|employer|this role|this position) (?:do not|don t|does not|doesn t|cannot|can t|will not|won t) sponsor(?: \w+){0,3} visas?\b/,
+      /\b(?:unable|not able) to sponsor(?: \w+){0,3} visas?\b/,
       /\bmust not require (?:visa )?sponsorship\b/,
       /\bmust (?:already )?(?:have|hold) (?:a )?(?:valid |current |existing )?(?:work authorization|work authorisation|work permit|right to work)\b/
     ];

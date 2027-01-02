@@ -92,3 +92,15 @@ test("keeps exact short country names and explicit geography ahead of generic sp
     summary: "Visa sponsorship is not available for this role."
   }).status, "restricted");
 });
+
+
+test("recognises common employer refusals to sponsor visas or work visas", () => {
+  for (const summary of [
+    "We don't sponsor visas for this role.",
+    "We cannot sponsor work visas.",
+    "The company will not sponsor any visa.",
+    "The employer is unable to sponsor H1B or other visas."
+  ]) {
+    assert.equal(Eligibility.classify({ location: "Worldwide", summary }).status, "verify", summary);
+  }
+});
