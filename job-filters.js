@@ -1,9 +1,12 @@
 // Gelişmiş filtreler, favoriler ve gizlenen ilanlar.
 (function (root) {
+  const turkeyEligibility = typeof module !== 'undefined' && module.exports
+    ? require('./turkey-eligibility.js')
+    : root.TurkeyEligibility;
   const KEY = 'is_bulucu_filters_v1';
   const BASE_IDS = ['filterSearch', 'filterCategory', 'filterStatus', 'filterSort'];
   const CITIES = ['İstanbul', 'Ankara', 'Kocaeli', 'İzmir', 'Bursa', 'Eskişehir', 'Kayseri', 'Sakarya', 'Manisa', 'Konya', 'Antalya', 'Düzce'];
-  const EMPTY = { city: '', company: '', level: '', mode: '', days: '', view: '' };
+  const EMPTY = { city: '', company: '', level: '', mode: '', days: '', view: '', turkeyEligibility: '' };
   const PAGE = 30;
   const MAX_MARKED_JOB_IDS = 10000;
 
@@ -39,6 +42,7 @@
       if (f.company && job.company !== f.company) return false;
       if (f.level && level(job) !== f.level) return false;
       if (f.mode && workMode(job) !== f.mode) return false;
+      if (f.turkeyEligibility && (!turkeyEligibility || turkeyEligibility.classify(job).status !== f.turkeyEligibility)) return false;
       return !oldest || String(job.date || '') >= oldest;
     });
   }
@@ -119,7 +123,7 @@
     rerender();
   }
 
-  const CONTROLS = { jfCity: 'city', jfCompany: 'company', jfLevel: 'level', jfMode: 'mode', jfDays: 'days', jfView: 'view' };
+  const CONTROLS = { jfCity: 'city', jfCompany: 'company', jfLevel: 'level', jfMode: 'mode', jfDays: 'days', jfView: 'view', jfTurkeyEligibility: 'turkeyEligibility' };
   const syncControls = () => Object.entries(CONTROLS).forEach(([id, key]) => { $(id).value = filters[key]; });
 
   api.init = onChange => {

@@ -19,6 +19,7 @@
   <script src="./automation-status.js"></script>
   <script src="./company-directory.js"></script>
   <script src="./saved-searches.js"></script>
+  <script src="./turkey-eligibility.js"></script>
   <script src="./job-filters.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -167,13 +168,14 @@
             <option value="profile">Profil Uyumuna Göre</option>
           </select>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-6 gap-2 mt-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mt-3">
           <select id="jfCity" aria-label="Şehir" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şehirler</option></select>
           <select id="jfCompany" aria-label="Şirket" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şirketler</option></select>
           <select id="jfLevel" aria-label="Düzey" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm düzeyler</option><option value="staj">Staj</option><option value="yeni">Yeni mezun / Junior</option><option value="kidemli">Kıdemli / Yönetici</option><option value="teknisyen">Teknisyen / Operatör</option><option value="diger">Diğer</option></select>
           <select id="jfMode" aria-label="Çalışma şekli" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Çalışma: tümü</option><option value="uzaktan">Uzaktan</option><option value="hibrit">Hibrit</option><option value="belirsiz">Belirtilmemiş / Ofis</option></select>
           <select id="jfDays" aria-label="Eklenme tarihi" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm tarihler</option><option value="1">Son 24 saat</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
           <select id="jfView" aria-label="Görünüm" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm ilanlar</option><option value="favorites">Favorilerim</option><option value="hidden">Gizlediklerim</option></select>
+          <select id="jfTurkeyEligibility" aria-label="Türkiye konum uygunluğu" title="İşverenin ülke ve çalışma izni koşulları ayrıca kontrol edilmelidir." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Türkiye konumu: tümü</option><option value="eligible">Türkiye / worldwide konum</option><option value="restricted">Türkiye dışı konum kısıtı</option><option value="verify">Ülke koşulunu kontrol et</option></select>
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-2">
           <button type="button" id="jfClear" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer">Filtreleri temizle</button>
@@ -1417,6 +1419,12 @@
       container.innerHTML = (window.JobFilters?.page(filtered) ?? filtered).map(j => {
         const meta = STATUS_META[j.status] || STATUS_META.yeni;
         const isCareerPortal = j.listingType === 'career_portal';
+        const turkeyEligibility = !isCareerPortal && window.TurkeyEligibility ? window.TurkeyEligibility.classify(j) : null;
+        const eligibilityTone = turkeyEligibility && turkeyEligibility.status === 'eligible'
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : turkeyEligibility && turkeyEligibility.status === 'restricted'
+            ? 'bg-rose-50 text-rose-800 border-rose-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200';
         const catLabel = isCareerPortal ? 'Kariyer Portalı' : j.category === 'savunma' ? 'Büyük Şirket / Savunma' : j.category === 'remote' ? 'Remote API' : 'Manuel';
         const followUpDateText = window.FollowUpTracker && window.FollowUpTracker.isValidDateOnly(j.followUpDate) ? formatFollowUpDate(j.followUpDate) : '';
         const milestones = window.ApplicationHistory ? window.ApplicationHistory.getMilestones(j) : { applicationDate: '', interviewDate: '', offerDate: '', resultNote: '' };
@@ -1435,6 +1443,7 @@
                 ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(catLabel)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.bg}">${meta.label}</span>
+                ${turkeyEligibility ? `<span title="${escapeHtml(turkeyEligibility.reason)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${eligibilityTone}">${escapeHtml(turkeyEligibility.label)}</span>` : ''}
                 ${availabilityBadge(j)}
                 ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
               </div>
