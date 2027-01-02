@@ -45,11 +45,40 @@
     return unique(raw.concat(catalogueSkills));
   }
 
-  function classifyRequirement(context) {
-    const text = normalise(context);
-    const required = /\b(required|must have|must possess|mandatory|essential|minimum|need to have|requirements)\b|zorunlu|gereklidir|gerekli|olmali|sart|aranan nitelik|temel bilgi/.test(text);
-    const preferred = /\b(preferred|nice to have|desirable|a plus|bonus|ideally)\b|tercihen|tercih sebebi|arti puan|olursa tercih/.test(text);
-    if (required) return "required";
+  const REQUIRED_PATTERN = /\b(required|must have|must possess|mandatory|essential|minimum|need to have|requirements)\b|zorunlu|gereklidir|gerekli|olmali|sart|aranan nitelik|temel bilgi/;
+  const PREFERRED_PATTERN = /\b(preferred|nice to have|desirable|a plus|bonus|ideally)\b|tercihen|tercih sebebi|arti puan|olursa tercih/;
+  const NOT_REQUIRED_PATTERN = /\b(not required|not mandatory|not essential|not needed|no requirement|optional)\b|zorunlu\s+degil(?:dir)?|gerekli\s+degil(?:dir)?|sart\s+degil(?:dir)?|gerekmemektedir|aranmiyor/;
+  const CONTRAST_PATTERN = /\b(?:but|however|whereas|yet|fakat|ancak|oysa)\b/i;
+
+  function requirementContextForSkill(context, skillName) {
+    const original = String(context || "");
+    const clauses = original.split(CONTRAST_PATTERN);
+    const skillKey = normalise(skillName);
+    const index = clauses.findIndex(clause => normalise(clause).includes(skillKey));
+    if (index < 0) return original;
+
+    let selected = clauses[index];
+    const selectedText = normalise(selected);
+    const next = clauses[index + 1] || "";
+    const nextText = normalise(next);
+    const nextContainsAnotherSkill = cvParser && typeof cvParser.extractSkills === "function"
+      ? cvParser.extractSkills(next).some(name => normalise(name) !== skillKey)
+      : false;
+
+    // "Python is not required but preferred" describes one skill, while
+    // "Python is not required but Docker is required" describes two clauses.
+    if (NOT_REQUIRED_PATTERN.test(selectedText) && PREFERRED_PATTERN.test(nextText) && !nextContainsAnotherSkill) {
+      selected += " preferred";
+    }
+    return selected;
+  }
+
+  function classifyRequirement(context, skillName) {
+    const text = normalise(requirementContextForSkill(context, skillName));
+    const notRequired = NOT_REQUIRED_PATTERN.test(text);
+    const preferred = PREFERRED_PATTERN.test(text);
+    if (notRequired) return preferred ? "preferred" : "mentioned";
+    if (REQUIRED_PATTERN.test(text)) return "required";
     if (preferred) return "preferred";
     return "mentioned";
   }
@@ -73,7 +102,7 @@
       const name = String(occurrence.name || "").trim();
       if (!name) return;
       const source = occurrence.position >= 0 && occurrence.position < normalizedTitle.length ? "title" : "summary";
-      const level = source === "title" ? "core" : classifyRequirement(occurrence.context || "");
+      const level = source === "title" ? "core" : classifyRequirement(occurrence.context || "", name);
       const item = { name, source, level, context: String(occurrence.context || "").slice(0, 240) };
       const key = normalise(name);
       const previous = byName.get(key);

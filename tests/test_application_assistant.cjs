@@ -87,3 +87,37 @@ test("does not infer missing skills when catalogue requirements are absent", () 
   assert.deepEqual(result.missingSkills, []);
   assert.equal(result.confidence, "low");
 });
+
+
+test("does not treat negative requirement statements as mandatory", () => {
+  const result = Assistant.analyseApplication(
+    {
+      title: "Backend Developer",
+      summary: "Python is not required. Docker is required. PostgreSQL is preferred but not required."
+    },
+    { skills: "Python, Docker" }
+  );
+  assert.deepEqual(result.matchedRequiredSkills, ["Docker"]);
+  assert.deepEqual(result.missingRequiredSkills, []);
+  assert.deepEqual(result.missingPreferredSkills, ["PostgreSQL"]);
+  assert.equal(result.requiredCoverage, 100);
+});
+
+test("separates different skills across contrast clauses", () => {
+  const requirements = Assistant.extractJobRequirements({
+    title: "Backend Developer",
+    summary: "Python is not required but Docker is required."
+  });
+  assert.equal(requirements.find(item => item.name === "Python").level, "mentioned");
+  assert.equal(requirements.find(item => item.name === "Docker").level, "required");
+});
+
+test("recognises Turkish negative and preferred requirement wording", () => {
+  const requirements = Assistant.extractJobRequirements({
+    title: "Backend Developer",
+    summary: "Python zorunlu değildir. Docker gereklidir. PostgreSQL tercih sebebidir ancak zorunlu değil."
+  });
+  assert.equal(requirements.find(item => item.name === "Python").level, "mentioned");
+  assert.equal(requirements.find(item => item.name === "Docker").level, "required");
+  assert.equal(requirements.find(item => item.name === "PostgreSQL").level, "preferred");
+});

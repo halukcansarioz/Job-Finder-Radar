@@ -45,3 +45,50 @@ def test_title_skill_matches_are_explicitly_prioritised():
     assert result["matched_required_skills"] == ["Python"]
     assert result["required_coverage"] == 100
     assert result["requirement_score"] == 100
+
+
+def test_negative_requirement_wording_does_not_mark_skills_as_required():
+    result = score_profile_match(
+        {
+            "title": "Backend Developer",
+            "summary": (
+                "Python is not required. Docker is required. "
+                "PostgreSQL is preferred but not required."
+            ),
+        },
+        {"skills": "Python, Docker"},
+    )
+    assert result["required_skills"] == ["Docker"]
+    assert result["matched_required_skills"] == ["Docker"]
+    assert result["missing_required_skills"] == []
+    assert result["preferred_skills"] == ["PostgreSQL"]
+    assert result["missing_preferred_skills"] == ["PostgreSQL"]
+
+
+def test_contrast_clauses_are_classified_for_the_relevant_skill():
+    result = score_profile_match(
+        {
+            "title": "Backend Developer",
+            "summary": "Python is not required but Docker is required.",
+        },
+        {"skills": "Python"},
+    )
+    assert result["required_skills"] == ["Docker"]
+    assert result["missing_required_skills"] == ["Docker"]
+    assert "Python" not in result["required_skills"]
+
+
+def test_turkish_negative_and_preferred_requirement_phrases():
+    result = score_profile_match(
+        {
+            "title": "Backend Developer",
+            "summary": (
+                "Python zorunlu değildir. Docker gereklidir. "
+                "PostgreSQL tercih sebebidir ancak zorunlu değil."
+            ),
+        },
+        {"skills": "Docker"},
+    )
+    assert result["required_skills"] == ["Docker"]
+    assert result["missing_required_skills"] == []
+    assert result["preferred_skills"] == ["PostgreSQL"]

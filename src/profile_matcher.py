@@ -69,19 +69,70 @@ def _sentence_context(text: str, position: int) -> str:
     return text[start:end].strip()
 
 
-def _classify_requirement(context: str) -> str:
-    text = _normalise(context)
-    required = (
-        r"\b(required|must have|must possess|mandatory|essential|minimum|need to have|requirements)\b"
-        r"|zorunlu|gereklidir|gerekli|olmali|sart|aranan nitelik|temel bilgi"
+_REQUIRED_PATTERN = re.compile(
+    r"\b(required|must have|must possess|mandatory|essential|minimum|need to have|requirements)\b"
+    r"|zorunlu|gereklidir|gerekli|olmali|sart|aranan nitelik|temel bilgi"
+)
+_PREFERRED_PATTERN = re.compile(
+    r"\b(preferred|nice to have|desirable|a plus|bonus|ideally)\b"
+    r"|tercihen|tercih sebebi|arti puan|olursa tercih"
+)
+_NOT_REQUIRED_PATTERN = re.compile(
+    r"\b(not required|not mandatory|not essential|not needed|no requirement|optional)\b"
+    r"|zorunlu\s+degil(?:dir)?|gerekli\s+degil(?:dir)?|sart\s+degil(?:dir)?|gerekmemektedir|aranmiyor"
+)
+_CONTRAST_PATTERN = re.compile(r"\b(?:but|however|whereas|yet|fakat|ancak|oysa)\b", re.IGNORECASE)
+
+
+def _clause_contains_skill(clause: str, skill_name: str) -> bool:
+    key = _normalise(skill_name)
+    if _contains_phrase(_normalise(clause), key):
+        return True
+    for name, aliases in _skill_catalog():
+        if _normalise(name) == key:
+            return any(_contains_phrase(_normalise(clause), alias) for alias in aliases)
+    return False
+
+
+def _clause_has_other_skill(clause: str, skill_name: str) -> bool:
+    key = _normalise(skill_name)
+    for name, aliases in _skill_catalog():
+        if _normalise(name) == key:
+            continue
+        if any(_contains_phrase(_normalise(clause), alias) for alias in aliases):
+            return True
+    return False
+
+
+def _requirement_context_for_skill(context: str, skill_name: str) -> str:
+    clauses = _CONTRAST_PATTERN.split(str(context or ""))
+    matching_index = next(
+        (index for index, clause in enumerate(clauses) if _clause_contains_skill(clause, skill_name)),
+        None,
     )
-    preferred = (
-        r"\b(preferred|nice to have|desirable|a plus|bonus|ideally)\b"
-        r"|tercihen|tercih sebebi|arti puan|olursa tercih"
-    )
-    if re.search(required, text):
+    if matching_index is None:
+        return str(context or "")
+
+    selected = clauses[matching_index]
+    following = clauses[matching_index + 1] if matching_index + 1 < len(clauses) else ""
+    if (
+        _NOT_REQUIRED_PATTERN.search(_normalise(selected))
+        and _PREFERRED_PATTERN.search(_normalise(following))
+        and not _clause_has_other_skill(following, skill_name)
+    ):
+        selected += " preferred"
+    return selected
+
+
+def _classify_requirement(context: str, skill_name: str) -> str:
+    text = _normalise(_requirement_context_for_skill(context, skill_name))
+    not_required = bool(_NOT_REQUIRED_PATTERN.search(text))
+    preferred = bool(_PREFERRED_PATTERN.search(text))
+    if not_required:
+        return "preferred" if preferred else "mentioned"
+    if _REQUIRED_PATTERN.search(text):
         return "required"
-    if re.search(preferred, text):
+    if preferred:
         return "preferred"
     return "mentioned"
 
@@ -102,7 +153,7 @@ def _job_requirements(job: Mapping[str, Any]) -> List[Dict[str, str]]:
         for position in sorted(set(positions)):
             source = "title" if position < len(normalized_title) else "summary"
             context = _sentence_context(combined, position)
-            level = "core" if source == "title" else _classify_requirement(context)
+            level = "core" if source == "title" else _classify_requirement(context, name)
             key = _normalise(name)
             item = {
                 "name": name, "source": source, "level": level,
