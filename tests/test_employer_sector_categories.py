@@ -46,14 +46,15 @@ def test_baykar_parser_uses_configured_sector_instead_of_hard_coding():
     assert jobs[0].category == "genel"
 
 
-def test_fallback_portal_uses_configured_category():
+def test_fallback_portal_is_not_misclassified_as_a_vacancy():
     with patch("src.scrapers.defense.requests.get", side_effect=RuntimeError("offline")):
         jobs, errors = DefenseCompanyScraper(
             [{"name": "Trendyol", "url": "https://example.com/careers", "category": "genel"}]
         ).fetch()
 
     assert len(jobs) == 1
-    assert jobs[0].category == "genel"
+    assert jobs[0].category == "portal"
+    assert jobs[0].listing_type == "career_portal"
     assert any("offline" in error for error in errors)
 
 
