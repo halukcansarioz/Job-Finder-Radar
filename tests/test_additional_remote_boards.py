@@ -70,6 +70,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
         self.assertEqual(job.category, "remote")
         self.assertEqual(job.url, item["applicationLink"])
         self.assertEqual(job.source_url, item["guid"])
+        self.assertEqual(job.expires_at, "2100-01-01T00:00:00+00:00")
         self.assertIn("Turkey, Germany", job.location)
         self.assertIn("EUR 70000–90000", job.summary)
         self.assertIn("Build reliable Python systems and APIs", job.summary)
@@ -270,6 +271,7 @@ class TestWeWorkRemotelyRssScraper(unittest.TestCase):
         self.assertEqual(job.title, "Senior DevOps Engineer: Platform")
         self.assertEqual(job.source, "We Work Remotely")
         self.assertEqual(job.url, "https://weworkremotely.com/remote-jobs/example-senior-devops")
+        self.assertEqual(job.expires_at, "2099-10-06T18:48:42+00:00")
         self.assertEqual(job.location, "🇨🇦 Canada")
         self.assertIn("Operate Python infrastructure", job.summary)
 
