@@ -14,7 +14,13 @@ def _safe_http_url(raw: str) -> str:
     if not value:
         return ""
     parsed = urlparse(value)
-    if parsed.scheme in ("http", "https") and parsed.netloc:
+    if (
+        parsed.scheme.lower() in ("http", "https")
+        and parsed.hostname
+        and parsed.netloc
+        and not parsed.username
+        and not parsed.password
+    ):
         return value
     return ""
 
