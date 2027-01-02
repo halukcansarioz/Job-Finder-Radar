@@ -343,6 +343,10 @@ class JobStorage:
                 if canonical is not None:
                     canonical_id = canonical["job_id"]
                     self._record_job_links(conn, job, canonical_id, observed_at)
+                    conn.execute(
+                        "UPDATE jobs SET published_at = COALESCE(NULLIF(?, ''), published_at) WHERE job_id = ?",
+                        (job.published_at, canonical_id),
+                    )
                     if job.source == "Himalayas":
                         # When a Himalayas listing is merged into an existing record,
                         # keep its API applicationLink as the primary Apply action.
