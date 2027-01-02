@@ -172,16 +172,22 @@ class HimalayasApiScraper(BaseScraper):
         if description:
             summary = f"{summary} | {description}" if summary else description
 
-        guid = str(item.get("guid") or application_link).strip()
+        guid = str(item.get("guid") or "").strip()
+        source_url = (
+            guid
+            if _trusted_host(guid, HimalayasApiScraper.allowed_hosts)
+            else "https://himalayas.app/"
+        )
         return JobPosting(
             title=title,
             company=company,
             source="Himalayas",
-            url=application_link,  # API terms require applicationLink unchanged.
+            url=application_link,  # API terms require applicationLink unchanged on the Apply button.
             location=location,
             category="remote",
             summary=summary[:6000],
-            job_id=_stable_id("himalayas", guid),
+            job_id=_stable_id("himalayas", guid or application_link),
+            source_url=source_url,  # Visible source attribution link, separate from the Apply URL.
         )
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
