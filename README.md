@@ -85,12 +85,13 @@ Checks only target HTTP/HTTPS and public addresses; local/private network addres
 
 ## Listing freshness and retention
 
-Whenever a source returns a listing again, the scanner updates the listing and source link `last_seen_at` timestamps to the actual scan time. This is separate from `discovered_at`, which represents the listing's publication/discovery date.
+The scanner keeps three different dates separate: `published_at` is the publication date reported by a source (when available), `discovered_at` is when the app first recorded the listing, and `last_seen_at` is the most recent scan that saw it again.
 
-- Listings not seen again by any source within the last 30 days are excluded from the public `data/jobs.json` feed and new email notifications.
-- The same freshness filter applies to CV-matching email selection and profile-based recommendations.
-- Old records are not deleted from SQLite. They remain available in the local dashboard with application history, status, and personal notes intact.
-- The 30-day threshold can be changed with the `FRESH_LISTING_DAYS` constant in `src/storage.py`.
+- Remote API/RSS sources that provide a publication date are filtered before scoring. By default, listings older than 60 days are skipped; change `sources.remote_apis.max_listing_age_days` in `config.yaml` to adjust the threshold.
+- Missing or unparseable publication dates are treated as unknown and are **not** discarded by the age filter. This avoids excluding a potentially active job merely because a source omits its date.
+- The parsed `published_at` timestamp is stored in SQLite and included in the public `data/jobs.json` feed. The scan warnings report how many known-old listings were skipped per source.
+- Separately, listings not seen again by any source within the last 30 days are excluded from the public feed and new email notifications. This observation window is controlled by `FRESH_LISTING_DAYS` in `src/storage.py`.
+- The same last-seen freshness filter applies to CV-matching email selection and profile-based recommendations. Old records are not deleted from SQLite; application history, status, and personal notes remain intact.
 - A source's limited feed or a temporary scanning outage may cause a still-open listing to disappear from the public feed. Its local record is retained and it returns to the current feed if a source reports it again.
 
 ## Duplicate listings across different sources
