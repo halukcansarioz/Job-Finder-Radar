@@ -312,6 +312,6 @@ def run_dashboard(storage: JobStorage, host: str = "127.0.0.1", port: int = 8080
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\\nPanel kapatıldı.")
+        print("\nPanel kapatıldı.")
     finally:
         server.server_close()
