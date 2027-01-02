@@ -117,7 +117,7 @@ class JobStorage:
             conn.execute(
                 """
                 UPDATE jobs
-                SET listing_type = 'career_portal', score = 0
+                SET listing_type = 'career_portal', category = 'portal', score = 0
                 WHERE listing_type = 'job'
                   AND (
                     title LIKE '%Açık Pozisyonlar Portalı%'
