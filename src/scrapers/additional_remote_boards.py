@@ -111,9 +111,11 @@ class HimalayasApiScraper(BaseScraper):
         queries: Optional[List[str]] = None,
         live_scan: bool = True,
         timeout: int = 20,
+        max_pages_per_query: int = 2,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 40)
+        self.max_pages_per_query = max(1, min(int(max_pages_per_query), 5))
         raw_queries = queries or ["software engineer", "python engineer", "QA engineer", "embedded software"]
         seen = set()
         self.queries = []
@@ -191,51 +193,99 @@ class HimalayasApiScraper(BaseScraper):
         )
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
-        if not self.enabled or not self.live_scan:
+        """Fetch each configured query fairly, paging only if the result cap needs it.
+
+        Search results can be shorter than a full page before the end, so only an
+        empty page terminates that query. Pages are interleaved to prevent the
+        first query from consuming the whole source limit before later queries run.
+        """
+        if not self.enabled or not self.live_scan or not self.queries:
             return [], []
+
+        query_jobs: List[List[JobPosting]] = [[] for _ in self.queries]
+        query_seen: List[set[str]] = [set() for _ in self.queries]
+        query_pages = [1 for _ in self.queries]
+        query_active = [True for _ in self.queries]
+        skipped_by_query = [0 for _ in self.queries]
         jobs: List[JobPosting] = []
         errors: List[str] = []
         seen_ids = set()
+        positions = [0 for _ in self.queries]
         now = datetime.now(timezone.utc)
 
-        for query in self.queries:
-            if len(jobs) >= self.limit:
-                break
-            try:
-                response = requests.get(
-                    self.endpoint,
-                    params={"q": query, "page": 1},
-                    headers={**HEADERS, "Accept": "application/json"},
-                    timeout=self.timeout,
-                )
-                response.raise_for_status()
-                payload = _response_json(response)
-                if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
-                    raise ValueError("API yanıtındaki jobs alanı liste değil.")
+        for page_round in range(1, self.max_pages_per_query + 1):
+            for index, query in enumerate(self.queries):
+                if not query_active[index]:
+                    continue
+                page_number = query_pages[index]
+                try:
+                    response = requests.get(
+                        self.endpoint,
+                        params={"q": query, "page": page_number},
+                        headers={**HEADERS, "Accept": "application/json"},
+                        timeout=self.timeout,
+                    )
+                    response.raise_for_status()
+                    payload = _response_json(response)
+                    if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
+                        raise ValueError("API yanıtındaki jobs alanı liste değil.")
 
-                skipped = 0
-                for item in payload["jobs"]:
-                    if not isinstance(item, dict):
-                        skipped += 1
+                    data = payload["jobs"]
+                    if not data:
+                        query_active[index] = False
                         continue
-                    expiry = _timestamp(item.get("expiryDate"))
-                    if expiry and expiry <= now:
-                        skipped += 1
+
+                    for item in data:
+                        if not isinstance(item, dict):
+                            skipped_by_query[index] += 1
+                            continue
+                        expiry = _timestamp(item.get("expiryDate"))
+                        if expiry and expiry <= now:
+                            skipped_by_query[index] += 1
+                            continue
+                        job = self._parse_job(item)
+                        if job is None:
+                            skipped_by_query[index] += 1
+                            continue
+                        if not job.job_id or job.job_id in query_seen[index]:
+                            continue
+                        query_seen[index].add(job.job_id)
+                        query_jobs[index].append(job)
+                except Exception as exc:
+                    query_active[index] = False
+                    errors.append(f"Himalayas ({query}, sayfa {page_number}): {exc}")
+
+                query_pages[index] += 1
+
+            # Drain the newly collected search pages in round-robin order. The
+            # global GUID set removes overlap between search terms.
+            progressed = True
+            while progressed and len(jobs) < self.limit:
+                progressed = False
+                for index, candidates in enumerate(query_jobs):
+                    if positions[index] >= len(candidates):
                         continue
-                    job = self._parse_job(item)
-                    if job is None:
-                        skipped += 1
-                        continue
-                    if not job.job_id or job.job_id in seen_ids:
-                        continue
-                    seen_ids.add(job.job_id)
-                    jobs.append(job)
+                    candidate = candidates[positions[index]]
+                    positions[index] += 1
+                    progressed = True
+                    if candidate.job_id not in seen_ids:
+                        seen_ids.add(candidate.job_id)
+                        jobs.append(candidate)
                     if len(jobs) >= self.limit:
                         break
-                if skipped:
-                    errors.append(f"Himalayas ({query}): {skipped} geçersiz veya süresi dolmuş kayıt atlandı.")
-            except Exception as exc:
-                errors.append(f"Himalayas ({query}): {exc}")
+
+            if len(jobs) >= self.limit or not any(query_active):
+                break
+
+        for query, skipped in zip(self.queries, skipped_by_query):
+            if skipped:
+                errors.append(
+                    f"Himalayas ({query}): {skipped} geçersiz veya süresi dolmuş kayıt atlandı."
+                )
+        if len(jobs) < self.limit and any(query_active):
+            errors.append(
+                f"Himalayas: sayfa sınırı ({self.max_pages_per_query}) nedeniyle tarama üst sınırda durduruldu."
+            )
         return jobs, errors
 
 
@@ -376,12 +426,14 @@ class ArbeitnowApiScraper(BaseScraper):
         remote_only: bool = True,
         live_scan: bool = True,
         timeout: int = 20,
+        max_pages: int = 5,
     ) -> None:
         self.enabled = enabled
         self.limit = _bounded_limit(limit, 50)
         self.remote_only = bool(remote_only)
         self.live_scan = live_scan
         self.timeout = max(5, min(int(timeout), 30))
+        self.max_pages = max(1, min(int(max_pages), 10))
 
     def fetch(self) -> Tuple[List[JobPosting], List[str]]:
         if not self.enabled or not self.live_scan:
@@ -389,78 +441,126 @@ class ArbeitnowApiScraper(BaseScraper):
         jobs: List[JobPosting] = []
         errors: List[str] = []
         seen_ids = set()
-        try:
-            response = requests.get(
-                self.endpoint,
-                params={"page": 1},
-                headers=HEADERS,
-                timeout=self.timeout,
-            )
-            response.raise_for_status()
-            payload = _response_json(response)
-            if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
-                raise ValueError("API yanıtındaki data alanı liste değil.")
+        skipped = 0
+        now = datetime.now(timezone.utc)
+        request_url = self.endpoint
+        request_params: Optional[Dict[str, Any]] = {"page": 1}
+        visited_pages = set()
+        reached_end = False
 
-            skipped = 0
-            now = datetime.now(timezone.utc)
-            for item in payload["data"]:
-                if not isinstance(item, dict):
-                    skipped += 1
-                    continue
-                is_remote = _as_bool(item.get("remote"))
-                if self.remote_only and is_remote is not True:
-                    skipped += 1
-                    continue
-                title = str(item.get("title") or "").strip()
-                company = str(item.get("company_name") or "").strip()
-                url = str(item.get("url") or "").strip()
-                if (
-                    not title or not company
-                    or not _trusted_host(url, self.allowed_hosts)
-                    or not urlparse(url).path.startswith("/jobs/companies/")
-                ):
-                    skipped += 1
-                    continue
-                created = _timestamp(item.get("created_at"))
-                slug = str(item.get("slug") or "").strip()
-                job_id = _stable_id("arbeitnow", slug or url)
-                if not job_id or job_id in seen_ids:
-                    continue
+        for page_number in range(1, self.max_pages + 1):
+            if request_url in visited_pages:
+                errors.append("Arbeitnow API: Sayfalama bağlantısı döngüye girdi; tarama durduruldu.")
+                break
+            visited_pages.add(request_url)
 
-                location = str(item.get("location") or "").strip()
-                if not location:
-                    location = "Remote (konum koşulunu doğrula)" if is_remote else "Belirtilmemiş"
-                tags = _join_value(item.get("tags"))
-                job_types = _join_value(item.get("job_types"))
-                description = _html_text(item.get("description"), max_length=5000)
-                details = [
-                    f"Yayın: {created.date().isoformat()}" if created else "",
-                    tags,
-                    job_types,
-                    "Uzaktan çalışma olarak işaretlenmiş" if is_remote else "",
-                ]
-                summary = " | ".join(part for part in details if part)
-                if description:
-                    summary = f"{summary} | {description}" if summary else description
-
-                jobs.append(
-                    JobPosting(
-                        title=title,
-                        company=company,
-                        source="Arbeitnow",
-                        url=url,
-                        location=location,
-                        category="remote" if is_remote else "genel",
-                        summary=summary[:6000],
-                        job_id=job_id,
-                    )
-                )
-                seen_ids.add(job_id)
-                if len(jobs) >= self.limit:
+            # The API supplies absolute next links. Validate every one before
+            # following it so a malformed response cannot redirect the scraper
+            # to an unrelated host or an unexpected API endpoint.
+            if not _trusted_host(request_url, self.allowed_hosts):
+                errors.append("Arbeitnow API: Güvenilmeyen sayfalama adresi; tarama durduruldu.")
+                break
+            try:
+                parsed_request = urlparse(request_url)
+                if parsed_request.path != "/api/job-board-api":
+                    errors.append("Arbeitnow API: Beklenmeyen sayfalama yolu; tarama durduruldu.")
                     break
 
-            if skipped:
-                errors.append(f"Arbeitnow API: {skipped} kayıt filtre veya veri doğrulamasından geçemedi.")
-        except Exception as exc:
-            errors.append(f"Arbeitnow API: {exc}")
+                response = requests.get(
+                    request_url,
+                    params=request_params,
+                    headers=HEADERS,
+                    timeout=self.timeout,
+                )
+                response.raise_for_status()
+                payload = _response_json(response)
+                if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+                    raise ValueError("API yanıtındaki data alanı liste değil.")
+
+                for item in payload["data"]:
+                    if not isinstance(item, dict):
+                        skipped += 1
+                        continue
+                    is_remote = _as_bool(item.get("remote"))
+                    if self.remote_only and is_remote is not True:
+                        skipped += 1
+                        continue
+                    title = str(item.get("title") or "").strip()
+                    company = str(item.get("company_name") or "").strip()
+                    url = str(item.get("url") or "").strip()
+                    if (
+                        not title or not company
+                        or not _trusted_host(url, self.allowed_hosts)
+                        or not urlparse(url).path.startswith("/jobs/companies/")
+                    ):
+                        skipped += 1
+                        continue
+                    created = _timestamp(item.get("created_at"))
+                    slug = str(item.get("slug") or "").strip()
+                    job_id = _stable_id("arbeitnow", slug or url)
+                    if not job_id or job_id in seen_ids:
+                        continue
+
+                    location = str(item.get("location") or "").strip()
+                    if not location:
+                        location = "Remote (konum koşulunu doğrula)" if is_remote else "Belirtilmemiş"
+                    tags = _join_value(item.get("tags"))
+                    job_types = _join_value(item.get("job_types"))
+                    description = _html_text(item.get("description"), max_length=5000)
+                    details = [
+                        f"Yayın: {created.date().isoformat()}" if created else "",
+                        tags,
+                        job_types,
+                        "Uzaktan çalışma olarak işaretlenmiş" if is_remote else "",
+                    ]
+                    summary = " | ".join(part for part in details if part)
+                    if description:
+                        summary = f"{summary} | {description}" if summary else description
+
+                    jobs.append(
+                        JobPosting(
+                            title=title,
+                            company=company,
+                            source="Arbeitnow",
+                            url=url,
+                            location=location,
+                            category="remote" if is_remote else "genel",
+                            summary=summary[:6000],
+                            job_id=job_id,
+                        )
+                    )
+                    seen_ids.add(job_id)
+                    if len(jobs) >= self.limit:
+                        break
+
+                if len(jobs) >= self.limit:
+                    reached_end = True
+                    break
+
+                links = payload.get("links")
+                next_url = links.get("next") if isinstance(links, dict) else None
+                if not next_url:
+                    reached_end = True
+                    break
+                if not _trusted_host(next_url, self.allowed_hosts):
+                    errors.append("Arbeitnow API: API güvenilmeyen bir sonraki sayfa bağlantısı döndürdü.")
+                    reached_end = True
+                    break
+                next_path = urlparse(str(next_url)).path
+                if next_path != "/api/job-board-api":
+                    errors.append("Arbeitnow API: API beklenmeyen bir sonraki sayfa yolu döndürdü.")
+                    reached_end = True
+                    break
+                request_url = str(next_url)
+                request_params = None
+            except Exception as exc:
+                errors.append(f"Arbeitnow API (sayfa {page_number}): {exc}")
+                break
+
+        if skipped:
+            errors.append(f"Arbeitnow API: {skipped} kayıt filtre veya veri doğrulamasından geçemedi.")
+        if not reached_end and len(jobs) < self.limit and len(visited_pages) >= self.max_pages:
+            errors.append(
+                f"Arbeitnow API: sayfa sınırına ({self.max_pages}) ulaşıldı; daha fazla kayıt olabilir."
+            )
         return jobs, errors

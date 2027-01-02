@@ -58,7 +58,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
             return_value=FakeResponse({"jobs": [item]}),
         ) as get:
             jobs, errors = HimalayasApiScraper(
-                queries=["python engineer"]
+                limit=1, queries=["python engineer"]
             ).fetch()
 
         self.assertEqual(errors, [])
@@ -79,7 +79,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
             "src.scrapers.additional_remote_boards.requests.get",
             return_value=FakeResponse({"jobs": [himalayas_job(locationRestrictions=[])]}),
         ):
-            jobs, errors = HimalayasApiScraper(queries=["software engineer"]).fetch()
+            jobs, errors = HimalayasApiScraper(limit=1, queries=["software engineer"]).fetch()
 
         self.assertEqual(errors, [])
         self.assertEqual(jobs[0].location, "Worldwide")
@@ -94,7 +94,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
             ],
         ) as get:
             jobs, errors = HimalayasApiScraper(
-                limit=10, queries=["python", "backend"]
+                limit=1, queries=["python", "backend"]
             ).fetch()
 
         self.assertEqual(errors, [])
@@ -113,12 +113,95 @@ class TestHimalayasApiScraper(unittest.TestCase):
         }
         with patch(
             "src.scrapers.additional_remote_boards.requests.get",
-            return_value=FakeResponse(payload),
+            side_effect=[
+                FakeResponse(payload),
+                FakeResponse({"jobs": []}),
+            ],
         ):
             jobs, errors = HimalayasApiScraper(queries=["python"]).fetch()
 
         self.assertEqual(jobs, [])
         self.assertTrue(any("geçersiz veya süresi dolmuş" in error for error in errors))
+
+    def test_queries_are_interleaved_instead_of_first_query_filling_the_limit(self):
+        query_one = [
+            himalayas_job(
+                guid="https://himalayas.app/companies/example/jobs/python-one",
+                applicationLink="https://himalayas.app/companies/example/jobs/python-one",
+            ),
+            himalayas_job(
+                guid="https://himalayas.app/companies/example/jobs/python-two",
+                applicationLink="https://himalayas.app/companies/example/jobs/python-two",
+            ),
+        ]
+        query_two = [
+            himalayas_job(
+                guid="https://himalayas.app/companies/example/jobs/qa-one",
+                applicationLink="https://himalayas.app/companies/example/jobs/qa-one",
+                title="QA Automation Engineer",
+            ),
+            himalayas_job(
+                guid="https://himalayas.app/companies/example/jobs/qa-two",
+                applicationLink="https://himalayas.app/companies/example/jobs/qa-two",
+                title="Senior QA Engineer",
+            ),
+        ]
+        with patch(
+            "src.scrapers.additional_remote_boards.requests.get",
+            side_effect=[
+                FakeResponse({"jobs": query_one}),
+                FakeResponse({"jobs": query_two}),
+            ],
+        ) as get:
+            jobs, errors = HimalayasApiScraper(
+                limit=4, queries=["python", "QA"]
+            ).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 4)
+        self.assertEqual(
+            [job.title for job in jobs],
+            [
+                "Senior Python Engineer",
+                "QA Automation Engineer",
+                "Senior Python Engineer",
+                "Senior QA Engineer",
+            ],
+        )
+        self.assertEqual(get.call_count, 2)
+
+    def test_search_paginates_short_nonempty_pages_and_deduplicates_across_queries(self):
+        shared = himalayas_job()
+        second = himalayas_job(
+            guid="https://himalayas.app/companies/example/jobs/second",
+            applicationLink="https://himalayas.app/companies/example/jobs/second",
+            title="Second Python Engineer",
+        )
+        with patch(
+            "src.scrapers.additional_remote_boards.requests.get",
+            side_effect=[
+                FakeResponse({"jobs": [shared]}),
+                FakeResponse({"jobs": [shared]}),
+                FakeResponse({"jobs": [second]}),
+                FakeResponse({"jobs": []}),
+            ],
+        ) as get:
+            jobs, errors = HimalayasApiScraper(
+                limit=2, queries=["python", "backend"], max_pages_per_query=2
+            ).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual([job.title for job in jobs], ["Senior Python Engineer", "Second Python Engineer"])
+        self.assertEqual(get.call_count, 4)
+        self.assertEqual(
+            [call.kwargs["params"] for call in get.call_args_list],
+            [
+                {"q": "python", "page": 1},
+                {"q": "backend", "page": 1},
+                {"q": "python", "page": 2},
+                {"q": "backend", "page": 2},
+            ],
+        )
 
     def test_failure_for_one_query_does_not_stop_other_queries(self):
         with patch(
@@ -129,7 +212,7 @@ class TestHimalayasApiScraper(unittest.TestCase):
             ],
         ):
             jobs, errors = HimalayasApiScraper(
-                queries=["python", "QA engineer"]
+                limit=1, queries=["python", "QA engineer"]
             ).fetch()
 
         self.assertEqual(len(jobs), 1)
@@ -289,6 +372,86 @@ class TestArbeitnowApiScraper(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0].category, "genel")
+
+    def test_follows_valid_next_page_until_limit_is_reached(self):
+        first = {
+            "data": [
+                self.row(),
+                self.row(slug="onsite-1", remote=False, title="On-site Engineer"),
+            ],
+            "links": {
+                "next": "https://www.arbeitnow.com/api/job-board-api?page=2",
+            },
+        }
+        second = {
+            "data": [
+                self.row(slug="python-two", title="Second Remote Python Engineer"),
+                self.row(slug="python-three", title="Third Remote Python Engineer"),
+            ],
+            "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=3"},
+        }
+        with patch(
+            "src.scrapers.additional_remote_boards.requests.get",
+            side_effect=[FakeResponse(first), FakeResponse(second)],
+        ) as get:
+            jobs, errors = ArbeitnowApiScraper(limit=3, max_pages=5).fetch()
+
+        self.assertEqual(len(errors), 1)
+        self.assertIn("filtre veya veri doğrulamasından geçemedi", errors[0])
+        self.assertEqual(len(jobs), 3)
+        self.assertEqual(
+            [job.title for job in jobs],
+            [
+                "Remote Python Engineer",
+                "Second Remote Python Engineer",
+                "Third Remote Python Engineer",
+            ],
+        )
+        self.assertEqual(get.call_count, 2)
+        self.assertEqual(get.call_args_list[0].kwargs["params"], {"page": 1})
+        self.assertEqual(
+            get.call_args_list[1].args[0],
+            "https://www.arbeitnow.com/api/job-board-api?page=2",
+        )
+        self.assertIsNone(get.call_args_list[1].kwargs["params"])
+
+    def test_rejects_untrusted_next_page_without_following_it(self):
+        payload = {
+            "data": [self.row()],
+            "links": {"next": "https://evil.example/api/job-board-api?page=2"},
+        }
+        with patch(
+            "src.scrapers.additional_remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ) as get:
+            jobs, errors = ArbeitnowApiScraper(limit=50).fetch()
+
+        self.assertEqual(len(jobs), 1)
+        self.assertTrue(any("güvenilmeyen" in error.lower() for error in errors))
+        self.assertEqual(get.call_count, 1)
+
+    def test_stops_when_next_page_link_cycles_to_an_already_seen_page(self):
+        page_two = {
+            "data": [self.row(slug="python-two")],
+            "links": {
+                "next": "https://www.arbeitnow.com/api/job-board-api",
+            },
+        }
+        page_one = {
+            "data": [self.row()],
+            "links": {
+                "next": "https://www.arbeitnow.com/api/job-board-api?page=2",
+            },
+        }
+        with patch(
+            "src.scrapers.additional_remote_boards.requests.get",
+            side_effect=[FakeResponse(page_one), FakeResponse(page_two)],
+        ) as get:
+            jobs, errors = ArbeitnowApiScraper(limit=50).fetch()
+
+        self.assertEqual(len(jobs), 2)
+        self.assertTrue(any("döngü" in error for error in errors))
+        self.assertEqual(get.call_count, 2)
 
     def test_invalid_response_and_http_errors_are_reported_without_fake_jobs(self):
         with patch(

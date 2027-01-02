@@ -287,9 +287,9 @@ The scanner combines six public remote-job feeds. Each source can be enabled or 
 - **Remotive:** Public software-development jobs JSON feed.
 - **Jobicy:** Public jobs JSON feed. The default `geo=anywhere,europe` query requests worldwide and Europe listings; the source applies its own publication delay.
 - **Remote OK:** Public JSON feed. The configured `programming` and `devops` tags are applied locally after downloading the feed.
-- **Himalayas:** Public search API with configurable search terms. The main **Apply** button uses the API's `applicationLink` unchanged; a separate visible **Himalayas** source link opens the source job page from `guid` (or the Himalayas home page if the feed omits a usable job URL). Expired records are discarded.
+- **Himalayas:** Public search API with configurable search terms. Search results are interleaved round-robin so the first query cannot consume the full source limit; short non-empty pages are followed up to `himalayas_max_pages_per_query`. The main **Apply** button uses the API's `applicationLink` unchanged; a separate visible **Himalayas** source link opens the source job page from `guid` (or the Himalayas home page if the feed omits a usable job URL). Expired records are discarded.
 - **We Work Remotely:** Official public RSS feed for remote programming jobs. Links point to the original We Work Remotely job pages; expired and malformed records are discarded.
-- **Arbeitnow:** Public jobs JSON API. The default `arbeitnow_remote_only: true` setting admits only records that the source explicitly marks as remote. Set it to `false` to include other locations.
+- **Arbeitnow:** Public jobs JSON API. The default `arbeitnow_remote_only: true` setting admits only records that the source explicitly marks as remote. The scanner follows the API's `links.next` pagination URL after validating its HTTPS host and endpoint path; `arbeitnow_max_pages` caps requests per scan. Set remote-only to `false` to include other locations.
 
 Source labels are retained on job cards and source links are stored separately so a merged listing can still expose links from multiple sources. Descriptions are converted from HTML to plain text and bounded before storage. Records with a missing title/company, an unsafe URL, expired status where available, or invalid API structure are skipped or reported as source warnings.
 
@@ -303,8 +303,10 @@ You can manage feeds in `sources.remote_apis`:
 | `*_limit` | Per-source maximum number of listings |
 | `weworkremotely_feed` | WWR RSS feed URL; only the official host is accepted |
 | `arbeitnow_remote_only` | Keep only explicitly remote Arbeitnow records by default |
+| `himalayas_max_pages_per_query` | Maximum search pages per Himalayas query (1–5; default 2) |
+| `arbeitnow_max_pages` | Maximum Arbeitnow API pages per scan (1–10; default 5) |
 
-The scanner validates each source's expected host and URL form before storing links. Himalayas application links are not rewritten. For all sources, remote work does not automatically mean that an employer accepts applicants from Turkey; check location, work authorization and visa requirements on the source's application page.
+The scanner validates each source's expected host and URL form before storing links. Pagination is bounded to avoid unexpectedly long scans; a malformed, cyclic or off-host next-page link is never followed. Himalayas application links are not rewritten. For all sources, remote work does not automatically mean that an employer accepts applicants from Turkey; check location, work authorization and visa requirements on the source's application page.
 
 ### Duplicate handling
 
