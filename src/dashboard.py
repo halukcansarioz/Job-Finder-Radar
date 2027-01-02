@@ -1,6 +1,6 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, urlsplit
 from .storage import JobStorage, VALID_STATUSES
 
 DASHBOARD_HTML = """<!DOCTYPE html>
@@ -142,23 +142,80 @@ loadJobs();
 """
 
 
-def run_dashboard(storage: JobStorage, host: str = "127.0.0.1", port: int = 8080) -> None:
+MAX_STATUS_BODY_BYTES = 16_384
+LOCAL_HOSTNAMES = {"127.0.0.1", "localhost"}
+
+
+def _is_local_host_header(value: str, port: int) -> bool:
+    """Accept only an explicit loopback host and the port serving this dashboard."""
+    try:
+        parsed = urlsplit("http://" + str(value or "").strip())
+        return (
+            parsed.hostname in LOCAL_HOSTNAMES
+            and parsed.port == port
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.path in {"", "/"}
+            and not parsed.query
+            and not parsed.fragment
+        )
+    except ValueError:
+        return False
+
+
+def _is_local_origin(value: str, port: int) -> bool:
+    """Allow same-origin browser requests from either supported loopback hostname."""
+    try:
+        parsed = urlsplit(str(value or "").strip())
+        return (
+            parsed.scheme == "http"
+            and parsed.hostname in LOCAL_HOSTNAMES
+            and parsed.port == port
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.path in {"", "/"}
+            and not parsed.query
+            and not parsed.fragment
+        )
+    except ValueError:
+        return False
+
+
+def create_dashboard_handler(storage: JobStorage):
+    """Create an HTTP handler bound to one local JobStorage instance."""
     class Handler(BaseHTTPRequestHandler):
+        def _send_security_headers(self) -> None:
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+
         def _send_json(self, payload: dict, code: int = 200) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
+            self._send_security_headers()
             self.end_headers()
             self.wfile.write(raw)
 
+        def _has_safe_host(self) -> bool:
+            return _is_local_host_header(
+                self.headers.get("Host", ""),
+                self.server.server_port,
+            )
+
         def do_GET(self) -> None:
+            if not self._has_safe_host():
+                self._send_json({"error": "Yalnızca yerel panel adresi kabul edilir."}, 403)
+                return
+
             parsed = urlparse(self.path)
             if parsed.path == "/":
                 raw = DASHBOARD_HTML.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
+                self._send_security_headers()
                 self.end_headers()
                 self.wfile.write(raw)
                 return
@@ -175,24 +232,86 @@ def run_dashboard(storage: JobStorage, host: str = "127.0.0.1", port: int = 8080
             self._send_json({"error": "Bulunamadı"}, 404)
 
         def do_POST(self) -> None:
-            if self.path == "/api/status":
-                length = int(self.headers.get("Content-Length", "0"))
-                body = json.loads(self.rfile.read(length).decode("utf-8"))
-                st = body.get("status", "")
-                if st not in VALID_STATUSES:
-                    self._send_json({"ok": False, "error": "Geçersiz durum"}, 400)
-                    return
-                ok, msg = storage.update_status(body.get("job_id", ""), st, body.get("notes", ""))
-                self._send_json({"ok": ok, "message": msg}, 200 if ok else 404)
+            if not self._has_safe_host():
+                self._send_json({"ok": False, "error": "Yalnızca yerel panel adresi kabul edilir."}, 403)
                 return
-            self._send_json({"error": "Bulunamadı"}, 404)
+
+            origin = self.headers.get("Origin")
+            if origin and not _is_local_origin(origin, self.server.server_port):
+                self._send_json({"ok": False, "error": "Bu kaynaktan gelen istek kabul edilmiyor."}, 403)
+                return
+
+            content_type = self.headers.get("Content-Type", "")
+            media_type = content_type.split(";", 1)[0].strip().lower()
+            if media_type != "application/json":
+                self._send_json({"ok": False, "error": "Content-Type application/json olmalıdır."}, 415)
+                return
+
+            raw_length = self.headers.get("Content-Length")
+            if raw_length is None:
+                self._send_json({"ok": False, "error": "Content-Length başlığı gerekli."}, 411)
+                return
+            try:
+                length = int(raw_length)
+            except ValueError:
+                self._send_json({"ok": False, "error": "Geçersiz Content-Length başlığı."}, 400)
+                return
+            if length < 1:
+                self._send_json({"ok": False, "error": "İstek gövdesi boş olamaz."}, 400)
+                return
+            if length > MAX_STATUS_BODY_BYTES:
+                self._send_json({"ok": False, "error": "İstek boyutu sınırı aşıldı."}, 413)
+                return
+
+            raw_body = self.rfile.read(length)
+            if len(raw_body) != length:
+                self._send_json({"ok": False, "error": "İstek gövdesi tamamlanamadı."}, 400)
+                return
+            try:
+                body = json.loads(raw_body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json({"ok": False, "error": "Geçerli JSON gönderilmelidir."}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"ok": False, "error": "İstek gövdesi JSON nesnesi olmalıdır."}, 400)
+                return
+
+            job_id = body.get("job_id")
+            status = body.get("status")
+            notes = body.get("notes")
+            if not isinstance(job_id, str) or not job_id.strip() or len(job_id) > 180:
+                self._send_json({"ok": False, "error": "Geçerli bir ilan kimliği gerekli."}, 400)
+                return
+            if not isinstance(status, str) or status not in VALID_STATUSES:
+                self._send_json({"ok": False, "error": "Geçersiz başvuru durumu."}, 400)
+                return
+            if notes is not None and (not isinstance(notes, str) or len(notes) > 5000):
+                self._send_json({"ok": False, "error": "Not alanı metin olmalı ve 5000 karakteri aşmamalıdır."}, 400)
+                return
+
+            ok, message = storage.update_status(job_id.strip(), status, notes)
+            self._send_json(
+                {"ok": ok, "message": message},
+                200 if ok else 404,
+            )
 
         def log_message(self, format: str, *args) -> None:
             return
 
-    server = HTTPServer((host, port), Handler)
+    return Handler
+
+
+def run_dashboard(storage: JobStorage, host: str = "127.0.0.1", port: int = 8080) -> None:
+    if host not in LOCAL_HOSTNAMES:
+        raise ValueError("Güvenlik için yerel panel yalnızca localhost üzerinde çalışabilir.")
+    if not 1 <= int(port) <= 65535:
+        raise ValueError("Panel portu 1-65535 arasında olmalıdır.")
+
+    server = HTTPServer((host, int(port)), create_dashboard_handler(storage))
     print(f"Panel çalışıyor: http://{host}:{port} (Durdurmak için Ctrl+C)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nPanel kapatıldı.")
+        print("\\nPanel kapatıldı.")
+    finally:
+        server.server_close()
