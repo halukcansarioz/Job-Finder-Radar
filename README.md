@@ -301,9 +301,11 @@ Supabase projesi, migration, e-posta sağlayıcısı ve redirect URL ayarı tama
 
 - **Konum: Türkiye / worldwide** — konum alanında Türkiye, Türkiye'deki bir şehir veya açıkça worldwide/anywhere/global ifadesi bulunur.
 - **Türkiye konum kısıtı** — kaynak konum alanı belirli başka bir ülke ya da US/UK/EU/EEA/North America only gibi açık bir bölgeyle sınırlıdır.
-- **Ülke koşulunu doğrula** — Europe, EMEA, Asia veya yalnızca Remote gibi ifadeler Türkiye'nin kapsamda olduğunu kanıtlamaz.
+- **Ülke koşulunu doğrula** — Europe, EMEA, Asia veya yalnızca Remote gibi ifadeler Türkiye'nin kapsamda olduğunu kanıtlamaz. Açıklamada ülkeye özgü çalışma hakkı/izni şartı veya vize sponsorluğu sunulmadığına dair sinyal varsa da ilan bu grupta kalır; sistem kullanıcının gerçek çalışma izni durumunu varsaymaz.
 
 Radar filtresinden bu durumlar ayrı ayrı seçilebilir. Bu gösterge iş/oturum izni kararı değildir ve başvuru garantisi vermez. Özellikle çalışma izni, sponsorlu vize, ikamet ve işverenin ülke politikası her ilanın kendi başvuru sayfasında kontrol edilmelidir. Açıkça belirtilmeyen koşullar otomatik olarak uygun kabul edilmez.
+
+Açık konum kısıtları (ör. Remote - United States, US Only veya "must be based in Germany") **Türkiye konum kısıtı** olarak işaretlenir. "Authorized/eligible/right to work in [country]", "visa sponsorship is not available", "we don't sponsor visas" ve benzeri çalışma hakkı/sponsorluk koşulları ise otomatik hukuki sonuç üretmez; **Ülke koşulunu doğrula** durumuna alınır. Böylece coğrafi kısıt, işverenin sponsor politikası ve adayın kişisel çalışma izni birbirine karıştırılmaz.
 
 ## Vize sponsorluğu ve çalışma izni sinyalleri
 
