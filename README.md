@@ -10,7 +10,7 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
 - **ATS API kaynakları:** Lever ve Greenhouse açık JSON panoları taranabilir; Lever için ABD ve Avrupa API host'ları desteklenir.
 - **Kayıt türleri:** Gerçek açık pozisyonlar, şirket kariyer portalı bağlantıları ve platform arama kısayolları birbirinden ayrılır. Portal/kısayol kayıtları ilan puanına, e-posta bildirimlerine ve otomatik başvuru kuyruğuna dahil edilmez.
-- **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
+- **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır. Coğrafi kapsamı US Only / UK Only gibi bölgeyle sınırlı uzaktan ilanlar genel remote bonusu almaz; kullanıcı ayarlarında açıkça seçilmiş bölgeler dikkate alınır.
 - **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
 - **Yerel takip paneli:** İlanları arama, filtreleme ve başvuru durumuna göre takip etme olanağı sağlar.
