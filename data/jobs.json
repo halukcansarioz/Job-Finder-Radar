@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T09:39:36.014021+00:00",
+  "generated_at": "2027-01-02T09:57:40.608131+00:00",
   "stats": {
     "total": 71
   },
@@ -74,6 +74,29 @@
       ]
     },
     {
+      "job_id": "153f50734126f966",
+      "title": "Backend Engineer (Go), Primitives: Workflow Engine",
+      "company": "GitLab",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
+      "location": "UK",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
+      "score": 81,
+      "discovered_at": "2027-01-02T09:39:34.382936+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
+          "first_seen_at": "2027-01-02T09:39:34.382936+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.382936+00:00"
+        }
+      ]
+    },
+    {
       "job_id": "cc8ab907e375df46",
       "title": "Software Engineer in Hardware Infrastructure",
       "company": "Nebius",
@@ -93,29 +116,6 @@
           "url": "https://jobicy.com/jobs/174525-software-engineer-in-hardware-infrastructure",
           "first_seen_at": "2027-01-02T09:39:34.379331+00:00",
           "last_seen_at": "2027-01-02T09:39:34.379331+00:00"
-        }
-      ]
-    },
-    {
-      "job_id": "153f50734126f966",
-      "title": "Backend Engineer (Go), Primitives: Workflow Engine",
-      "company": "GitLab",
-      "source": "Jobicy",
-      "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
-      "location": "UK",
-      "category": "remote",
-      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
-      "score": 73,
-      "discovered_at": "2027-01-02T09:39:34.382936+00:00",
-      "availability": "active",
-      "availability_checked_at": "2027-01-02T09:39:35+00:00",
-      "availability_http_status": 200,
-      "source_links": [
-        {
-          "source": "Jobicy",
-          "url": "https://jobicy.com/jobs/174087-backend-engineer-go-primitives-workflow-engine-2",
-          "first_seen_at": "2027-01-02T09:39:34.382936+00:00",
-          "last_seen_at": "2027-01-02T09:39:34.382936+00:00"
         }
       ]
     },
@@ -208,6 +208,75 @@
           "url": "https://jobicy.com/jobs/174082-staff-software-engineer-windows-enterprise-2",
           "first_seen_at": "2027-01-02T09:39:34.383266+00:00",
           "last_seen_at": "2027-01-02T09:39:34.383266+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "5f7e045e3fb2c35e",
+      "title": "Sr Lead, Developer Education & Engagement",
+      "company": "Chainguard",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
+      "location": "Spain,  UK,  USA",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Education & E-learning | Full-Time | Chainguard is the trusted source for open source. By delivering hardened, secure, and production-ready builds of all the open source software engineers and AI agents rely on, Chainguard helps organizations build faster, stay compliant, and eliminate risk. Our customers include Fortune 500 enterprises and global industry leaders, including Anduril, Canva, Fortinet, Hewlett Packard Enterprise, OpenAI,…",
+      "score": 61,
+      "discovered_at": "2027-01-02T09:39:34.382742+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
+          "first_seen_at": "2027-01-02T09:39:34.382742+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.382742+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "fcfc358862d1eaaf",
+      "title": "iOS Developer",
+      "company": "Airalo",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174334-ios-developer-2",
+      "location": "Spain",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | Help Us Build The Future of Travel At Airalo, we're making it easier for people to stay connected wherever they travel. As the world's first eSIM store, we help millions of travelers access affordable mobile data in 200+ countries and regions around the world. Today, we're a team of 400+ people across 60+ countries, building…",
+      "score": 61,
+      "discovered_at": "2027-01-02T09:39:34.381732+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174334-ios-developer-2",
+          "first_seen_at": "2027-01-02T09:39:34.381732+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381732+00:00"
+        }
+      ]
+    },
+    {
+      "job_id": "4f8c421968e16ac2",
+      "title": "Support Engineer (EMEA)",
+      "company": "Supabase",
+      "source": "Jobicy",
+      "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
+      "location": "EMEA",
+      "category": "remote",
+      "summary": "Yayın: 2027-01-02 | Technical Support | Full-Time | Supabase is the Postgres development platform, built by developers for developers. We provide a complete backend solution including Database, Auth, Storage, Edge Functions, Realtime, and Vector Search. All services are deeply integrated and designed for growth. We are seeking Support Engineers to provide world-class developer support for anyone experiencing issues or seeking guidance when using…",
+      "score": 61,
+      "discovered_at": "2027-01-02T09:39:34.379806+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:39:35+00:00",
+      "availability_http_status": 200,
+      "source_links": [
+        {
+          "source": "Jobicy",
+          "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
+          "first_seen_at": "2027-01-02T09:39:34.379806+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.379806+00:00"
         }
       ]
     },
@@ -327,29 +396,6 @@
       ]
     },
     {
-      "job_id": "4f8c421968e16ac2",
-      "title": "Support Engineer (EMEA)",
-      "company": "Supabase",
-      "source": "Jobicy",
-      "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
-      "location": "EMEA",
-      "category": "remote",
-      "summary": "Yayın: 2027-01-02 | Technical Support | Full-Time | Supabase is the Postgres development platform, built by developers for developers. We provide a complete backend solution including Database, Auth, Storage, Edge Functions, Realtime, and Vector Search. All services are deeply integrated and designed for growth. We are seeking Support Engineers to provide world-class developer support for anyone experiencing issues or seeking guidance when using…",
-      "score": 53,
-      "discovered_at": "2027-01-02T09:39:34.379806+00:00",
-      "availability": "active",
-      "availability_checked_at": "2027-01-02T09:39:35+00:00",
-      "availability_http_status": 200,
-      "source_links": [
-        {
-          "source": "Jobicy",
-          "url": "https://jobicy.com/jobs/174517-support-engineer-emea-2",
-          "first_seen_at": "2027-01-02T09:39:34.379806+00:00",
-          "last_seen_at": "2027-01-02T09:39:34.379806+00:00"
-        }
-      ]
-    },
-    {
       "job_id": "d1310ae177ea326c",
       "title": "Tech Lead Full-Stack Rails Engineer",
       "company": "Mitre Media",
@@ -373,25 +419,25 @@
       ]
     },
     {
-      "job_id": "5f7e045e3fb2c35e",
-      "title": "Sr Lead, Developer Education & Engagement",
-      "company": "Chainguard",
+      "job_id": "32762625d57b2fa8",
+      "title": "Professional Services Technical Architect, EMEA",
+      "company": "GitLab",
       "source": "Jobicy",
-      "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
-      "location": "Spain,  UK,  USA",
+      "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
+      "location": "France,  Spain",
       "category": "remote",
-      "summary": "Yayın: 2027-01-01 | Education & E-learning | Full-Time | Chainguard is the trusted source for open source. By delivering hardened, secure, and production-ready builds of all the open source software engineers and AI agents rely on, Chainguard helps organizations build faster, stay compliant, and eliminate risk. Our customers include Fortune 500 enterprises and global industry leaders, including Anduril, Canva, Fortinet, Hewlett Packard Enterprise, OpenAI,…",
-      "score": 41,
-      "discovered_at": "2027-01-02T09:39:34.382742+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "summary": "Yayın: 2027-01-02 | DevOps & Infrastructure | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
+      "score": 49,
+      "discovered_at": "2027-01-02T09:39:34.381091+00:00",
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Jobicy",
-          "url": "https://jobicy.com/jobs/174101-sr-lead-developer-education-engagement-2",
-          "first_seen_at": "2027-01-02T09:39:34.382742+00:00",
-          "last_seen_at": "2027-01-02T09:39:34.382742+00:00"
+          "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
+          "first_seen_at": "2027-01-02T09:39:34.381091+00:00",
+          "last_seen_at": "2027-01-02T09:39:34.381091+00:00"
         }
       ]
     },
@@ -406,61 +452,15 @@
       "summary": "Yayın: 2027-01-01 | Project & Program Management | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
       "score": 41,
       "discovered_at": "2027-01-02T09:39:34.381933+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Jobicy",
           "url": "https://jobicy.com/jobs/174184-technical-project-manager-managed-kubernetes-2",
           "first_seen_at": "2027-01-02T09:39:34.381933+00:00",
           "last_seen_at": "2027-01-02T09:39:34.381933+00:00"
-        }
-      ]
-    },
-    {
-      "job_id": "fcfc358862d1eaaf",
-      "title": "iOS Developer",
-      "company": "Airalo",
-      "source": "Jobicy",
-      "url": "https://jobicy.com/jobs/174334-ios-developer-2",
-      "location": "Spain",
-      "category": "remote",
-      "summary": "Yayın: 2027-01-01 | Software Engineering | Full-Time | Help Us Build The Future of Travel At Airalo, we're making it easier for people to stay connected wherever they travel. As the world's first eSIM store, we help millions of travelers access affordable mobile data in 200+ countries and regions around the world. Today, we're a team of 400+ people across 60+ countries, building…",
-      "score": 41,
-      "discovered_at": "2027-01-02T09:39:34.381732+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
-      "source_links": [
-        {
-          "source": "Jobicy",
-          "url": "https://jobicy.com/jobs/174334-ios-developer-2",
-          "first_seen_at": "2027-01-02T09:39:34.381732+00:00",
-          "last_seen_at": "2027-01-02T09:39:34.381732+00:00"
-        }
-      ]
-    },
-    {
-      "job_id": "32762625d57b2fa8",
-      "title": "Professional Services Technical Architect, EMEA",
-      "company": "GitLab",
-      "source": "Jobicy",
-      "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
-      "location": "France,  Spain",
-      "category": "remote",
-      "summary": "Yayın: 2027-01-02 | DevOps & Infrastructure | Full-Time | GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster. The same principles built into…",
-      "score": 41,
-      "discovered_at": "2027-01-02T09:39:34.381091+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
-      "source_links": [
-        {
-          "source": "Jobicy",
-          "url": "https://jobicy.com/jobs/174472-professional-services-technical-architect-emea-2",
-          "first_seen_at": "2027-01-02T09:39:34.381091+00:00",
-          "last_seen_at": "2027-01-02T09:39:34.381091+00:00"
         }
       ]
     },
@@ -475,9 +475,9 @@
       "summary": "Yayın: 2027-01-02 | Project & Program Management | Full-Time | About Nebius: Nebius is leading a new era in cloud infrastructure for the global AI economy. We are building a full-stack AI cloud platform that supports developers and enterprises from data and model training through to production deployment, without the cost and complexity of building large in-house AI/ML infrastructure. Built by engineers, for engineers. From…",
       "score": 41,
       "discovered_at": "2027-01-02T09:39:34.379590+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Jobicy",
@@ -567,9 +567,9 @@
       "summary": "Youthall üzerinde 'python' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707915+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:40+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Youthall",
@@ -590,9 +590,9 @@
       "summary": "Youthall üzerinde 'software' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707909+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:40+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Youthall",
@@ -613,9 +613,9 @@
       "summary": "Youthall üzerinde 'yazılım' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707902+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:40+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Youthall",
@@ -637,8 +637,8 @@
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707894+00:00",
       "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 403,
       "source_links": [
         {
           "source": "Indeed Türkiye",
@@ -660,8 +660,8 @@
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707888+00:00",
       "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 403,
       "source_links": [
         {
           "source": "Indeed Türkiye",
@@ -683,8 +683,8 @@
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707882+00:00",
       "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 403,
       "source_links": [
         {
           "source": "Indeed Türkiye",
@@ -706,8 +706,8 @@
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707875+00:00",
       "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 403,
       "source_links": [
         {
           "source": "Indeed Türkiye",
@@ -729,8 +729,8 @@
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707868+00:00",
       "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability_checked_at": "2027-01-02T09:57:39+00:00",
+      "availability_http_status": 403,
       "source_links": [
         {
           "source": "Indeed Türkiye",
@@ -751,9 +751,9 @@
       "summary": "Kariyer.net üzerinde 'frontend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707860+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:40+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Kariyer.net",
@@ -774,9 +774,9 @@
       "summary": "Kariyer.net üzerinde 'backend' anahtar kelimesi ile güncel ilanları aç.",
       "score": 35,
       "discovered_at": "2027-01-02T07:29:20.707854+00:00",
-      "availability": "unknown",
-      "availability_checked_at": null,
-      "availability_http_status": null,
+      "availability": "active",
+      "availability_checked_at": "2027-01-02T09:57:40+00:00",
+      "availability_http_status": 200,
       "source_links": [
         {
           "source": "Kariyer.net",
