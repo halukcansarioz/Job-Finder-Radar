@@ -1,0 +1,141 @@
+import unittest
+from unittest.mock import Mock, patch
+
+from src.scrapers.remote_boards import JobicyApiScraper, RemoteOkApiScraper
+
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+class TestJobicyApiScraper(unittest.TestCase):
+    def test_maps_public_job_fields_and_cleans_html(self):
+        payload = {
+            "success": True,
+            "jobs": [
+                {
+                    "id": 123,
+                    "jobTitle": "Python Backend Developer",
+                    "companyName": "Example Labs",
+                    "url": "https://jobicy.com/jobs/python-backend",
+                    "jobGeo": "Anywhere",
+                    "jobIndustry": ["Engineering"],
+                    "jobType": ["Full-Time"],
+                    "pubDate": "2027-01-01T10:00:00+00:00",
+                    "jobDescription": "<p>Build APIs <b>with Python</b>.</p><script>alert(1)</script>",
+                }
+            ],
+        }
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ) as get:
+            jobs, errors = JobicyApiScraper(limit=12, geo="anywhere,europe").fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].source, "Jobicy")
+        self.assertEqual(jobs[0].company, "Example Labs")
+        self.assertEqual(jobs[0].location, "Anywhere")
+        self.assertIn("Build APIs with Python", jobs[0].summary)
+        self.assertNotIn("script", jobs[0].summary)
+        self.assertEqual(get.call_args.kwargs["params"], {"count": 12, "geo": "anywhere,europe"})
+
+    def test_skips_invalid_and_unsafe_records(self):
+        payload = {
+            "success": True,
+            "jobs": [
+                {"jobTitle": "Unsafe", "companyName": "Bad", "url": "javascript:alert(1)"},
+                {"jobTitle": "Missing URL", "companyName": "Bad"},
+            ],
+        }
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = JobicyApiScraper().fetch()
+
+        self.assertEqual(jobs, [])
+        self.assertTrue(any("geçersiz kayıt atlandı" in item for item in errors))
+
+    def test_api_error_is_reported(self):
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse({"success": False, "error": "rate limited"}),
+        ):
+            jobs, errors = JobicyApiScraper().fetch()
+
+        self.assertEqual(jobs, [])
+        self.assertTrue(any("rate limited" in item for item in errors))
+
+    def test_disabled_scraper_does_not_make_request(self):
+        with patch("src.scrapers.remote_boards.requests.get") as get:
+            jobs, errors = JobicyApiScraper(enabled=False).fetch()
+
+        get.assert_not_called()
+        self.assertEqual(jobs, [])
+        self.assertEqual(errors, [])
+
+
+class TestRemoteOkApiScraper(unittest.TestCase):
+    def test_skips_feed_metadata_and_maps_valid_jobs(self):
+        payload = [
+            {"last_updated": 1798749902, "legal": "Please link back to Remote OK."},
+            {
+                "id": "123",
+                "position": "Python Developer",
+                "company": "Example Inc.",
+                "url": "https://remoteok.com/remote-jobs/python-developer-123",
+                "location": "Worldwide",
+                "date": "2027-01-01T08:00:00+00:00",
+                "tags": ["programming", "python"],
+                "description": "<p>Write <b>Python</b> services.</p>",
+            },
+            {
+                "position": "Unsafe job",
+                "company": "Bad Inc.",
+                "url": "javascript:alert(1)",
+            },
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ) as get:
+            jobs, errors = RemoteOkApiScraper(tags=["programming", "devops"]).fetch()
+
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].source, "Remote OK")
+        self.assertEqual(jobs[0].title, "Python Developer")
+        self.assertIn("Write Python services", jobs[0].summary)
+        self.assertTrue(any("metadata kayıt atlandı" in item for item in errors))
+        self.assertEqual(get.call_args.kwargs["params"], {"tags": "programming,devops"})
+
+    def test_handles_malformed_api_payload(self):
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse({"jobs": []}),
+        ):
+            jobs, errors = RemoteOkApiScraper().fetch()
+
+        self.assertEqual(jobs, [])
+        self.assertTrue(any("ilan listesi değil" in item for item in errors))
+
+    def test_http_failure_returns_error_without_fake_jobs(self):
+        response = Mock()
+        response.raise_for_status.side_effect = RuntimeError("HTTP 503")
+        with patch("src.scrapers.remote_boards.requests.get", return_value=response):
+            jobs, errors = RemoteOkApiScraper().fetch()
+
+        self.assertEqual(jobs, [])
+        self.assertTrue(any("HTTP 503" in item for item in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
