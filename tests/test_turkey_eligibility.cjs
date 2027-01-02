@@ -104,3 +104,19 @@ test("recognises common employer refusals to sponsor visas or work visas", () =>
     assert.equal(Eligibility.classify({ location: "Worldwide", summary }).status, "verify", summary);
   }
 });
+
+
+test("uses explicit location labels inside descriptions as geographic evidence", () => {
+  const solvativeExample = "AI/ML Engineer Company: Solvative Experience: 2-3 Years Employment Type: Full-Time Location: India-Remote About Solvative";
+  assert.equal(Eligibility.classify({ location: "Asia", summary: solvativeExample }).status, "restricted");
+  assert.equal(Eligibility.classify({ location: "Remote", summary: "Work location: United Kingdom" }).status, "restricted");
+  assert.equal(Eligibility.classify({ location: "Remote", summary: "Job location: Turkey" }).status, "eligible");
+});
+
+test("does not infer a geographic restriction from an unlabelled country mention", () => {
+  const result = Eligibility.classify({
+    location: "Remote",
+    summary: "Our product is used by customers in India, Germany and the United States."
+  });
+  assert.equal(result.status, "verify");
+});
