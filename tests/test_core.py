@@ -424,6 +424,31 @@ class TestProfileMatcher(unittest.TestCase):
 
 
 
+
+    def test_status_only_update_preserves_existing_notes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "status-notes.db")
+            job = JobPosting(
+                title="Python Engineer",
+                company="Example",
+                source="Example",
+                url="https://example.com/jobs/notes",
+            )
+            storage.upsert_jobs([job])
+            ok, _ = storage.update_status(job.job_id, "basvuruldu", "Görüşme için notlar")
+            self.assertTrue(ok)
+
+            ok, _ = storage.update_status(job.job_id, "mulakat")
+            self.assertTrue(ok)
+            saved = storage.list_jobs()[0]
+            self.assertEqual(saved["status"], "mulakat")
+            self.assertEqual(saved["notes"], "Görüşme için notlar")
+
+            ok, _ = storage.update_status(job.job_id, "teklif", "")
+            self.assertTrue(ok)
+            saved = storage.list_jobs()[0]
+            self.assertEqual(saved["notes"], "")
+
 class TestApplicationStatuses(unittest.TestCase):
     def test_offer_and_accepted_statuses_are_persisted(self):
         with tempfile.TemporaryDirectory() as tmp:
