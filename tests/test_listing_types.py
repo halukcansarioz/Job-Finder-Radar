@@ -130,6 +130,12 @@ class TestListingTypes(unittest.TestCase):
                         "Example resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
                         25, "yeni", "", 0, "2026-12-31T00:00:00+00:00",
                     ),
+                    (
+                        "trendyol-portal", "All Positions", "Trendyol",
+                        "Trendyol", "https://jobs.lever.co/trendyol", "İstanbul / Türkiye",
+                        "savunma", "Trendyol Lever kariyer panosu", 25, "yeni", "", 0,
+                        "2026-12-31T00:00:00+00:00",
+                    ),
                 ]
                 conn.executemany(
                     """
@@ -147,10 +153,15 @@ class TestListingTypes(unittest.TestCase):
                 portal = conn.execute(
                     "SELECT category, score FROM jobs WHERE job_id='portal-1'"
                 ).fetchone()
+                trendyol_portal = conn.execute(
+                    "SELECT category, score FROM jobs WHERE job_id='trendyol-portal'"
+                ).fetchone()
 
             self.assertEqual(types["platform-1"], "search_link")
             self.assertEqual(types["portal-1"], "career_portal")
             self.assertEqual(portal, ("portal", 0))
+            self.assertEqual(types["trendyol-portal"], "career_portal")
+            self.assertEqual(trendyol_portal, ("portal", 0))
 
 
     def test_adding_listing_type_preserves_positional_job_id_argument(self):
