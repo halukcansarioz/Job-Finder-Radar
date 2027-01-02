@@ -1,6 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const CloudSync = require("../cloud-sync.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const indexHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 function memoryStorage() {
   const values = new Map();
@@ -12,13 +15,13 @@ function memoryStorage() {
 }
 
 function fakeSdk(session) {
-  const state = { created: null, otp: null, upsert: null, select: null, signOut: 0, backup: null };
+  const state = { created: null, otp: null, upsert: null, select: null, signOut: 0, backup: null, authCallback: null, getSessionCalls: 0 };
   const client = {
     auth: {
-      getSession: async () => ({ data: { session: session.value }, error: null }),
+      getSession: async () => { state.getSessionCalls++; return { data: { session: session.value }, error: null }; },
       signInWithOtp: async value => { state.otp = value; return { error: null }; },
       signOut: async () => { state.signOut++; return { error: null }; },
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } }, error: null })
+      onAuthStateChange: callback => { state.authCallback = callback; return { data: { subscription: { unsubscribe() {} } }, error: null }; }
     },
     from: table => ({
       upsert: async (row, options) => { state.upsert = { table, row, options }; return { error: null }; },
@@ -60,6 +63,25 @@ test("configures a persistent PKCE browser session", () => {
   assert.equal(fake.state.created.options.auth.persistSession, true);
   assert.equal(fake.state.created.options.auth.flowType, "pkce");
   assert.equal(JSON.parse(storage.getItem(CloudSync.CONFIG_KEY)).key, "sb_publishable_key");
+});
+
+test("forwards the auth event session without requesting another session", () => {
+  const fake = fakeSdk({ value: null });
+  const service = CloudSync.create({ storage: memoryStorage(), supabaseSdk: fake.sdk });
+  service.configure("https://demo.supabase.co", "anon_key");
+  let received = null;
+  service.onAuthStateChange((event, session) => { received = { event, session }; });
+  const eventSession = { user: { id: "user-123" }, access_token: "token" };
+  fake.state.authCallback("SIGNED_IN", eventSession);
+  assert.equal(received.event, "SIGNED_IN");
+  assert.equal(received.session, eventSession);
+  assert.equal(fake.state.getSessionCalls, 0);
+});
+
+test("the UI uses the auth event session instead of calling getSession inside the listener", () => {
+  assert.match(indexHtml, /async function refreshCloudSession\\(eventSession,fromAuthEvent\\)/);
+  assert.match(indexHtml, /const session=fromAuthEvent\\?eventSession:await cloudSync\\.getSession\\(\\),signedIn=/);
+  assert.match(indexHtml, /cloudSync\\.onAuthStateChange\\(\\(_event,session\\)=>\\{refreshCloudSession\\(session,true\\);\\}\\)/);
 });
 
 test("sends an email magic link to the configured return URL", async () => {
