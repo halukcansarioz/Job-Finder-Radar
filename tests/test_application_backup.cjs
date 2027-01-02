@@ -255,7 +255,7 @@ test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => 
 test('alternatif kaynak bağlantılarında güvenli URL ve yinelenmeyen bağlantı zorunludur', () => {
   const unsafe = sampleState();
   unsafe.jobs[0].sourceLinks[0].url = 'javascript:alert(1)';
-  assert.throws(() => Backup.createExport(unsafe), /yalnızca HTTP\\/HTTPS/);
+  assert.throws(() => Backup.createExport(unsafe), /yalnızca HTTP\/HTTPS/);
   const duplicate = sampleState();
   duplicate.jobs[0].sourceLinks.push({ ...duplicate.jobs[0].sourceLinks[0] });
   assert.throws(() => Backup.createExport(duplicate), /yinelenen bağlantı/);
