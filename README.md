@@ -321,6 +321,12 @@ Radar filtresinde bu sınıflar ayrı ayrı seçilebilir. **Türkiye + Vize + Pr
 
 Bu özellik anahtar ifade tabanlı bir ön elemedir; işverenin güncel politikasını, kişinin hukuki çalışma hakkını veya sponsorluğun gerçekten sağlanacağını doğrulamaz. Otomatik olarak hiçbir vize/izin kararı verilmez. Başvurmadan önce ilanın resmi başvuru sayfasındaki koşulları kontrol edin.
 
+
+
+### İlan açıklamalarının kapsamı
+
+Remotive, Jobicy ve Remote OK kaynaklarından gelen ilanlarda mümkün olduğunda tam açıklamanın temizlenmiş ilk 5.000 karakteri saklanır (özet alanı en fazla 6.000 karakter). Jobicy kaynağında tam açıklama varsa kısa alıntı yerine tam açıklama tercih edilir. Böylece vize sponsorluğu, çalışma izni ve ülke koşulları gibi ilanın ilerleyen kısımlarında yer alan ifadelerin kaybolma olasılığı azaltılır. Kaynağın kendisi açıklamayı eksik veriyorsa uygulama eksik metni tamamladığını iddia etmez.
+
 ## İlan filtreleri
 
 Şehir, şirket, düzey, çalışma şekli ve eklenme tarihine göre filtreleme; favoriler ve "İlgilenmiyorum".
