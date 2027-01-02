@@ -12,7 +12,7 @@ from src.profile_matcher import extract_profile_skills, score_profile_match
 from src.notifier import build_html_report, save_html_report, send_email_digest
 from src.scrapers.defense import DefenseCompanyScraper
 from src.scrapers.portals import PlatformWatchlistGenerator
-from src.scrapers.remote_boards import RemotiveApiScraper
+from src.scrapers.remote_boards import JobicyApiScraper, RemotiveApiScraper, RemoteOkApiScraper
 from src.storage import JobStorage
 
 
@@ -29,6 +29,18 @@ def cmd_scan(notify: bool = False) -> None:
         RemotiveApiScraper(
             enabled=cfg["sources"]["remote_apis"].get("remotive_enabled", True),
             limit=cfg["sources"]["remote_apis"].get("remotive_limit", 20),
+            live_scan=env["live_scan"],
+        ),
+        JobicyApiScraper(
+            enabled=cfg["sources"]["remote_apis"].get("jobicy_enabled", True),
+            limit=cfg["sources"]["remote_apis"].get("jobicy_limit", 50),
+            geo=cfg["sources"]["remote_apis"].get("jobicy_geo", "anywhere,europe"),
+            live_scan=env["live_scan"],
+        ),
+        RemoteOkApiScraper(
+            enabled=cfg["sources"]["remote_apis"].get("remoteok_enabled", True),
+            limit=cfg["sources"]["remote_apis"].get("remoteok_limit", 30),
+            tags=cfg["sources"]["remote_apis"].get("remoteok_tags", ["programming", "devops"]),
             live_scan=env["live_scan"],
         ),
         PlatformWatchlistGenerator(
