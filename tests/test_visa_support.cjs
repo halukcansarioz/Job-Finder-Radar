@@ -38,3 +38,34 @@ test('sinyal olmayan metni bilinmiyor olarak bırakır', () => {
   assert.equal(visa.classify({ summary: 'Remote role open to applicants worldwide.' }).status, 'unknown');
   assert.equal(visa.classify({ summary: '' }).status, 'unknown');
 });
+
+test('common negative sponsorship wording and apostrophes are normalized correctly', () => {
+  for (const summary of [
+    "We don't offer visa sponsorship.",
+    "We can't provide visa sponsorship.",
+    "This position does not offer visa sponsorship.",
+    "The employer is unable to provide immigration sponsorship.",
+    "Not eligible for visa sponsorship.",
+    "Candidates must not require sponsorship.",
+    "We don't sponsor work visas.",
+    "Vize sponsorluğu yapmıyoruz.",
+    "Çalışma izni desteği sunulmuyor."
+  ]) {
+    assert.equal(visa.classify({ summary }).status, 'not_available', summary);
+  }
+});
+
+test('possible sponsorship is not presented as a firm offer', () => {
+  for (const summary of [
+    'Visa sponsorship may be available.',
+    'Visa sponsorship may be considered.',
+    'We might be able to provide visa sponsorship.'
+  ]) {
+    assert.equal(visa.classify({ summary }).status, 'verify', summary);
+  }
+});
+
+test('standard existing work-authorisation requirements are detected', () => {
+  assert.equal(visa.classify({ summary: 'Candidates must be authorized to work in the United States.' }).status, 'authorization_required');
+  assert.equal(visa.classify({ summary: 'Applicants must be legally entitled to work.' }).status, 'authorization_required');
+});
