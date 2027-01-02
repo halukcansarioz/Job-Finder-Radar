@@ -218,23 +218,7 @@ class JobStorage:
                             summary = ?,
                             score = ?,
                             category = ?,
-                            dedupe_key = ?,
-                            availability = CASE
-                                WHEN availability IN ('closed', 'suspected_closed') THEN 'unknown'
-                                ELSE availability
-                            END,
-                            availability_checked_at = CASE
-                                WHEN availability IN ('closed', 'suspected_closed') THEN NULL
-                                ELSE availability_checked_at
-                            END,
-                            availability_http_status = CASE
-                                WHEN availability IN ('closed', 'suspected_closed') THEN NULL
-                                ELSE availability_http_status
-                            END,
-                            availability_not_found_count = CASE
-                                WHEN availability IN ('closed', 'suspected_closed') THEN 0
-                                ELSE availability_not_found_count
-                            END
+                            dedupe_key = ?
                         WHERE job_id = ?
                         """,
                         (

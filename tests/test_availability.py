@@ -265,6 +265,43 @@ class TestAvailabilityStorage(unittest.TestCase):
             self.assertEqual(saved["availability_not_found_count"], 2)
             self.assertEqual(saved["availability_http_status"], 410)
 
+    def test_rescan_does_not_reset_a_first_not_found_signal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            job = self._add_job(storage)
+            first = storage.record_availability_check(
+                job.job_id, {"availability": "not_found", "http_status": 404}
+            )
+            self.assertEqual(first, "suspected_closed")
+
+            # A source reappearance is not proof that the target URL is healthy.
+            storage.upsert_jobs([job])
+            saved = storage.list_jobs()[0]
+            self.assertEqual(saved["availability"], "suspected_closed")
+            self.assertEqual(saved["availability_not_found_count"], 1)
+            self.assertIsNotNone(saved["availability_checked_at"])
+
+            second = storage.record_availability_check(
+                job.job_id, {"availability": "not_found", "http_status": 410}
+            )
+            self.assertEqual(second, "closed")
+            self.assertEqual(storage.list_jobs()[0]["availability_not_found_count"], 2)
+
+    def test_rescan_does_not_reopen_a_confirmed_closed_listing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = JobStorage(Path(tmp) / "jobs.db")
+            job = self._add_job(storage)
+            storage.record_availability_check(
+                job.job_id, {"availability": "not_found", "http_status": 404}
+            )
+            storage.record_availability_check(
+                job.job_id, {"availability": "not_found", "http_status": 410}
+            )
+            storage.upsert_jobs([job])
+            saved = storage.list_jobs()[0]
+            self.assertEqual(saved["availability"], "closed")
+            self.assertEqual(saved["availability_not_found_count"], 2)
+
     def test_access_errors_do_not_confirm_or_increment_closed_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             storage = JobStorage(Path(tmp) / "jobs.db")

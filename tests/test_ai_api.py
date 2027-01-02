@@ -101,6 +101,18 @@ def test_local_app_routes_serve_only_expected_assets():
     assert ai_api.serve_follow_up_tracker().path.as_posix().endswith("follow-up-tracker.js")
 
 
+
+def test_local_app_serves_every_local_script_referenced_by_the_ui():
+    expected = {
+        "cloud-sync.js": ai_api.serve_cloud_sync,
+        "saved-searches.js": ai_api.serve_saved_searches,
+        "turkey-eligibility.js": ai_api.serve_turkey_eligibility,
+        "visa-support.js": ai_api.serve_visa_support,
+    }
+    for filename, handler in expected.items():
+        assert handler().path.as_posix().endswith(filename)
+
+
 def invoke_local_middleware(headers, method='POST', path='/api/ai/analyze'):
     header_bytes = [(key.lower().encode(), value.encode()) for key, value in headers.items()]
     host = headers.get('host', '127.0.0.1:8765')

@@ -202,6 +202,25 @@ def serve_application_history():
 def serve_follow_up_tracker():
     return FileResponse(ROOT_DIR / "follow-up-tracker.js", media_type="application/javascript")
 
+@app.get("/cloud-sync.js")
+def serve_cloud_sync():
+    return FileResponse(ROOT_DIR / "cloud-sync.js", media_type="application/javascript")
+
+
+@app.get("/saved-searches.js")
+def serve_saved_searches():
+    return FileResponse(ROOT_DIR / "saved-searches.js", media_type="application/javascript")
+
+
+@app.get("/turkey-eligibility.js")
+def serve_turkey_eligibility():
+    return FileResponse(ROOT_DIR / "turkey-eligibility.js", media_type="application/javascript")
+
+
+@app.get("/visa-support.js")
+def serve_visa_support():
+    return FileResponse(ROOT_DIR / "visa-support.js", media_type="application/javascript")
+
 
 @app.get("/job-filters.js")
 def serve_job_filters():
