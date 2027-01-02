@@ -90,6 +90,7 @@ class TestRemotiveApiScraper(unittest.TestCase):
         self.assertIn("Visa sponsorship available", jobs[0].summary)
         self.assertNotIn("<p>", jobs[0].summary)
         self.assertLessEqual(len(jobs[0].summary), 6000)
+        self.assertEqual(jobs[0].published_at, "2027-01-02T00:00:00+00:00")
 
 
 class TestJobicyApiScraper(unittest.TestCase):
@@ -123,6 +124,7 @@ class TestJobicyApiScraper(unittest.TestCase):
         self.assertEqual(jobs[0].location, "Anywhere")
         self.assertIn("Build APIs with Python", jobs[0].summary)
         self.assertNotIn("script", jobs[0].summary)
+        self.assertEqual(jobs[0].published_at, "2027-01-01T10:00:00+00:00")
         self.assertEqual(get.call_args.kwargs["params"], {"count": 12, "geo": "anywhere,europe"})
 
     def test_prefers_full_description_to_excerpt_and_keeps_late_visa_terms(self):
@@ -241,6 +243,7 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0].source, "Remote OK")
         self.assertEqual(jobs[0].title, "Python Developer")
+        self.assertEqual(jobs[0].published_at, "2027-01-01T08:00:00+00:00")
         self.assertIn("Write Python services", jobs[0].summary)
         self.assertTrue(any("geçersiz kayıt atlandı" in item for item in errors))
         self.assertNotIn("params", get.call_args.kwargs)
