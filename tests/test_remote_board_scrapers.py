@@ -124,6 +124,52 @@ class TestRemoteOkApiScraper(unittest.TestCase):
         self.assertNotIn("â", jobs[0].summary)
 
 
+    def test_repairs_utf8_decoded_as_latin1_in_remote_ok_descriptions(self):
+        payload = [
+            {
+                "position": "AI Product Engineer",
+                "company": "NVIDIA",
+                "url": "https://remoteok.com/remote-jobs/ai-engineer-2",
+                "location": "Worldwide",
+                "tags": ["programming"],
+                "description": (
+                    "NVIDIAâ\\u0080\\u0099s team supports cafÃ© projects in İstanbul — worldwide."
+                ),
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("NVIDIA’s team", jobs[0].summary)
+        self.assertIn("café projects", jobs[0].summary)
+        self.assertIn("İstanbul — worldwide", jobs[0].summary)
+        self.assertNotIn("â", jobs[0].summary)
+        self.assertNotIn("Ã", jobs[0].summary)
+
+    def test_keeps_valid_unicode_in_remote_ok_descriptions(self):
+        payload = [
+            {
+                "position": "AI Engineer",
+                "company": "Example",
+                "url": "https://remoteok.com/remote-jobs/ai-engineer-3",
+                "description": "NVIDIA’s café team supports İstanbul — globally.",
+            }
+        ]
+        with patch(
+            "src.scrapers.remote_boards.requests.get",
+            return_value=FakeResponse(payload),
+        ):
+            jobs, errors = RemoteOkApiScraper(tags=[]).fetch()
+
+        self.assertEqual(errors, [])
+        self.assertIn("NVIDIA’s café team", jobs[0].summary)
+        self.assertIn("İstanbul — globally", jobs[0].summary)
+
     def test_skips_feed_metadata_and_maps_valid_jobs(self):
         payload = [
             {"last_updated": 1798749902, "legal": "Please link back to Remote OK."},

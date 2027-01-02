@@ -1,5 +1,6 @@
 from html import unescape
 import json
+import re
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -20,6 +21,24 @@ def _response_json(response: requests.Response) -> Any:
             raise ValueError("API yanıtı geçerli UTF-8 JSON değil.") from exc
     # Lightweight test doubles and compatible response objects may expose only json().
     return response.json()
+
+
+# Reversible mojibake patterns caused by UTF-8 bytes being decoded as Latin-1.
+_MOJIBAKE_SEQUENCE = re.compile(
+    r"(?:Ã[\\x80-\\xBF]|Â[\\xA0-\\xBF]|â[\\x80-\\xBF]{1,2})"
+)
+
+
+def _repair_mojibake_text(value: str) -> str:
+    """Repair only recognizable UTF-8-as-Latin-1 fragments; keep valid Unicode intact."""
+    def repair(match: re.Match) -> str:
+        fragment = match.group(0)
+        try:
+            return fragment.encode("latin-1").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return fragment
+
+    return _MOJIBAKE_SEQUENCE.sub(repair, value)
 
 
 HEADERS = {
@@ -46,7 +65,8 @@ def _plain_text(value: Any, max_length: int = 900) -> str:
     soup = BeautifulSoup(str(value), "html.parser")
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
-    return " ".join(unescape(soup.get_text(" ", strip=True)).split())[:max_length]
+    text = " ".join(unescape(soup.get_text(" ", strip=True)).split())
+    return _repair_mojibake_text(text)[:max_length]
 
 
 def _join_value(value: Any) -> str:
