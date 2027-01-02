@@ -272,6 +272,23 @@ test('kayıtlı arama ve bildirim sayısı üst sınırları uygulanır', () => 
 });
 
 
+test('ilan kayıt türü tam yedekte korunur ve doğrulanır', () => {
+  const portalState = sampleState();
+  portalState.jobs[0].listingType = 'career_portal';
+  const exported = Backup.createExport(portalState);
+  const imported = Backup.parseImport(JSON.stringify(exported));
+  assert.equal(imported.state.jobs[0].listingType, 'career_portal');
+
+  const legacy = sampleState();
+  delete legacy.jobs[0].listingType;
+  const legacyImported = Backup.parseImport(JSON.stringify(Backup.createExport(legacy)));
+  assert.equal(legacyImported.state.jobs[0].listingType, 'job');
+
+  const invalid = sampleState();
+  invalid.jobs[0].listingType = 'unknown-kind';
+  assert.throws(() => Backup.createExport(invalid), /kayıt türü desteklenmiyor/);
+});
+
 test('alternatif kaynak bağlantılarında güvenli URL ve yinelenmeyen bağlantı zorunludur', () => {
   const unsafe = sampleState();
   unsafe.jobs[0].sourceLinks[0].url = 'javascript:alert(1)';

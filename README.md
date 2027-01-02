@@ -8,6 +8,8 @@ Günlük iş ilanlarını tarayan, ilanları kullanıcı kriterlerine göre puan
 - **Kaynak bazlı tarama tanıları:** Actions günlüğünde her kaynak için bulunan ilan adedi ve kaynak adı yazılır; ilan başlığı, URL veya kişisel veri yazılmaz.
 - **Şirket kariyer sayfaları:** ASELSAN, ASELSANNet, HAVELSAN, ROKETSAN, Baykar, TUSAŞ, FNSS ve yapılandırılmış diğer kaynaklar.
 - **Remote ilanlar:** Remotive, Jobicy ve Remote OK'un herkese açık JSON akışları taranır; kaynak adı, orijinal ilan bağlantısı ve bulunan yayın tarihi korunur.
+- **ATS API kaynakları:** Lever ve Greenhouse açık JSON panoları taranabilir; Lever için ABD ve Avrupa API host'ları desteklenir.
+- **Kayıt türleri:** Gerçek açık pozisyonlar, şirket kariyer portalı bağlantıları ve platform arama kısayolları birbirinden ayrılır. Portal/kısayol kayıtları ilan puanına, e-posta bildirimlerine ve otomatik başvuru kuyruğuna dahil edilmez.
 - **İlan puanlama:** Anahtar kelime, hariç tutulan kelime, tercih edilen konum ve ilan kategorisine göre 0–100 arası eşleşme skoru hesaplanır.
 - **Mükerrer ilan kontrolü:** Aynı şirket, pozisyon, konum ve çok benzer açıklamaya sahip farklı kaynak ilanları tek kayıtta toplar; alternatif başvuru bağlantılarını korur.
 - **E-posta özeti:** Yeni ve henüz e-postası başarıyla gönderilmemiş ilanları HTML raporuyla gönderir.
@@ -135,13 +137,14 @@ Bu bilgiler dosyalara veya loga yazılmaz. CV dosyasını depoya koymayın. Baş
 - Anahtar kelimeler, hariç tutulan kelimeler, tercih edilen şehirler ve minimum puan `config.yaml` dosyasından yönetilir.
 - Şirket kariyer sayfaları `sources.defense_companies` altında tanımlanır. Her kaynağa `category: "savunma"` veya `category: "genel"` ekleyerek sektörünü belirtin; alan eksikse ilan güvenli varsayılan olarak genel sınıflanır. Savunma bonusu ve minimum puan istisnası yalnızca açıkça savunma olarak etiketlenen kaynaklara uygulanır.
 - Uzaktan iş API'si `sources.remote_apis` altında açılıp kapatılabilir.
+- Lever ve Greenhouse panoları `sources.ats_boards.lever` ve `sources.ats_boards.greenhouse` altında tanımlanır. Lever için `name` ve `slug`; Greenhouse için `name` ve `board_token` alanları gerekir. Lever Avrupa panosu için isteğe bağlı `region: "eu"` ekleyin. Slug/token değerlerini resmi kariyer sayfasından doğrulayın.
 - Yeni bir özel scraper, `src/scrapers/base.py` sınıfından türetilerek `src/scrapers/` altına eklenebilir.
 
 ## Gizlilik ve veri saklama
 
 - `.env`, `applicant_profile.json` ve `browser_profile/` yerel kalır; repoya eklenmemelidir.
 - GitHub Pages'e yayımlanan `data/jobs.json` yalnızca ilan bilgilerini içerir. Başvuru durumu, kişisel notlar ve e-posta gönderim işaretleri dışa aktarılmaz.
-- Otomatik tarama veritabanı GitHub Actions cache ile saklanır. Cache anahtarı `job-db-v2-` öneki kullanır; iş akışı cache geri yükleme sonucunu ve SQLite bütünlük/tablo/sütun şemasını tarama öncesi ve sonrası doğrular. Loglarda ilan başlığı, şirket, URL veya kişisel notlar yazılmaz; yalnızca bütünlük ve toplam satır sayıları gösterilir. İlk cache kaydı 31.12.2026 tarihli manuel taramada oluşturuldu; ikinci bir ana dal çalıştırmasında `Actions cache bulundu:` mesajı görülmeden takipli `data/jobs.db` dosyası silinmemelidir. Manuel **workflow_dispatch** çalıştırmasında e-posta bildirimi varsayılan olarak kapalıdır; ilk cache oluşturma/doğrulama için GitHub Actions ekranından `Günlük İş İlanı Tarayıcı (3x/Gün)` iş akışını e-posta seçeneğini kapalı bırakarak çalıştırabilirsiniz. Zamanlanmış taramalarda mevcut e-posta davranışı korunur.
+- Otomatik tarama veritabanı GitHub Actions cache ile saklanır. Cache anahtarı `job-db-v3-` öneki kullanır; iş akışı cache geri yükleme sonucunu ve SQLite bütünlük/tablo/sütun şemasını tarama öncesi ve sonrası doğrular. Loglarda ilan başlığı, şirket, URL veya kişisel notlar yazılmaz; yalnızca bütünlük ve toplam satır sayıları gösterilir. İlk cache kaydı 31.12.2026 tarihli manuel taramada oluşturuldu; ikinci bir ana dal çalıştırmasında `Actions cache bulundu:` mesajı görülmeden takipli `data/jobs.db` dosyası silinmemelidir. Manuel **workflow_dispatch** çalıştırmasında e-posta bildirimi varsayılan olarak kapalıdır; ilk cache oluşturma/doğrulama için GitHub Actions ekranından `Günlük İş İlanı Tarayıcı (3x/Gün)` iş akışını e-posta seçeneğini kapalı bırakarak çalıştırabilirsiniz. Zamanlanmış taramalarda mevcut e-posta davranışı korunur.
 - Depo herkese açık olduğundan, daha önce commit edilmiş veritabanı dosyasının eski Git geçmişinde de bulunabileceğini unutmayın. Geçmişten tamamen kaldırma gerekiyorsa ayrıca geçmiş temizliği yapılmalıdır.
 
 ## Otomatik başvuru güvenliği

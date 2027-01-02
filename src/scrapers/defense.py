@@ -1,5 +1,5 @@
 from typing import Dict, List, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 from .base import BaseScraper
@@ -61,14 +61,23 @@ class DefenseCompanyScraper(BaseScraper):
         )
         for a in soup.find_all("a", href=True):
             text = " ".join(a.get_text(" ", strip=True).split())
-            if _is_noise_link(text):
-                continue
             low = tr_lower(text)
             norm_title = " ".join(low.split())
+            portal_labels = {"all positions", "tüm pozisyonlar"}
+            is_portal_label = norm_title in portal_labels
+            if _is_noise_link(text) and not is_portal_label:
+                continue
             href = urljoin(company["url"], a["href"])
+            parsed_url = urlparse(href)
+            path_parts = [part for part in parsed_url.path.split("/") if part]
+            is_ats_board_root = (
+                parsed_url.hostname in {"jobs.lever.co", "jobs.eu.lever.co"}
+                and len(path_parts) <= 1
+            )
+            is_portal = is_portal_label or is_ats_board_root
             if not href.startswith("http") or href in seen_urls or norm_title in seen_titles:
                 continue
-            if any(k in low for k in keywords) or "/job" in href.lower() or "pozisyon" in href.lower():
+            if is_portal or any(k in low for k in keywords) or "/job" in href.lower() or "pozisyon" in href.lower():
                 seen_urls.add(href)
                 seen_titles.add(norm_title)
                 jobs.append(
@@ -78,7 +87,8 @@ class DefenseCompanyScraper(BaseScraper):
                         source=company["name"],
                         url=href,
                         location="Türkiye",
-                        category=self._category(company),
+                        category="portal" if is_portal else self._category(company),
+                        listing_type="career_portal" if is_portal else "job",
                         summary=f"{company['name']} resmi kariyer sayfasından algılanan bağlantı.",
                     )
                 )
@@ -130,7 +140,8 @@ class DefenseCompanyScraper(BaseScraper):
                 source=company["name"],
                 url=company["url"],
                 location="Türkiye",
-                category=self._category(company),
+                category="portal",
+                listing_type="career_portal",
                 summary=f"{company['name']} resmi kariyer sayfasını doğrudan açıp başvurabilirsiniz.",
             )
 

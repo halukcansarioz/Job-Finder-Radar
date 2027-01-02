@@ -18,6 +18,7 @@ PUBLIC_JOB_FIELDS = (
     "url",
     "location",
     "category",
+    "listing_type",
     "summary",
     "score",
     "discovered_at",
@@ -51,6 +52,7 @@ class JobStorage:
                     url TEXT NOT NULL,
                     location TEXT,
                     category TEXT,
+                    listing_type TEXT NOT NULL DEFAULT 'job',
                     summary TEXT,
                     score INTEGER DEFAULT 0,
                     status TEXT DEFAULT 'yeni',
@@ -95,6 +97,7 @@ class JobStorage:
                 row["name"] for row in conn.execute("PRAGMA table_info(jobs)").fetchall()
             }
             migrations = {
+                "listing_type": "TEXT NOT NULL DEFAULT 'job'",
                 "availability": "TEXT NOT NULL DEFAULT 'unknown'",
                 "availability_checked_at": "TEXT",
                 "availability_http_status": "INTEGER",
@@ -105,6 +108,30 @@ class JobStorage:
                 if column not in columns:
                     conn.execute(f"ALTER TABLE jobs ADD COLUMN {column} {definition}")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dedupe_key ON jobs(dedupe_key)")
+
+            # Classify old pseudo-records before they can be emailed or recommended.
+            conn.execute(
+                "UPDATE jobs SET listing_type = 'search_link' "
+                "WHERE listing_type = 'job' AND category = 'platform'"
+            )
+            conn.execute(
+                """
+                UPDATE jobs
+                SET listing_type = 'career_portal', category = 'portal', score = 0
+                WHERE listing_type = 'job'
+                  AND (
+                    title LIKE '%Açık Pozisyonlar Portalı%'
+                    OR summary LIKE '%kariyer sayfasını doğrudan açıp başvurabilirsiniz%'
+                    OR (
+                      LOWER(TRIM(title)) = 'all positions'
+                      AND (
+                        LOWER(url) LIKE 'https://jobs.lever.co/%'
+                        OR LOWER(url) LIKE 'https://jobs.eu.lever.co/%'
+                      )
+                    )
+                  )
+                """
+            )
 
             # Backfill keys and primary source links for databases created by older versions.
             for row in conn.execute("SELECT job_id, company, title, location, source, url, discovered_at, dedupe_key FROM jobs").fetchall():
@@ -174,7 +201,14 @@ class JobStorage:
                     conn.execute(
                         """
                         UPDATE jobs
-                        SET score = ?,
+                        SET title = ?,
+                            company = ?,
+                            source = ?,
+                            url = ?,
+                            location = ?,
+                            listing_type = ?,
+                            summary = ?,
+                            score = ?,
                             category = ?,
                             dedupe_key = ?,
                             availability = CASE
@@ -195,7 +229,11 @@ class JobStorage:
                             END
                         WHERE job_id = ?
                         """,
-                        (job.score, job.category, dedupe_key, job.job_id),
+                        (
+                            job.title, job.company, job.source, job.url, job.location,
+                            job.listing_type, job.summary, job.score, job.category,
+                            dedupe_key, job.job_id,
+                        ),
                     )
                     self._record_source_link(
                         conn, job.job_id, job.source, job.url,
@@ -235,8 +273,8 @@ class JobStorage:
                     """
                     INSERT INTO jobs (
                         job_id, title, company, source, url, location,
-                        category, summary, score, status, dedupe_key, discovered_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        category, listing_type, summary, score, status, dedupe_key, discovered_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         job.job_id,
@@ -246,6 +284,7 @@ class JobStorage:
                         job.url,
                         job.location,
                         job.category,
+                        job.listing_type,
                         job.summary,
                         job.score,
                         job.status,
@@ -288,7 +327,7 @@ class JobStorage:
             rows = conn.execute(
                 """
                 SELECT * FROM jobs
-                WHERE notified = 0
+                WHERE notified = 0 AND listing_type = 'job'
                 ORDER BY score DESC, discovered_at DESC
                 LIMIT ?
                 """,
@@ -305,7 +344,7 @@ class JobStorage:
         limit: int = 200,
         availability: str = "",
     ) -> List[Dict]:
-        query = "SELECT * FROM jobs WHERE score >= ?"
+        query = "SELECT * FROM jobs WHERE score >= ? AND listing_type != 'search_link'"
         params: List = [min_score]
         if status:
             query += " AND status = ?"
@@ -336,7 +375,8 @@ class JobStorage:
                 """
                 SELECT job_id, url
                 FROM jobs
-                WHERE availability != 'closed'
+                WHERE listing_type = 'job'
+                  AND availability != 'closed'
                   AND (availability_checked_at IS NULL OR availability_checked_at <= ?)
                 ORDER BY
                     CASE WHEN availability_checked_at IS NULL THEN 0 ELSE 1 END,
@@ -395,14 +435,17 @@ class JobStorage:
         """GitHub Pages için kişisel başvuru takibi alanları içermeyen JSON üretir."""
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
+        records = self.list_jobs(limit=limit)
         public_jobs = [
             {field: job.get(field) for field in PUBLIC_JOB_FIELDS}
-            for job in self.list_jobs(limit=limit)
+            for job in records
+            if job.get("listing_type", "job") in {"job", "career_portal"}
         ]
         payload = {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "stats": {
-                "total": len(public_jobs),
+                "total": sum(1 for job in public_jobs if job.get("listing_type") == "job"),
+                "career_portals": sum(1 for job in public_jobs if job.get("listing_type") == "career_portal"),
             },
             "jobs": public_jobs,
         }
@@ -423,17 +466,22 @@ class JobStorage:
 
     def stats(self) -> Dict:
         with self._connect() as conn:
-            total = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+            total = conn.execute(
+                "SELECT COUNT(*) FROM jobs WHERE listing_type = 'job'"
+            ).fetchone()[0]
+            career_portals = conn.execute(
+                "SELECT COUNT(*) FROM jobs WHERE listing_type = 'career_portal'"
+            ).fetchone()[0]
             by_status = {
                 r["status"]: r["cnt"]
                 for r in conn.execute(
-                    "SELECT status, COUNT(*) AS cnt FROM jobs GROUP BY status"
+                    "SELECT status, COUNT(*) AS cnt FROM jobs WHERE listing_type = 'job' GROUP BY status"
                 ).fetchall()
             }
             by_category = {
                 r["category"]: r["cnt"]
                 for r in conn.execute(
-                    "SELECT category, COUNT(*) AS cnt FROM jobs GROUP BY category"
+                    "SELECT category, COUNT(*) AS cnt FROM jobs WHERE listing_type = 'job' GROUP BY category"
                 ).fetchall()
             }
             last_scan = conn.execute(
@@ -441,6 +489,7 @@ class JobStorage:
             ).fetchone()
             return {
                 "total": total,
+                "career_portals": career_portals,
                 "by_status": by_status,
                 "by_category": by_category,
                 "last_scan": dict(last_scan) if last_scan else None,
