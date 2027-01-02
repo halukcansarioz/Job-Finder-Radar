@@ -13,7 +13,7 @@ test("extracts technical requirements from title and summary", () => {
   assert.deepEqual(result.requirements, ["Python", "Docker", "PostgreSQL", "REST API"]);
   assert.deepEqual(result.matchedSkills, ["Python", "Docker"]);
   assert.deepEqual(result.missingSkills, ["PostgreSQL", "REST API"]);
-  assert.equal(result.coverage, 50);
+  assert.equal(result.coverage, 60);
 });
 
 test("recognises canonical aliases in the candidate profile", () => {
@@ -62,4 +62,28 @@ test("deduplicates repeated candidate skills", () => {
     { skills: "Python, python, Docker" }
   );
   assert.deepEqual(result.matchedSkills, ["Python", "Docker"]);
+});
+
+
+test("weights explicit required skills above preferred mentions", () => {
+  const result = Assistant.analyseApplication(
+    { title: "Python Backend Developer", summary: "Must have Python and Docker. PostgreSQL is nice to have." },
+    { skills: "Python" }
+  );
+  assert.deepEqual(result.matchedRequiredSkills, ["Python"]);
+  assert.deepEqual(result.missingRequiredSkills, ["Docker"]);
+  assert.deepEqual(result.missingPreferredSkills, ["PostgreSQL"]);
+  assert.equal(result.requiredCoverage, 50);
+  assert.equal(result.coverage, 43);
+  assert.equal(result.confidence, "high");
+});
+
+test("does not infer missing skills when catalogue requirements are absent", () => {
+  const result = Assistant.analyseApplication(
+    { title: "Project Coordinator", summary: "Communication and planning" },
+    { skills: "Python, Docker" }
+  );
+  assert.equal(result.score, null);
+  assert.deepEqual(result.missingSkills, []);
+  assert.equal(result.confidence, "low");
 });
