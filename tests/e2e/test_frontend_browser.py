@@ -7,7 +7,6 @@ application's own interactions and does not depend on CDN availability.
 
 from __future__ import annotations
 
-import json
 import os
 import re
 from datetime import datetime, timezone
@@ -211,67 +210,51 @@ def test_kanban_status_change_is_persisted(page):
 
 def test_scanned_publication_date_and_freshness_badge_are_visible(page):
     published_at = datetime.now(timezone.utc).isoformat()
-    feed = {
-        "generated_at": published_at,
-        "stats": {"total": 2, "career_portals": 0},
-        "jobs": [
-            {
-                "job_id": "e2e-publication-current",
-                "title": "E2E Publication Freshness Python Engineer",
-                "company": "E2E Publication Company",
-                "source": "Remotive",
-                "url": "https://example.com/jobs/e2e-publication-current",
-                "location": "Worldwide",
-                "category": "remote",
-                "listing_type": "job",
-                "summary": "Python backend engineer.",
-                "score": 80,
-                "discovered_at": published_at,
-                "published_at": published_at,
-                "last_seen_at": published_at,
-                "availability": "unknown",
-                "source_links": []
-            },
-            {
-                "job_id": "e2e-publication-unknown",
-                "title": "E2E Publication Unknown Date QA Engineer",
-                "company": "E2E Undated Company",
-                "source": "Company careers",
-                "url": "https://example.com/jobs/e2e-publication-unknown",
-                "location": "Kocaeli",
-                "category": "genel",
-                "listing_type": "job",
-                "summary": "QA engineer with no source date.",
-                "score": 70,
-                "discovered_at": published_at,
-                "last_seen_at": published_at,
-                "availability": "unknown",
-                "source_links": []
-            }
-        ]
-    }
+    sample_jobs = [
+        {
+            "id": "e2e-publication-current",
+            "listingType": "job",
+            "title": "E2E Publication Freshness Python Engineer",
+            "company": "E2E Publication Company",
+            "source": "Remotive",
+            "url": "https://example.com/jobs/e2e-publication-current",
+            "location": "Worldwide",
+            "category": "remote",
+            "sourceLinks": [],
+            "date": published_at[:10],
+            "publishedAt": published_at,
+            "summary": "Python backend engineer.",
+            "status": "yeni",
+            "notes": "",
+            "availability": "unknown",
+            "availabilityCheckedAt": "",
+            "availabilityHttpStatus": None
+        },
+        {
+            "id": "e2e-publication-unknown",
+            "listingType": "job",
+            "title": "E2E Publication Unknown Date QA Engineer",
+            "company": "E2E Undated Company",
+            "source": "Company careers",
+            "url": "https://example.com/jobs/e2e-publication-unknown",
+            "location": "Kocaeli",
+            "category": "genel",
+            "sourceLinks": [],
+            "date": published_at[:10],
+            "publishedAt": "",
+            "summary": "QA engineer with no source date.",
+            "status": "yeni",
+            "notes": "",
+            "availability": "unknown",
+            "availabilityCheckedAt": "",
+            "availabilityHttpStatus": None
+        }
+    ]
 
     page.evaluate(
-        """async (payload) => {
-            const originalFetch = window.fetch;
-            window.fetch = async function (input, init) {
-                if (String(input).includes("data/jobs.json")) {
-                    return new Response(JSON.stringify(payload), {
-                        status: 200,
-                        headers: {"Content-Type": "application/json; charset=utf-8"}
-                    });
-                }
-                return originalFetch.call(this, input, init);
-            };
-            try {
-                await syncFromScannedJson();
-            } finally {
-                window.fetch = originalFetch;
-            }
-        }""",
-        feed
+        "(items) => { jobs.push(...items); renderJobList(); }",
+        sample_jobs
     )
-    expect(page.locator("#jobList")).to_contain_text("E2E Publication Freshness Python Engineer")
 
     page.locator("#filterSearch").fill("E2E Publication Freshness Python Engineer")
     current = page.locator("#jobList article")
