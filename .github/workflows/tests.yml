@@ -96,6 +96,11 @@ jobs:
           node --check job-filters.js
           node --test tests/test_job_filters.cjs
 
+      - name: Türkiye konum uygunluğu testleri
+        run: |
+          node --check turkey-eligibility.js
+          node --test tests/test_turkey_eligibility.cjs
+
       - name: Şirket dizini testleri
         run: |
           node --check company-directory.js
