@@ -24,6 +24,8 @@ PUBLIC_JOB_FIELDS = (
     "summary",
     "score",
     "discovered_at",
+    "published_at",
+    "expires_at",
     "last_seen_at",
     "availability",
     "availability_checked_at",
@@ -33,8 +35,12 @@ PUBLIC_JOB_FIELDS = (
 
 
 class JobStorage:
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, max_listing_age_days: int = 90) -> None:
         self.db_path = Path(db_path)
+        try:
+            self.max_listing_age_days = max(1, min(int(max_listing_age_days), 3650))
+        except (TypeError, ValueError):
+            self.max_listing_age_days = 90
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
@@ -68,7 +74,9 @@ class JobStorage:
                     dedupe_key TEXT,
                     url_key TEXT,
                     last_seen_at TEXT NOT NULL DEFAULT '',
-                    discovered_at TEXT NOT NULL
+                    discovered_at TEXT NOT NULL,
+                    published_at TEXT,
+                    expires_at TEXT
                 )
                 """
             )
@@ -110,6 +118,8 @@ class JobStorage:
                 "dedupe_key": "TEXT",
                 "url_key": "TEXT",
                 "last_seen_at": "TEXT NOT NULL DEFAULT ''",
+                "published_at": "TEXT",
+                "expires_at": "TEXT",
             }
             for column, definition in migrations.items():
                 if column not in columns:
@@ -268,13 +278,16 @@ class JobStorage:
                             category = ?,
                             dedupe_key = ?,
                             url_key = ?,
-                            last_seen_at = ?
+                            last_seen_at = ?,
+                            published_at = COALESCE(?, published_at),
+                            expires_at = COALESCE(?, expires_at)
                         WHERE job_id = ?
                         """,
                         (
                             job.title, job.company, job.source, job.url, job.location,
                             job.listing_type, job.summary, job.score, job.category,
-                            dedupe_key, url_key, observed_at, job.job_id,
+                            dedupe_key, url_key, observed_at,
+                            job.published_at or None, job.expires_at or None, job.job_id,
                         ),
                     )
                     self._record_job_links(conn, job, job.job_id, observed_at)
@@ -311,8 +324,19 @@ class JobStorage:
                             (job.source, job.url, url_key, canonical_id),
                         )
                     conn.execute(
-                        "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
-                        (job.score, observed_at, canonical_id),
+                        """
+                        UPDATE jobs
+                        SET score = MAX(score, ?),
+                            last_seen_at = ?,
+                            published_at = COALESCE(?, published_at),
+                            expires_at = COALESCE(?, expires_at)
+                        WHERE job_id = ?
+                        """,
+                        (
+                            job.score, observed_at,
+                            job.published_at or None, job.expires_at or None,
+                            canonical_id,
+                        ),
                     )
                     continue
 
@@ -343,8 +367,19 @@ class JobStorage:
                             (job.source, job.url, url_key, canonical_id),
                         )
                     conn.execute(
-                        "UPDATE jobs SET score = MAX(score, ?), last_seen_at = ? WHERE job_id = ?",
-                        (job.score, observed_at, canonical_id),
+                        """
+                        UPDATE jobs
+                        SET score = MAX(score, ?),
+                            last_seen_at = ?,
+                            published_at = COALESCE(?, published_at),
+                            expires_at = COALESCE(?, expires_at)
+                        WHERE job_id = ?
+                        """,
+                        (
+                            job.score, observed_at,
+                            job.published_at or None, job.expires_at or None,
+                            canonical_id,
+                        ),
                     )
                     continue
 
@@ -353,8 +388,8 @@ class JobStorage:
                     INSERT INTO jobs (
                         job_id, title, company, source, url, location,
                         category, listing_type, summary, score, status, dedupe_key,
-                        url_key, discovered_at, last_seen_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        url_key, discovered_at, last_seen_at, published_at, expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         job.job_id,
@@ -372,6 +407,8 @@ class JobStorage:
                         url_key,
                         job.discovered_at,
                         observed_at,
+                        job.published_at or None,
+                        job.expires_at or None,
                     ),
                 )
                 self._record_job_links(conn, job, job.job_id, observed_at)
@@ -409,10 +446,17 @@ class JobStorage:
                 WHERE notified = 0
                   AND listing_type = 'job'
                   AND last_seen_at >= ?
+                  AND (published_at IS NULL OR published_at = '' OR published_at >= ?)
+                  AND (expires_at IS NULL OR expires_at = '' OR expires_at > ?)
                 ORDER BY score DESC, discovered_at DESC
                 LIMIT ?
                 """,
-                (self._freshness_cutoff(), safe_limit),
+                (
+                    self._freshness_cutoff(),
+                    self._publication_cutoff(),
+                    self._utc_now_iso(),
+                    safe_limit,
+                ),
             ).fetchall()
             return self._attach_source_links(conn, rows)
 
@@ -422,8 +466,17 @@ class JobStorage:
             datetime.now(timezone.utc) - timedelta(days=FRESH_LISTING_DAYS)
         ).isoformat(timespec="seconds")
 
+    def _publication_cutoff(self) -> str:
+        return (
+            datetime.now(timezone.utc) - timedelta(days=self.max_listing_age_days)
+        ).isoformat(timespec="seconds")
+
+    @staticmethod
+    def _utc_now_iso() -> str:
+        return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
     def list_recent_jobs(self, limit: int = 200) -> List[Dict]:
-        """Return listings observed by a source within the freshness window."""
+        """Return recently observed listings that are not source-dated stale or expired."""
         safe_limit = max(0, min(int(limit), 5000))
         with self._connect() as conn:
             rows = conn.execute(
@@ -432,10 +485,17 @@ class JobStorage:
                 WHERE score >= 0
                   AND listing_type != 'search_link'
                   AND last_seen_at >= ?
+                  AND (published_at IS NULL OR published_at = '' OR published_at >= ?)
+                  AND (expires_at IS NULL OR expires_at = '' OR expires_at > ?)
                 ORDER BY score DESC, discovered_at DESC
                 LIMIT ?
                 """,
-                (self._freshness_cutoff(), safe_limit),
+                (
+                    self._freshness_cutoff(),
+                    self._publication_cutoff(),
+                    self._utc_now_iso(),
+                    safe_limit,
+                ),
             ).fetchall()
             return self._attach_source_links(conn, rows)
 
@@ -474,6 +534,8 @@ class JobStorage:
     ) -> List[Dict]:
         safe_limit = max(1, min(int(limit), 100))
         cutoff = checked_before or datetime.now(timezone.utc).isoformat()
+        publication_cutoff = self._publication_cutoff()
+        now = self._utc_now_iso()
         with self._connect() as conn:
             rows = conn.execute(
                 """
@@ -481,6 +543,8 @@ class JobStorage:
                 FROM jobs
                 WHERE listing_type = 'job'
                   AND availability != 'closed'
+                  AND (published_at IS NULL OR published_at = '' OR published_at >= ?)
+                  AND (expires_at IS NULL OR expires_at = '' OR expires_at > ?)
                   AND (availability_checked_at IS NULL OR availability_checked_at <= ?)
                 ORDER BY
                     CASE WHEN availability_checked_at IS NULL THEN 0 ELSE 1 END,
@@ -488,7 +552,7 @@ class JobStorage:
                     score DESC
                 LIMIT ?
                 """,
-                (cutoff, safe_limit),
+                (publication_cutoff, now, cutoff, safe_limit),
             ).fetchall()
         return [dict(row) for row in rows]
 
